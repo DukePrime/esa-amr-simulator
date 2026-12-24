@@ -21,6 +21,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 24/12/2026 14:25 | Teste CM CAN no PLCSIM: **bloqueado** | TIA tem o projeto `AMR` aberto; criar outro exige fechá-lo; busca de catálogo deu timeout | Pendente (decisão do usuário) |
 | 24/12/2026 14:30 | Teste CM CAN: projeto `Teste_CM_CAN` criado; CPU 1515SP PC2 F (6ES7 677-2SBx2-0xB0 V20.8) + CM CAN (6ES7 137-6EA00-0BA0 V1.2) inseridos; compilação de hardware: **1 erro** ("modo de operação ainda não determinado") e 4 avisos | TIA Openness (MCP tia-portal); módulo só encaixa no slot de rack 1002 ("2"), não nos slots 2–32 do PC; projeto `AMR` fechado e intocado | Em revisão (erro de modo do CM CAN a tratar; PLCSIM ainda não executado) |
 | 24/12/2026 14:48 | Teste CM CAN: modo de operação definido como **CANopen Manager** (opções: CANopen Manager / CANopen Slave / CAN transparent); erro de modo some; nova compilação de hardware: 2 erros — "definição dos dados de processo CAN necessária" e "definição do nó CAN necessária" | passo feito na tela do TIA (usuário autorizou controle de tela); `Teste_CM_CAN` salvo | Em revisão (falta definir ao menos 1 nó CANopen + PDOs; PLCSIM ainda não executado) |
+| 24/12/2026 15:25 | Recebidos 3 EDS MOONS (SingleAxis, DulAxes, MBDV20), 3 desenhos 2D e 3 GLBs de drives; EDS copiados para `04_Automacao\CAN\EDS_MOONS`; análise em `docs/03-drives-moons-eds.md` | arquivos enviados pelo usuário; correspondência EDS×modelo (53SAC/520AC) não confirmada | Em revisão |
 
 ## Estado em 24/12/2026
 
