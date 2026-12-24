@@ -49,3 +49,13 @@ Fonte: manual do CM CAN (A5E48404255), cap. 7. O EDS não usa "Manage general st
 - CM CAN > Properties > CANopen Manager > **CANopen node**: duplo clique em `<Add>` cria `Node_1` (Node ID 2).
 - Na seção *Electronic Data Sheet (EDS)* do nó: **Import EDS file...** > `CANOPEN_EDS_MBDV_Servo_SingleAxis_V1.1.eds`. Resultado: "Import completed with warnings" (`EDS line: 10 - value '3.0' is invalid`, que é o `FileVersion=3.0` do arquivo do fabricante). Fabricante, produto "MDB CANopen Drive" e código de pedido foram lidos; File version aparece 0.0.
 - Compilação de hardware: o erro do nó some. Resta: "A definition of the CAN process data is required". Falta ativar ao menos um PDO em *Transmit process data objects* (lista PDO-001…) e mapear objetos do dicionário (que depende de definir entradas em *Transmit/Receive data object dictionary* com endereços de E/S). Esse é o próximo passo e é decisão de projeto didática (quais objetos o aluno mapeia).
+
+### Atualização 24/12/2026 15:32 — hardware compila sem erros
+
+Sequência que zerou os erros de compilação de hardware (CM CAN em modo CANopen Manager, nó importado do EDS):
+1. **Transmit data object dictionary (OD)** > duplo clique em `<Add>`: cria o índice `2000 hex` ("Transmit OD_1"). Em *Object dictionary index definition*, duplo clique em `<Add>` duas vezes: subíndices `2000.01` e `2000.02`, ambos `Unsigned 08` (1 byte cada, juntos = 2 bytes, tamanho da controlword 6040).
+2. **Transmit process data objects (PDOs)** > PDO = `PDO-001` > **Define PDO** (atenção: cliques repetidos criam PDOs extras; use *Reset PDO* para remover). Definir **COB-ID = 202 hex** (RPDO1 do nó 2 = 0x200 + 2), marcar *Active*.
+3. Em *All usable OD entries*, marcar *Use* nos dois subíndices (a tabela *OD entries used in the PDO* os lista).
+4. Compilar hardware: 0 erros, 5 avisos. O aviso "This COB ID is not assigned to a valid receive PDO" indica que falta o PDO de recepção correspondente no nó (RPDO1 do EDS); o nível de proteção e a sub-rede são avisos normais de projeto novo.
+
+Observação: o OD/PDO acima é mínimo, só para provar que o CM CAN compila. O mapeamento real do AMR deve vir do bloco `sys - MoonsBLDV` (FB14) / `sys - CIA402` (FB5).
