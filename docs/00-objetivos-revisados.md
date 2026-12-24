@@ -5,7 +5,9 @@ Status: **rascunho para aprovação**. Separação: **Decisão** = dita pelo usu
 ## 1. Decisão do usuário
 
 - **Persona do MVP: engenheiro de automação.** Na prática, ele **programa no TIA Portal e vê tudo acontecer no simulador**, e aprende a **estrutura padrão de programação** usada neste projeto.
-- Alvo único: AMR SL250905 (MD1500), por ser o único com elétrica, 3D, TIA e manual completos. (Hipótese de trabalho; o usuário ainda não confirmou expressamente.)
+- Alvo único: AMR SL250905 (MD1500), por ser o único com elétrica, 3D, TIA e manual completos. O usuário confirmou em 24/12/2026 que o **projeto-modelo deve derivar do SL250905**.
+- **Licenças:** o aluno usa o **TIA Portal e o PLCSIM do próprio computador** (licença dele). O ESA não distribui software Siemens.
+- **Escopo final:** o objetivo é construir **um AMR completo**, não só um exercício. A ordem dos exercícios é de entrega, não de escopo.
 
 ## 2. O que isso muda no RoadMap v1.1
 
@@ -45,8 +47,21 @@ Fonte: árvore de blocos do projeto `AMR` (cópia com alterações de simulaçã
 4. **Projeto-modelo didático:** o aluno não deveria receber o projeto real do cliente. É preciso um **projeto-modelo derivado**, com blocos substituídos por versões didáticas.
 5. **Segurança:** safety F no PLCSIM é didática; o ESA continua sem certificar função de segurança.
 
-## 6. Perguntas abertas para o usuário
+## 6. Ordem de construção do AMR completo (proposta)
 
-1. O aluno vai usar **o TIA Portal e o PLCSIM do próprio computador** (licença dele) ou o ESA entrega um ambiente pronto?
-2. Qual exercício abre o MVP: **tração e direção** (habilitar drive, STO, freio, comandar motor) ou **navegação** (transição ANS+ → linha)? A proposta do Claude é tração e direção, por depender menos de ANS+ e LSimoveC.
-3. O projeto-modelo pode derivar do SL250905 (Mercedes/Dürr) ou precisa ser neutro?
+Como o alvo é o AMR completo, a **arquitetura precisa cobrir tudo desde o início** (modelo único de componente, camada de I/O, ponte com o PLC). Só o conteúdo didático entra por fatias. Sequência proposta, cada fatia fechando um ciclo programar → simular → observar:
+
+| # | Fatia | Por que nesta ordem |
+|---|---|---|
+| 1 | **Tração e direção** (STO, freio, drives, encoders, joystick, modo manual) | todo o resto depende de rodas e do modo manual; usa só I/O padrão e CANopen |
+| 2 | **Energia e contatores** (bateria, BMS, disjuntores, carregamento) | alimenta tudo e define permissivos |
+| 3 | **Segurança didática** (emergência, scanners, bypass, reset) | liga-se aos permissivos das fatias 1 e 2 |
+| 4 | **Elevação** (4 motores, fins de curso, pesagem) | depende de 1 a 3 |
+| 5 | **Navegação** (PGV, linha, ANS+, MC, modos) | exige a base completa e o simulador do MC |
+| 6 | **Diagnóstico e alarmes** (transversal, começa na fatia 1) | cada fatia entrega suas falhas |
+
+## 7. Pendências de decisão restantes
+
+1. **Autorização:** derivar o projeto-modelo do SL250905 envolve código e documentos do cliente (Mercedes/Dürr) e blocos da Siemens (LSimoveC, ANS+). É preciso confirmar com a Selettra/NEMS o que pode ser reaproveitado e o que deve ser substituído por versão didática antes de distribuir qualquer coisa a alunos.
+2. **CAN e PLCSIM:** definir se o ESA simula os escravos CANopen por trás de um bloco substituto ou se o projeto-modelo troca a camada CAN por I/O direto.
+3. **PLCSIM ou PLCSIM Advanced:** a comunicação com o ESA depende de qual dos dois o aluno tem (API, S7 ou OPC UA).
