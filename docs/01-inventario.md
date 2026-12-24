@@ -109,3 +109,10 @@ Estrutura (índice, p.2): lista de peças (p.6–38), lista de cabos (p.39–51)
 ## 10. Respostas atualizadas
 
 Pendências **1, 4 e 6 confirmadas**; **2, 5, 7 parciais** (faltam firmware, frequências de indução e arquivo EPLAN); **3, 8, 9, 10 como antes**. Surgiu uma nova: **há dois controladores de navegação na arquitetura (ANS+ na CPU e sensor Götting por CANopen)**: confirmar no projeto TIA como o gerenciador de modos escolhe entre eles.
+
+## 11. Arquivo `AMR.zap20` (recebido em 24/12/2026, 106 MB)
+
+- É um **projeto TIA arquivado** (ZIP com 248 entradas): `AMR.ap20`, `System/PEData.plf` (209 MB, binário proprietário), `XRef/XRef.db` (SQLite com referências cruzadas, codificado em binário), logs de conversão, textos e arquivos de HMI.
+- **Não é legível fora do TIA Portal.** Blocos, tags e hardware só saem por abertura no TIA (Openness) ou pelo leitor offline do AutoTIA. Sem isso, o arquivo não responde às pendências 2, 3 e 8.
+- **Sinais de que pode não ser o projeto do SL250905:** os logs citam um caminho de trabalho "Eixos Scania\Alarmes", uma CPU 1516-3 PN e um software controller **CPU 1505SP (6ES7672-5SC12-0YA0 V30.0)**, além do bloco FB1515 `ET200SPCM_CANConfig_1515_PC` (que as notas do SL250905 também citam). O histórico mostra conversões V17 → V18 → V19 → V20. **Identidade a confirmar:** pode ser o projeto-base reaproveitado, ou outro AMR (o coordenador citou o manual E231012.AMR.001, da Scania).
+- Nenhuma informação do conteúdo do `zap20` foi usada nas seções anteriores.
