@@ -19,6 +19,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 24/12/2026 14:13 | **Decisões: autorização sobre o SL250905 (declarada pelo usuário); aluno aprende a configurar o CAN** | PLCSIM V20 Upd2 e PLCSIM Advanced V7.0 Upd1 instalados (captura de tela) | Validado (declaração do usuário) |
 | 24/12/2026 14:19 | Esclarecimento: AGV funcionou fisicamente, nunca foi simulado; sem bancada física | teste de CAN no PLCSIM não exige bancada; usuário autorizou criar o projeto de teste | Validado |
 | 24/12/2026 14:25 | Teste CM CAN no PLCSIM: **bloqueado** | TIA tem o projeto `AMR` aberto; criar outro exige fechá-lo; busca de catálogo deu timeout | Pendente (decisão do usuário) |
+| 24/12/2026 14:30 | Teste CM CAN: projeto `Teste_CM_CAN` criado; CPU 1515SP PC2 F (6ES7 677-2SBx2-0xB0 V20.8) + CM CAN (6ES7 137-6EA00-0BA0 V1.2) inseridos; compilação de hardware: **1 erro** ("modo de operação ainda não determinado") e 4 avisos | TIA Openness (MCP tia-portal); módulo só encaixa no slot de rack 1002 ("2"), não nos slots 2–32 do PC; projeto `AMR` fechado e intocado | Em revisão (erro de modo do CM CAN a tratar; PLCSIM ainda não executado) |
 
 ## Estado em 24/12/2026
 

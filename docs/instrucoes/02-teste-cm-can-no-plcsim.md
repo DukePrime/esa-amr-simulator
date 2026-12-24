@@ -24,3 +24,11 @@ Para cada passo: ok ou erro, texto da mensagem, versão do PLCSIM usada e data. 
 | Módulo simula e expõe os endereços | o aluno configura o CAN no TIA e o ESA responde pelos escravos |
 | Módulo não simula, bloco de configuração roda | ESA simula só os escravos; o aluno aprende a configuração sem módulo real |
 | Nada roda | substituir a camada CAN por um bloco didático equivalente e ensinar a configuração em separado |
+
+## Registro de execução — 24/12/2026 (parcial)
+
+- Projeto `Teste_CM_CAN` em `04_Automacao/Projetos_TIA/Teste_CM_CAN` (o `AMR` ficou fechado, sem alterações).
+- Catálogo: o Open Controller de hardware fica em `PC systems > SIMATIC S7 Open Controller > ET 200SP Open Controller > CPU 1515SP PC F`; usado `6ES7 677-2SBx2-0xB0`, V20.8.
+- O CM CAN (`6ES7 137-6EA00-0BA0`, V1.2) só encaixou no slot de rack `1002` (rótulo "2"); os slots 2–32 são do PC e recusam o módulo.
+- Compilação de hardware: 1 erro ("The operating mode has not yet been determined") + 4 avisos (download completo, nível de proteção, sub-rede). O erro indica que o modo de operação do CM CAN ainda precisa ser configurado.
+- Próximo: definir o modo do CM CAN, compilar software, iniciar no PLCSIM V20 e no PLCSIM Advanced V7.0 e registrar o resultado.
