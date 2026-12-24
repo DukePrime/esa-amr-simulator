@@ -27,7 +27,7 @@ Projeto interno **SL250905 — AGVs Logísticos Ônibus (MBB / Dürr)**, na past
 | # | Pendência | Resposta até agora | Evidência | Estado |
 |---|---|---|---|---|
 | 1 | Modelo, fabricante e versão do AMR | AMR logístico para ônibus, "N-PIVOT", projeto SL250905, cliente MBB / Dürr. Versão do equipamento não encontrada | Manual Rev25 (título, seção 6.1) | parcial |
-| 2 | Versão do TIA e firmware da CPU | TIA Portal **V20**, PLCSIM V20 Upd2. Manual cita CPU Open Controller 6ES7677-2SB43-0GB1 (1515SP PC2). A cópia de simulação usa software controller 1505SP F V30.1 | Manual 3.10.1; notas PLCSIM | **divergência a esclarecer** (real × simulado) |
+| 2 | Versão do TIA e firmware da CPU | TIA Portal **V20**, PLCSIM V20 Upd2. Manual cita CPU Open Controller 6ES7677-2SB43-0GB1 (1515SP PC2). A cópia de simulação usa software controller 1505SP F V30.1 | Manual 3.10.1; notas PLCSIM | provável sem conflito: a 1505SP F é o software controller que roda no Open Controller 1515SP PC (conhecimento geral, **a confirmar** na BOM ou no TIA do SL250905) |
 | 3 | Versões SIMOVE Carrier Control e ANS+ | Biblioteca **LSimoveC** está no programa (4 blocos citados, com 10 avisos de biblioteca). ANS+ executa na CPU e é acessado por interface web. Versões não encontradas | Notas PLCSIM; manual 3.10.1 e 6.4 | parcial |
 | 4 | Fabricante e modelo do PGV | **Não identificado.** Manual descreve leitura de linha de navegação e códigos Data Matrix (DMC), com sensores frontal e traseiro, coordenadas X, Y e A | Manual 4.6 | **aberto** |
 | 5 | Dispositivos de indução e frequências | **Não aparece no manual.** O PGV lê "linha" e DMC; indução por frequência não foi encontrada. Hipótese: o AMR não usa indução | Manual 4.6, 5.7 | **aberto (hipótese)** |
@@ -62,3 +62,9 @@ Projeto interno **SL250905 — AGVs Logísticos Ônibus (MBB / Dürr)**, na past
 3. Inspecionar o GLB: nós, hierarquia, escala e peso (responde 6 e RNF-05).
 4. Exportar do projeto TIA original (somente leitura): blocos, tags, estados e alarmes (responde 2, 3 e 8).
 5. Montar a primeira versão da matriz de rastreabilidade (Apêndice A do RoadMap).
+
+## 7. Informações de outros projetos do usuário (relatos, não verificados)
+
+- **Alarmes ANS+:** o projeto SIEMENS tem `alarmes_ANS_revisado.tsv` (~178 linhas; colunas ID, CL, descrição EN/PT, possíveis falhas e sugestão de correção) e uma versão por tópico em `ans-alarmes/final/`. Candidato a base da base de falhas (seção 13 do RoadMap). Também há o manual de sistema ANS+ V2.20 e a descrição do sistema SIMOVE v3.0 (ajudam na pendência 3).
+- **Manual de outro AMR (Scania, E231012.AMR.001):** lista a mesma CPU 1515SP PC2 F (6ES7677-2SB43-0GB1). É outro modelo, serve só como comparação.
+- **REA 7.1.0:** servidor MCP no PC do usuário, voltado a binários e apps. Não trata GLB nem PDF elétrico; para esses dois usar scripts comuns.
