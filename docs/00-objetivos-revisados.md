@@ -7,6 +7,9 @@ Status: **rascunho para aprovação**. Separação: **Decisão** = dita pelo usu
 - **Persona do MVP: engenheiro de automação.** Na prática, ele **programa no TIA Portal e vê tudo acontecer no simulador**, e aprende a **estrutura padrão de programação** usada neste projeto.
 - Alvo único: AMR SL250905 (MD1500), por ser o único com elétrica, 3D, TIA e manual completos. O usuário confirmou em 24/12/2026 que o **projeto-modelo deve derivar do SL250905**.
 - **Licenças:** o aluno usa o **TIA Portal e o PLCSIM do próprio computador** (licença dele). O ESA não distribui software Siemens.
+- **Autorização:** o usuário declarou em 24/12/2026 ter **autorização incondicional** para reaproveitar o SL250905 (declaração dele; não há documento no repositório). Registrar a fonte da autorização (contrato ou e-mail) na pasta de documentos antes de distribuir.
+- **CAN faz parte do aprendizado:** o aluno **deve aprender a configurar o CAN** (CM CAN, DB de configuração, NMT, PDO). Portanto o ESA **não pode esconder o CAN**: precisa simular os escravos CANopen (drives MOONS, encoders TZBOT, sensor Götting) de forma que a configuração feita pelo aluno tenha efeito.
+- **Ferramentas no computador do usuário** (captura de tela, 24/12/2026): S7-PLCSIM **V20 Upd2** e **S7-PLCSIM Advanced V7.0 Upd1** instalados; também WinCC Unified PC V20, Startdrive V20 e TIA Project Server. Licença do aluno para o Advanced continua **a confirmar**.
 - **Escopo final:** o objetivo é construir **um AMR completo**, não só um exercício. A ordem dos exercícios é de entrega, não de escopo.
 
 ## 2. O que isso muda no RoadMap v1.1
@@ -62,6 +65,6 @@ Como o alvo é o AMR completo, a **arquitetura precisa cobrir tudo desde o iníc
 
 ## 7. Pendências de decisão restantes
 
-1. **Autorização:** derivar o projeto-modelo do SL250905 envolve código e documentos do cliente (Mercedes/Dürr) e blocos da Siemens (LSimoveC, ANS+). É preciso confirmar com a Selettra/NEMS o que pode ser reaproveitado e o que deve ser substituído por versão didática antes de distribuir qualquer coisa a alunos.
-2. **CAN e PLCSIM:** definir se o ESA simula os escravos CANopen por trás de um bloco substituto ou se o projeto-modelo troca a camada CAN por I/O direto.
-3. **PLCSIM ou PLCSIM Advanced:** a comunicação com o ESA depende de qual dos dois o aluno tem (API, S7 ou OPC UA).
+1. **Blocos Siemens:** mesmo com a autorização do usuário sobre o SL250905, **LSimoveC, ANS+ e o FB1515 são produtos Siemens** com licença própria. Verificar se a licença permite repassar os blocos ao aluno no projeto-modelo.
+2. **CAN no PLCSIM (a testar):** o manual do CM CAN (A5E48404255) **não informa** se o módulo é simulável; as notas do SL250905 mostram que o FB1515 impediu a simulação. É preciso um **teste de bancada**: carregar um projeto mínimo com CM CAN no PLCSIM V20 e no PLCSIM Advanced V7.0 e ver o que o módulo expõe. O resultado define como o ESA entrega os escravos CANopen.
+3. **PLCSIM Advanced:** ele está instalado no computador do usuário, mas é licenciado à parte. Se o aluno só tiver o PLCSIM V20, a ponte com o ESA muda (sem API do Advanced).
