@@ -125,7 +125,20 @@ Caminho informado pelo usuário: `D:\! Selettra IA\AMR_IO\software\AMR`. Acesso 
 
 - Dispositivos: **-KF001** (CPU 1515SP PC, tipo ET200SP_OC), **SCALANCE XB008** e **hmi**. O software do PLC chama-se **-100KE1.1**.
 - Hardware de -KF001: módulos **.10, .20, .21, .30 a .33, .40, .50 e .70 a .72**, idênticos aos da lista de peças do PDF (F-DI, 2 F-DQ, 4 DI, DQ, AI e 3 CM CAN). **Isso confirma que o projeto TIA corresponde ao hardware do SL250905.**
-- O FB162 `ET200SPCM_CANConfig_1515_PC` e a data de alteração (24/12/2026) coincidem com a **cópia de simulação** descrita em `Simulacao_PLCSIM_Alteracoes_2026-12-24.md`. Portanto este projeto **não é a fonte original**: usar apenas para estrutura, nunca como verdade sobre o AGV real.
+- **Origem (corrigida em 24/12/2026):** o usuário informou que o projeto aberto foi **renomeado para `AMR`**; não está claro se é o original `SL250905 - AGV_Log_Onibus2.0_V20` ou a cópia `_V20_2`. Em qualquer caso ele **carrega as alterações de simulação** descritas em `Simulacao_PLCSIM_Alteracoes_2026-12-24.md`: o FB162 `ET200SPCM_CANConfig_1515_PC` aparece como bloco SCL próprio (o FB1515 protegido da Siemens não está na pasta `CanOpen/Resources/Siemens`) e os blocos foram recompilados em 24/12/2026 (07:21 a 07:28 UTC). **Tratar o projeto inteiro como "simulado": não tomar os blocos abaixo como comportamento real do AGV.**
+- **Blocos que podem ter sido alterados para simulação** (segundo as notas; conferência de conteúdo pendente):
+
+| Bloco | Alteração descrita | Efeito sobre a leitura |
+|---|---|---|
+| FB162 `ET200SPCM_CANConfig_1515_PC` | substituído por bloco próprio da Selettra, **não validado** | não representa a configuração CAN real |
+| FB45 `FB - CanBus`, network 4 | chamada `CANConfig` removida e **não recolocada** | falta lógica de configuração CAN |
+| FB16 `sys - CanManager - BootingController` | chamada recolocada ao bloco próprio | idem |
+| FC5, FC32, FB86, FB143 (LSimoveC) | conexão com a biblioteca desfeita para simular | código igual, sem atualização da biblioteca |
+| FB157 `FB_TesteCicloAGV` | 17 avisos corrigidos com variáveis estáticas; interface mudou | não é lógica de produção |
+| Módulos -KF001.70 e .71 | *Generate PLC tags* desmarcado (tags geradas apagadas) | as tags CAN geradas pelo hardware não existem; as do projeto (`CAN/CanOpen`) sim |
+
+- A comparação com a outra versão (original ou cópia) fica para depois, **quando houver os dois projetos abertos ou exportados**.
+- O número de série de safety do simulador foi aceito também no original (nota do usuário): antes de qualquer carga no AGV, conferir.
 - Resolve a pendência 2 (CPU): **1515SP PC** no TIA, 1515SP PC2 F na lista de peças. Firmware ainda não lido.
 
 ### Arquitetura de software encontrada (árvore de blocos)
