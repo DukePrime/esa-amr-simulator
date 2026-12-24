@@ -43,3 +43,9 @@ Para cada passo: ok ou erro, texto da mensagem, versão do PLCSIM usada e data. 
 ### Correção 24/12/2026 15:30 — onde importar o EDS
 
 Fonte: manual do CM CAN (A5E48404255), cap. 7. O EDS não usa "Manage general station description files" (isso é GSD). Caminho correto: CM CAN > Properties > **CANopen Manager** > adicionar **CANopen node** > seção *Electronic Data Sheet (EDS)* > **Import EDS file...**. A importação pode levar vários minutos; depois dela o EDS fica embutido no projeto (não é atualizável depois). Alternativa do manual: definir o dicionário de objetos manualmente. O EDS do nó também pode ser exportado.
+
+### Atualização 24/12/2026 15:29 — nó e EDS
+
+- CM CAN > Properties > CANopen Manager > **CANopen node**: duplo clique em `<Add>` cria `Node_1` (Node ID 2).
+- Na seção *Electronic Data Sheet (EDS)* do nó: **Import EDS file...** > `CANOPEN_EDS_MBDV_Servo_SingleAxis_V1.1.eds`. Resultado: "Import completed with warnings" (`EDS line: 10 - value '3.0' is invalid`, que é o `FileVersion=3.0` do arquivo do fabricante). Fabricante, produto "MDB CANopen Drive" e código de pedido foram lidos; File version aparece 0.0.
+- Compilação de hardware: o erro do nó some. Resta: "A definition of the CAN process data is required". Falta ativar ao menos um PDO em *Transmit process data objects* (lista PDO-001…) e mapear objetos do dicionário (que depende de definir entradas em *Transmit/Receive data object dictionary* com endereços de E/S). Esse é o próximo passo e é decisão de projeto didática (quais objetos o aluno mapeia).
