@@ -1,0 +1,25 @@
+# ESA — Cronologia do projeto
+
+Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência e o status de validação. Horários em Brasília (UTC-03:00). **Validado** = confirmado pelo usuário ou por teste registrado. **Em revisão** = produzido, ainda sem validação. Atualizar a cada etapa (ver `CLAUDE.md`).
+
+| Data e hora | Etapa | Resultado e evidência | Status |
+|---|---|---|---|
+| 24/12/2026 13:04 | Início: leitura do RoadMap v1.1 e plano em 3 passos | plano proposto (inventário, análise do controle, SRS e MVP); usuário escolheu começar por "Inventário e SRS" | Validado |
+| 24/12/2026 13:11 | Pasta `D:\! Selettra IA\ESA` definida como link oficial do projeto | pasta aberta com acesso de leitura e escrita; só havia a pasta `RoadMap` | Validado |
+| 24/12/2026 13:14 | Repositório privado criado pelo usuário e anexado | `DukePrime/esa-amr-simulator`; branch `setup/contexto-inicial` com README, CLAUDE.md e RoadMap | Validado (criação); branch sem PR |
+| 24/12/2026 13:20 | Inventário inicial a partir do AutoTIA | projeto SL250905 localizado (PDF, GLB, TIA, manual); `docs/01-inventario.md` | Em revisão |
+| 24/12/2026 13:32 | Análise do PDF elétrico (126 páginas) e do GLB (70 MB) | MD1500, CPU 1515SP PC2 F, PGV Pepperl+Fuchs, sensor Götting; GLB sem hierarquia | Em revisão |
+| 24/12/2026 13:35 | Análise do `AMR.zap20` | arquivo é projeto TIA arquivado; ilegível fora do TIA | Em revisão |
+| 24/12/2026 13:36 | Ligação Claude ↔ TIA Portal (servidor local `tia-portal`) | projeto `AMR` aberto e lido em somente leitura | Validado (usuário: "comunicação foi estabelecida", 13:50) |
+| 24/12/2026 13:37 | Leitura do projeto TIA: blocos, UDTs e tags | 13 tabelas de tags; 59 entradas padrão; tags seguem o identificador EPLAN | Em revisão |
+| 24/12/2026 13:38 | Origem do projeto corrigida | projeto aberto carrega alterações de simulação; blocos alterados listados | Em revisão |
+| 24/12/2026 13:50 | Leitura de `FB - Navigation` e `sys - Navigation - Mode` | modos ANS+, linha, linha+ANS e transição; `docs/02-navegacao-modos.md` | Em revisão |
+| 24/12/2026 13:55 | **Decisão: persona do MVP = engenheiro de automação** | usuário programa no TIA e vê o resultado no simulador; `docs/00-objetivos-revisados.md` | Validado |
+| 24/12/2026 13:59 | **Decisões: aluno usa TIA e PLCSIM próprios; modelo deriva do SL250905; AMR completo** | registradas em `docs/00-objetivos-revisados.md` | Validado |
+| 24/12/2026 14:13 | **Decisões: autorização sobre o SL250905 (declarada pelo usuário); aluno aprende a configurar o CAN** | PLCSIM V20 Upd2 e PLCSIM Advanced V7.0 Upd1 instalados (captura de tela) | Validado (declaração do usuário) |
+| 24/12/2026 14:19 | Esclarecimento: AGV funcionou fisicamente, nunca foi simulado; sem bancada física | teste de CAN no PLCSIM não exige bancada; usuário autorizou criar o projeto de teste | Validado |
+| 24/12/2026 14:25 | Teste CM CAN no PLCSIM: **bloqueado** | TIA tem o projeto `AMR` aberto; criar outro exige fechá-lo; busca de catálogo deu timeout | Pendente (decisão do usuário) |
+
+## Estado em 24/12/2026
+
+Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de navegação, objetivos revisados. Próximas etapas: teste do CM CAN no PLCSIM, matriz de rastreabilidade semente, extração da fatia 1 (tração e direção).

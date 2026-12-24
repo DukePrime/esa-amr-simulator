@@ -1,0 +1,18 @@
+# ESA — Marcos do projeto
+
+Atualizar a cada mudança de estado. Datas-alvo só serão definidas depois que o escopo da Fase 1 for validado (RoadMap, seção 17: "estimativas de prazo só depois de avaliar volume e qualidade dos arquivos").
+
+| Marco | Critério de conclusão | Estado | Data |
+|---|---|---|---|
+| M0 — Contexto e repositório | pasta oficial, repositório privado, README e CLAUDE.md | **Concluído** | 24/12/2026 |
+| M1 — Inventário técnico | arquivos, versões e lacunas registrados; 10 pendências respondidas ou justificadas | Em andamento (5 respondidas ou parciais, 5 abertas) | — |
+| M2 — Ligação com o TIA Portal | leitura de blocos, tags e lógica pelo Claude | **Concluído** (somente leitura) | 24/12/2026 |
+| M3 — Objetivos e escopo do MVP | persona, ciclo de ensino e ordem de construção aprovados | **Concluído** (decisões do usuário) | 24/12/2026 |
+| M4 — Viabilidade do CAN no PLCSIM | teste de bancada em software registrado | Bloqueado: precisa fechar o projeto `AMR` no TIA | — |
+| M5 — Matriz de rastreabilidade semente | tag EPLAN ↔ endereço ↔ BOM ↔ nó 3D da fatia 1 | A fazer | — |
+| M6 — Projeto-modelo didático (fatia 1) | projeto TIA derivado do SL250905, sem blocos proprietários indevidos | A fazer | — |
+| M7 — SRS | requisitos verificáveis com critério de aceite | A fazer | — |
+| M8 — Protótipo 3D | AMR do GLB com árvore de sistemas e seleção | A fazer | — |
+| M9 — Ponte PLC ↔ ESA | PLC simulado comanda o AMR em 3D | A fazer | — |
+
+Ordem de construção do AMR completo: tração e direção, energia, segurança didática, elevação, navegação, diagnóstico (transversal). Ver `docs/00-objetivos-revisados.md`, seção 6.

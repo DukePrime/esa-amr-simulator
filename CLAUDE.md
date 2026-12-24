@@ -19,3 +19,8 @@ Documentação e comunicação em português (Brasil).
 
 ## Contexto local
 Pasta de trabalho do usuário: `D:\! Selettra IA\ESA`. Projetos paralelos: AutoTIA (`D:\! Selettra IA\AutoTIA`) e REA.
+
+## Documentação viva (regra do usuário, 24/12/2026)
+- **Sempre** criar e atualizar: `docs/CRONOLOGIA.md` (etapas com data, evidência e status), `docs/MARCOS.md` (marcos e estado) e `docs/instrucoes/` (passo a passo reproduzível). A equipe do usuário depende disso para entender etapas e cronologia.
+- Status só vira **Validado** com confirmação do usuário ou teste registrado; caso contrário, **Em revisão**.
+- Toda etapa nova gera uma linha na cronologia no mesmo commit que o resultado.
