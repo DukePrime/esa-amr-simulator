@@ -1,12 +1,12 @@
 # ESA — Inventário (Fase 1, passo 1)
 
-Data: 24/12/2026 · Status: **rascunho para validação** · Origem: listagem de pastas do computador do usuário e leitura do Manual de Operação Rev25 e das notas de simulação PLCSIM. O projeto TIA, o PDF elétrico e o modelo 3D ainda **não foram abertos**; só foram listados.
+Data: 24/12/2026 · Status: **rascunho para validação** · Origem: listagem de pastas do computador do usuário e leitura do Manual de Operação Rev25 e das notas de simulação PLCSIM. O PDF elétrico e o GLB foram **analisados em 24/12/2026** (seções 8 e 9). O arquivo `AMR.ap20` recebido é só o manifesto XML do projeto (151 KB), **sem blocos, tags nem hardware**; o projeto TIA completo ainda não foi aberto.
 
 > Regra do projeto: o que está marcado como *hipótese* ou *a confirmar* não pode virar requisito. Arquivos do cliente não entram neste repositório.
 
 ## 1. Candidato a AMR de referência
 
-Projeto interno **SL250905 — AGVs Logísticos Ônibus (MBB / Dürr)**, na pasta `D:\! Selettra IA\AutoTIA\Projetos Selettra\Mercedes\SL250905 - AGV_Logístico_Onibus`. É o único projeto completo (elétrica + 3D + TIA + manual) encontrado até agora. **Falta o usuário confirmar que este é o AMR de referência do ESA.**
+Projeto interno **SL250905 — AGVs Logísticos Ônibus (MBB / Dürr)**, na pasta `D:\! Selettra IA\AutoTIA\Projetos Selettra\Mercedes\SL250905 - AGV_Logístico_Onibus`. É o único projeto completo (elétrica + 3D + TIA + manual) encontrado até agora. **Hipótese de trabalho:** o usuário enviou o PDF, o `.ap20` e o GLB deste projeto, mas ainda não confirmou expressamente que ele é o AMR de referência do ESA.
 
 ## 2. Arquivos encontrados (caminhos relativos à pasta acima)
 
@@ -26,13 +26,13 @@ Projeto interno **SL250905 — AGVs Logísticos Ônibus (MBB / Dürr)**, na past
 
 | # | Pendência | Resposta até agora | Evidência | Estado |
 |---|---|---|---|---|
-| 1 | Modelo, fabricante e versão do AMR | AMR logístico para ônibus, "N-PIVOT", projeto SL250905, cliente MBB / Dürr. Versão do equipamento não encontrada | Manual Rev25 (título, seção 6.1) | parcial |
-| 2 | Versão do TIA e firmware da CPU | TIA Portal **V20**, PLCSIM V20 Upd2. Manual cita CPU Open Controller 6ES7677-2SB43-0GB1 (1515SP PC2). A cópia de simulação usa software controller 1505SP F V30.1 | Manual 3.10.1; notas PLCSIM | provável sem conflito: a 1505SP F é o software controller que roda no Open Controller 1515SP PC (conhecimento geral, **a confirmar** na BOM ou no TIA do SL250905) |
+| 1 | Modelo, fabricante e versão do AMR | **MD1500** (placa NR12): 48 VDC, bateria LiFePO4, 40 m/min, 1200 kg, carga 1500 kg, 2026. Projeto E250905.AGV.001 R1V3, série SL250905-001…011. Fabricante/integrador: Selettra. Operador: Mercedes-Benz São Bernardo do Campo | PDF elétrico p.1 e p.4 | **confirmado** (para este AMR) |
+| 2 | Versão do TIA e firmware da CPU | TIA Portal **V20** (manifesto `.ap20`: compatibilidade 20.0.0.0). CPU **1515SP PC2 F** (6ES7677-2SB43-0GB1), 8 GB. A 1505SP F da cópia de simulação é o software controller desse Open Controller. **Firmware não encontrado** | BOM p.8; PDF p.84; manifesto `.ap20` | CPU confirmada; firmware aberto |
 | 3 | Versões SIMOVE Carrier Control e ANS+ | Biblioteca **LSimoveC** está no programa (4 blocos citados, com 10 avisos de biblioteca). ANS+ executa na CPU e é acessado por interface web. Versões não encontradas | Notas PLCSIM; manual 3.10.1 e 6.4 | parcial |
-| 4 | Fabricante e modelo do PGV | **Não identificado.** Manual descreve leitura de linha de navegação e códigos Data Matrix (DMC), com sensores frontal e traseiro, coordenadas X, Y e A | Manual 4.6 | **aberto** |
-| 5 | Dispositivos de indução e frequências | **Não aparece no manual.** O PGV lê "linha" e DMC; indução por frequência não foi encontrada. Hipótese: o AMR não usa indução | Manual 4.6, 5.7 | **aberto (hipótese)** |
-| 6 | Formato do modelo 3D | **GLB**, 70 MB. Hierarquia e escala ainda não verificadas | listagem de pasta | parcial |
-| 7 | Software dos diagramas | PDF com código `E250905.AGV.001`. Formato nativo não encontrado | listagem de pasta | parcial |
+| 4 | Fabricante e modelo do PGV | **Pepperl+Fuchs PGV100-F200A-B17-V1D**, 2 unidades (BY1 frontal, BY2 traseiro), ligação PROFINET | PDF p.119; BOM | **confirmado** |
+| 5 | Dispositivos de indução e frequências | **Sensor multifrequência Götting HG G-19370ZC** (BG20), CAN/CANopen, config. por USB-C. **Frequências e referências não constam no PDF.** (Corrige a hipótese anterior de que não havia indução.) | PDF p.123; BOM | dispositivo confirmado; frequências abertas |
+| 6 | Formato do modelo 3D | **GLB** (THREE.GLTFExporter r170), 70 MB. 2.842 nós, 482 malhas, 200 materiais, **sem hierarquia por sistema** (1 raiz, 2.840 filhos). Ver seção 9 | análise do arquivo | **confirmado** |
+| 7 | Software dos diagramas | **EPLAN 2025.0.3**, 126 páginas, última alteração 07/08/2026 (formato nativo `.zw9`/projeto EPLAN não recebido; só o PDF) | PDF p.1 | parcial |
 | 8 | Interfaces com S7-1500 / PLCSIM | **PLCSIM V20 funcionou** na cópia `_V20_2` (com 2 ressalvas: 4 blocos LSimoveC desligados da biblioteca e módulo CAN com bloco substituto não validado). Existe também um leitor offline do AutoTIA | Notas PLCSIM | parcial |
 | 9 | Licença e reuso do código-fonte | Bloco FB1515 da Siemens tem proteção de know-how, sem senha. Direitos sobre o código do cliente **não definidos** | Notas PLCSIM | **aberto (jurídico)** |
 | 10 | SO e distribuição do ESA | Computador do usuário é Windows. Decisão de distribuição (desktop ou web) não tomada | — | **aberto (decisão)** |
@@ -68,3 +68,44 @@ Projeto interno **SL250905 — AGVs Logísticos Ônibus (MBB / Dürr)**, na past
 - **Alarmes ANS+:** o projeto SIEMENS tem `alarmes_ANS_revisado.tsv` (~178 linhas; colunas ID, CL, descrição EN/PT, possíveis falhas e sugestão de correção) e uma versão por tópico em `ans-alarmes/final/`. Candidato a base da base de falhas (seção 13 do RoadMap). Também há o manual de sistema ANS+ V2.20 e a descrição do sistema SIMOVE v3.0 (ajudam na pendência 3).
 - **Manual de outro AMR (Scania, E231012.AMR.001):** lista a mesma CPU 1515SP PC2 F (6ES7677-2SB43-0GB1). É outro modelo, serve só como comparação.
 - **REA 7.1.0:** servidor MCP no PC do usuário, voltado a binários e apps. Não trata GLB nem PDF elétrico; para esses dois usar scripts comuns.
+
+## 8. PDF elétrico — E250905.AGV.001 R1V3 (126 páginas, EPLAN 2025)
+
+Estrutura (índice, p.2): lista de peças (p.6–38), lista de cabos (p.39–51), vistas e painéis (p.52–70), rede PROFINET e 3 redes CANopen (p.71–76), bateria e carregamento (p.77–78), alimentação (p.79–83), PLC safety/entradas/saídas/CAN (p.84–87), comandos e emergência (p.88–91), scanners (p.92), acionamentos (p.93–114), sensores (p.115–118), PGV (p.119), IHM (p.120), Scalance e switch (p.121–122), sensor de frequência (p.123), encoders (p.124–125), pesagem (p.126).
+
+### Componentes confirmados na lista de peças totalizada (p.6–10)
+
+| Sistema | Componente | Fabricante / modelo | Tag |
+|---|---|---|---|
+| Controle | Open Controller CPU 1515SP PC2 F, 8 GB | Siemens 6ES7677-2SB43-0GB1 | KF001 |
+| Controle | F-DI 8x24V HF; F-DQ 8x24V/2A (x2); DI 16x24V (x4); DQ 16x24V/0,5A; AI 8xU; **CM CAN gateway (x3)** | Siemens ET 200SP | KF001.10 a .72 |
+| Tração e direção | Conjunto motor tração 1500 W/48 V e direção 400 W/48 V (x4 conjuntos) | TZBOT (TZ08-D15S04-FS) | MA1, MA2 |
+| Elevação | Conjunto motor elevação 1500 W/48 V (x4) | TZBOT (TZDS-H1-1500-24) | MA3 a MA6 |
+| Drives | Servo drive 24–60 Vcc 40 A (x6) e 20 A (x2), CANopen | MOONS MBDV-53SAC e MBDV-520AC | TL1 a TL8 |
+| Encoders | Encoder absoluto CANopen (x12) | TZBOT | BS1 a BS6 |
+| Navegação | Cabeça óptica PGV (frontal e traseira) | Pepperl+Fuchs PGV100-F200A-B17-V1D | BY1, BY2 |
+| Navegação | Sensor multifrequência CAN/CANopen | Götting | BG20 |
+| Segurança | Scanner laser de segurança (x2) | SICK microScan3 MICS3-CBAZ90PZ1P01 | FQ1, FQ2 |
+| Segurança | Emergência FN1/FN2 (2 canais), seletora de bypass SF6 | Siemens 3SU1 | FN1, FN2, SF6 |
+| Sensores | Indutivos M12 2 mm (x4), 4 mm (x5), M18 8 mm (x8); fim de curso | SICK IME12/IME18; Schneider XCJ128 | BG1 a BG18 |
+| Pesagem | 4 células de carga 2000 kg + amplificador | Líder Balanças MCC-2000KG; Phoenix MCR-SGA-4/6-DC | BG21 a BG24, TB2 |
+| Energia | Bateria LiFePO4 48 V 105 Ah; seccionadora 125 A; fonte DC/DC 72→24 V; disjuntor eletrônico 24 V/40 A | Selettra/Selenergy; Siemens 3LD2804; Phoenix QUINT; Siemens 6EP4437 | GB1, QB1, TB1, FC5 |
+| Operação | IHM MTP400 Unified Basic | Siemens 6AV2123-3DB32-0AW0 | PH1 |
+| Comunicação | Scalance WUM763-1 + CLP W700, 2 antenas ANT795-6MN, switch M12 8 portas | Siemens; Murrelektronik | XF3 a XF5, XF1 |
+| Sinalização | Perfis LED RGB (x6), buzzer | Total Light; Siemens 3SU1 | PF1 a PF6, PJ1 |
+
+**Pontos importantes:** os STO dos drives TL1 a TL4 saem dos módulos F-DQ (p.84); a bateria é monitorada por contator e disjuntor eletrônico, mas **BMS não aparece na lista** (a confirmar nas p.77–78); a lista de cabos (p.39–51) e as 3 redes CANopen dão o mapa de endereçamento a extrair no passo seguinte.
+
+## 9. Modelo 3D — GLB
+
+- Gerado pelo THREE.GLTFExporter r170 (já convertido, provavelmente a partir do CAD). Orientação declarada: Y para cima, frente em X.
+- **Unidade provável: mm.** Caixa envolvente: **2.576 × 2.313 × 1.906** (X, Y, Z). A altura de 2,3 m parece alta para o AGV e deve ser conferida (talvez inclua mesa elevatória, antena ou nós fora de lugar). **A verificar contra o CAD.**
+- **Sem hierarquia por sistema:** 1 nó raiz com 2.840 filhos planos (profundidade 2), 2.841 nós com malha e matriz. A árvore de sistemas do RoadMap (seção 22.2) terá de ser **construída por regras de nome e pela BOM**, não lida do arquivo.
+- Cerca de 352 nomes-base distintos; a maioria é elemento de fixação (arruelas M6/M4/M16, parafusos Allen). Peças fabricadas seguem `P0xxxxx-DESCRIÇÃO` (ex.: `P015453-BASE_REGULAGEM_PGV`).
+- **Componentes de catálogo com nome utilizável** (ligam 3D e elétrica): `PEPPERL_PGV100-F200A-B17-V1D`, `IHM_SIEMENS_MTP400_6AV2123-3DB32-0AW0`, `TZ08-D15S04-FS`, `TZDS-H1-1500-24-abEncoder`, `IME18-08BPSZC0K_SICK`, `SUPORTE_SICK_MICROSCAN`, `RODIZIO_GMPX_83_OPHPE`. Não há tags elétricas (-BY1, -KF001) nos nomes; o vínculo exige tabela de-para.
+- Texturas: 3 imagens, 200 materiais. Sem animações.
+- **Implicação para o MVP:** fazer redução (LOD) e agrupamento de fixadores antes de usar em Unity ou web.
+
+## 10. Respostas atualizadas
+
+Pendências **1, 4 e 6 confirmadas**; **2, 5, 7 parciais** (faltam firmware, frequências de indução e arquivo EPLAN); **3, 8, 9, 10 como antes**. Surgiu uma nova: **há dois controladores de navegação na arquitetura (ANS+ na CPU e sensor Götting por CANopen)**: confirmar no projeto TIA como o gerenciador de modos escolhe entre eles.
