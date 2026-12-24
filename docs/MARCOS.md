@@ -12,7 +12,7 @@ Atualizar a cada mudança de estado. Primeira versão: **sem data definida** (re
 | M4b — Decisão sobre o plano B do CAN | usuário decide se o ESA simula os drives por fora | **Aberta** (usuário ainda não decidiu) | — |
 | M5 — Matriz de rastreabilidade semente | tag EPLAN ↔ endereço ↔ BOM ↔ nó 3D da fatia 1 | A fazer | — |
 | M6 — Projeto-modelo didático (fatia 1) | projeto TIA derivado do SL250905, sem blocos proprietários indevidos | A fazer | — |
-| M7 — SRS | requisitos verificáveis com critério de aceite | A fazer | — |
+| M7 — SRS | requisitos verificáveis com critério de aceite | **Rascunho v0.1 em revisão** (`docs/04-SRS.md`); falta aprovação do usuário | 24/12/2026 (rascunho) |
 | M8 — Protótipo 3D | AMR do GLB com árvore de sistemas e seleção | A fazer | — |
 | M9 — Ponte PLC ↔ ESA | PLC simulado comanda o AMR em 3D | A fazer | — |
 
