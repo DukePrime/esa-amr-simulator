@@ -45,7 +45,9 @@ Existe um ramo adicional da condição ligado a uma constante falsa (desabilitad
 ## 5. Sobre "indução" e "linha"
 
 - Aqui **"Line" é a linha lida pelo PGV** (`LINE Grabbed`), com códigos DMC para posição absoluta. Nada neste trecho cita o sensor Götting.
-- O sensor **Götting** tem bloco próprio (`Gotting/FB - Gotting`, DB21), **ainda não lido**. Não se sabe se ele alimenta o modo "Line" ou outra função (por exemplo, referência magnética). **Pendência 5 continua aberta.**
+- **Resposta do usuário (24/12/2026): o AMR vai seguir fio embutido no piso.** Isso é o que justifica o sensor Götting, que é indutivo.
+- **O que o PDF elétrico mostra do Götting** (BG20, PDF p.10, 34, 57, 72 e 123): "sensor de orientação HG 19330 para veículos guiados automaticamente", referência **HG G-19370ZC**, "sensor multifrequência combinado CAN/CANopen". Está na **rede CANopen 1** (folha #040/02), junto aos drives TL1 a TL4, pelo conector ST2 (cabo -WF17) e fica na lateral direita frontal (p.57, item 17). Alimentação +UB e CAN_H/CAN_L/GND. **Frequências do fio e parâmetros não constam no PDF.**
+- Portanto há **dois meios de guiar**: laser ANS+ e, por fio, o Götting; o PGV lê linha/DMC no piso. Falta ler no TIA `Gotting/FB - Gotting` (DB21) para saber se ele alimenta o modo `Line` ou outra função. **Pendência 5: a existência do fio está resolvida pelo usuário; o uso no código segue aberto.**
 
 ## 6. Implicações para o ESA
 

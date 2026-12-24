@@ -1,6 +1,6 @@
 # ESA — Marcos do projeto
 
-Atualizar a cada mudança de estado. Datas-alvo só serão definidas depois que o escopo da Fase 1 for validado (RoadMap, seção 17: "estimativas de prazo só depois de avaliar volume e qualidade dos arquivos").
+Atualizar a cada mudança de estado. Primeira versão: **sem data definida** (resposta do usuário em 24/12/2026). Datas-alvo só serão definidas depois que o escopo da Fase 1 for validado (RoadMap, seção 17: "estimativas de prazo só depois de avaliar volume e qualidade dos arquivos").
 
 | Marco | Critério de conclusão | Estado | Data |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Atualizar a cada mudança de estado. Datas-alvo só serão definidas depois que 
 | M2 — Ligação com o TIA Portal | leitura de blocos, tags e lógica pelo Claude | **Concluído** (somente leitura) | 24/12/2026 |
 | M3 — Objetivos e escopo do MVP | persona, ciclo de ensino e ordem de construção aprovados | **Concluído** (decisões do usuário) | 24/12/2026 |
 | M4 — Viabilidade do CAN no PLCSIM | teste de bancada em software registrado | Em andamento: hardware montado e compilado com 1 erro (modo do CM CAN); falta rodar no PLCSIM | — |
+| M4b — Decisão sobre o plano B do CAN | usuário decide se o ESA simula os drives por fora | **Aberta** (usuário ainda não decidiu) | — |
 | M5 — Matriz de rastreabilidade semente | tag EPLAN ↔ endereço ↔ BOM ↔ nó 3D da fatia 1 | A fazer | — |
 | M6 — Projeto-modelo didático (fatia 1) | projeto TIA derivado do SL250905, sem blocos proprietários indevidos | A fazer | — |
 | M7 — SRS | requisitos verificáveis com critério de aceite | A fazer | — |

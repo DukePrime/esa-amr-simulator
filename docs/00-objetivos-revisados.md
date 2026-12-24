@@ -9,7 +9,7 @@ Status: **rascunho para aprovação**. Separação: **Decisão** = dita pelo usu
 - **Licenças:** o aluno usa o **TIA Portal e o PLCSIM do próprio computador** (licença dele). O ESA não distribui software Siemens.
 - **Autorização:** o usuário declarou em 24/12/2026 ter **autorização incondicional** para reaproveitar o SL250905 (declaração dele; não há documento no repositório). Registrar a fonte da autorização (contrato ou e-mail) na pasta de documentos antes de distribuir.
 - **CAN faz parte do aprendizado:** o aluno **deve aprender a configurar o CAN** (CM CAN, DB de configuração, NMT, PDO). Portanto o ESA **não pode esconder o CAN**: precisa simular os escravos CANopen (drives MOONS, encoders TZBOT, sensor Götting) de forma que a configuração feita pelo aluno tenha efeito.
-- **Ferramentas no computador do usuário** (captura de tela, 24/12/2026): S7-PLCSIM **V20 Upd2** e **S7-PLCSIM Advanced V7.0 Upd1** instalados; também WinCC Unified PC V20, Startdrive V20 e TIA Project Server. Licença do aluno para o Advanced continua **a confirmar**.
+- **Ferramentas no computador do usuário** (captura de tela, 24/12/2026): S7-PLCSIM **V20 Upd2** e **S7-PLCSIM Advanced V7.0 Upd1** instalados; também WinCC Unified PC V20, Startdrive V20 e TIA Project Server. **Licença: o usuário respondeu "já temos licença" (24/12/2026)**; ele não nomeou o produto, entende-se que seja o PLCSIM Advanced (a confirmar o nome exato e a edição).
 - **Escopo final:** o objetivo é construir **um AMR completo**, não só um exercício. A ordem dos exercícios é de entrega, não de escopo.
 
 ## 2. O que isso muda no RoadMap v1.1
@@ -68,3 +68,12 @@ Como o alvo é o AMR completo, a **arquitetura precisa cobrir tudo desde o iníc
 1. **Blocos Siemens:** mesmo com a autorização do usuário sobre o SL250905, **LSimoveC, ANS+ e o FB1515 são produtos Siemens** com licença própria. Verificar se a licença permite repassar os blocos ao aluno no projeto-modelo.
 2. **CAN no PLCSIM (a testar):** o manual do CM CAN (A5E48404255) **não informa** se o módulo é simulável; as notas do SL250905 mostram que o FB1515 impediu a simulação. É preciso um **teste de bancada**: carregar um projeto mínimo com CM CAN no PLCSIM V20 e no PLCSIM Advanced V7.0 e ver o que o módulo expõe. O resultado define como o ESA entrega os escravos CANopen.
 3. **PLCSIM Advanced:** ele está instalado no computador do usuário, mas é licenciado à parte. Se o aluno só tiver o PLCSIM V20, a ponte com o ESA muda (sem API do Advanced).
+
+
+## Respostas do usuário em 24/12/2026 (cinco perguntas)
+
+1. **Licença:** "já temos licença" (produto não nomeado; entendido como PLCSIM Advanced).
+2. **Drives:** "cada drive está especificado no projeto elétrico". Mapa extraído em `docs/03-drives-moons-eds.md`.
+3. **Sensor Götting:** o AMR **segue fio embutido no piso**. Ver `docs/02-navegacao-modos.md`, seção 5.
+4. **Plano B (simular drives por fora se o PLCSIM não aceitar o CAN):** **ainda não decidido**.
+5. **Data da primeira versão:** **ainda não existe**. Quem usará cronologia e marcos: não respondido.
