@@ -158,3 +158,34 @@ Caminho informado pelo usuário: `D:\! Selettra IA\AMR_IO\software\AMR`. Acesso 
 2. Exportar tabelas de tags e a lista de alarmes (`Alarms`, `Alarms - NEW`).
 3. Ler `FB - Navigation` e `sys - Navigation - Mode/MUX/PGV` para extrair a máquina de estados.
 4. Repetir no projeto original `SL250905 - AGV_Log_Onibus2.0_V20` (sem as alterações de simulação).
+
+## 13. Tags do PLC e rastreabilidade (cópia de simulação, leitura)
+
+**Tabelas de tags (13):** `Defaul tag table`, `AgvSmart`, `CAN/CanOpen - Inputs`, `CAN/CanOpen - Outputs`, `IO/Standard - Inputs`, `IO/Standard - Outputs`, `IO/Safety - Inputs`, `IO/Safety - Outputs`, `IO/Standard - Input Analog`, `Profinet/Profinet - Input`, `Profinet/Profinet - Output`, `Simove/LSimoveC_CONST_VDA5050`, `CANBUS/CANBUS - Inputs`.
+
+**Descoberta importante para o ESA:** os nomes das tags seguem o **identificador elétrico do EPLAN** (`-BG15:4`, `-QA14:12`, `-TL1:STO.4`, `-FC6:14`, `-SF3:32`) e o comentário descreve a função em português. Isso significa que **a ligação entre circuito, I/O e tag já existe no projeto** e pode ser extraída por regra, sem cadastro manual. O elo com o 3D é o único que precisa de tabela de-para (os nomes do GLB não usam as tags elétricas).
+
+**`IO/Standard - Inputs`: 59 tags lidas (%I0.0 a %I7.3).** Exemplos (todos com origem na cópia de simulação):
+
+| Tag (EPLAN) | Endereço | Função segundo o comentário |
+|---|---|---|
+| -SF3:4 / -SF3:32 | %I1.1 / %I1.0 | Seletora de modo: automático / manual |
+| -SF1:4 / -SF2:4 | %I0.6 / %I0.7 | Reset de emergência / reset de falha |
+| -SF4:4 | %I1.2 | Botão autostart |
+| -SF5:14 | %I1.3 | Seletora bypass de freio |
+| -TL1:STO.4 … -TL8:STO.4 | %I3.2 … %I6.3 | Feedback de STO dos 8 drives (tração, direção, elevação) |
+| -QA10:12 … -QA15:12 | %I3.0 … %I5.7 | Feedback dos relés de freio (tração e elevação) |
+| -FC6:14 … -FC14:14 | %I1.7 … %I5.3 | Feedback dos disjuntores dos drives |
+| -BG1…-BG4 / -BG11…-BG18 | %I3.6 …/ %I6.4 … | Fins de curso da direção; posição inicial e fim de curso baixo da elevação |
+| -BG5…-BG9 | %I4.2 … %I4.6 | Portas laterais fechadas e gaveta do painel |
+| -SZ1:x | %I0.0 … %I0.5 | Joystick (esquerda, direita, frente, trás, reservas) |
+
+**Observações de qualidade:**
+- Há inconsistências de digitação nos comentários (`FEEDBACL`, `ELVAÇÃO`, `DISJUNTOS`, `QA?`). Devem ser registradas como "texto original" e normalizadas na base do ESA.
+- O PDF cita os fins de curso como "BG1 a BG4: indutivo M12 2 mm" e os BG5 a BG9 como M12 4 mm; os comentários das tags confirmam as funções.
+
+### Próximos passos (leitura)
+
+1. Exportar as demais 12 tabelas de tags para arquivo e montar a **matriz de rastreabilidade semente** (tag EPLAN ↔ endereço ↔ comentário ↔ item da BOM ↔ nó do GLB).
+2. Ler `FB - Navigation` e `sys - Navigation - Mode/MUX/PGV` para a máquina de estados.
+3. Extrair a lista de alarmes (`Alarms`, `Alarms - NEW`) e comparar com o `alarmes_ANS_revisado.tsv` do projeto SIEMENS.
