@@ -116,3 +116,45 @@ Pendências **1, 4 e 6 confirmadas**; **2, 5, 7 parciais** (faltam firmware, fre
 - **Não é legível fora do TIA Portal.** Blocos, tags e hardware só saem por abertura no TIA (Openness) ou pelo leitor offline do AutoTIA. Sem isso, o arquivo não responde às pendências 2, 3 e 8.
 - **Sinais de que pode não ser o projeto do SL250905:** os logs citam um caminho de trabalho "Eixos Scania\Alarmes", uma CPU 1516-3 PN e um software controller **CPU 1505SP (6ES7672-5SC12-0YA0 V30.0)**, além do bloco FB1515 `ET200SPCM_CANConfig_1515_PC` (que as notas do SL250905 também citam). O histórico mostra conversões V17 → V18 → V19 → V20. **Identidade a confirmar:** pode ser o projeto-base reaproveitado, ou outro AMR (o coordenador citou o manual E231012.AMR.001, da Scania).
 - Nenhuma informação do conteúdo do `zap20` foi usada nas seções anteriores.
+
+## 12. Projeto TIA aberto no TIA Portal (leitura em 24/12/2026)
+
+Caminho informado pelo usuário: `D:\! Selettra IA\AMR_IO\software\AMR`. Acesso **somente leitura** (lista de dispositivos, árvore de hardware e árvore de blocos). Nada foi alterado, compilado ou salvo. Lido: os primeiros 20.000 de 52.062 caracteres da árvore de blocos; o restante (VDA5050, IHM e demais) **ainda não foi lido**.
+
+### Identidade do projeto
+
+- Dispositivos: **-KF001** (CPU 1515SP PC, tipo ET200SP_OC), **SCALANCE XB008** e **hmi**. O software do PLC chama-se **-100KE1.1**.
+- Hardware de -KF001: módulos **.10, .20, .21, .30 a .33, .40, .50 e .70 a .72**, idênticos aos da lista de peças do PDF (F-DI, 2 F-DQ, 4 DI, DQ, AI e 3 CM CAN). **Isso confirma que o projeto TIA corresponde ao hardware do SL250905.**
+- O FB162 `ET200SPCM_CANConfig_1515_PC` e a data de alteração (24/12/2026) coincidem com a **cópia de simulação** descrita em `Simulacao_PLCSIM_Alteracoes_2026-12-24.md`. Portanto este projeto **não é a fonte original**: usar apenas para estrutura, nunca como verdade sobre o AGV real.
+- Resolve a pendência 2 (CPU): **1515SP PC** no TIA, 1515SP PC2 F na lista de peças. Firmware ainda não lido.
+
+### Arquitetura de software encontrada (árvore de blocos)
+
+| Área | Blocos principais (número) | Observação |
+|---|---|---|
+| Aplicação | OB1 `Main`, FB66 `FB - Main` + DB17 `DB - Main`, FC4 `Status` | LAD, SCL |
+| Segurança (F) | FB1000 `FB - SFT - Main`, `SFT - PLS` (scanner), `SFT - Wheels`, `SFT - Lift`, `SFT - Emergency` (FB75), `SFT - Generals` (FB58), `SFT - SafetyTAG` (FB142), FB40 DoubleQAContactors | blocos F_LAD e F_DB |
+| **LSimoveC (Carrier Control)** | `10_Sys`, `15_Nav` (RFID, Ident, Track ANS, Move), `20_Vehicle` (Gen, Com MC PLC V3), `30_UC` (Cmd, Release, Gen OpMode, MoveCtrl **N-Pivot**), `11_VDA5050`, `99_GeneralInternalFunctions` | confirma uso **parcial/amplo** do LSimoveC; N-Pivot confirmado |
+| ANS+ | `FB - ANS - Host/Vehicle/Diag/Alarms`, `sys - Ans - Order/Route/IdentPoint/Booting/Localization`, `ANS_MT_Exchange` (DB66), `ANS - Vehicle - Task` (OB31) | interface PLC ↔ ANS+ |
+| Master Control | `sys - Mc`, `Mc - ToMC`, `Mc - FromMC`, `Alarms to MC` | |
+| Navegação própria | `FB - Navigation` (FB30) e 18 `sys - Navigation - …` (Mode, MUX, Mission, PGV, CheckLine, Anticollision, Crab, Straight, Stepper, etc.) | **é aqui que mora o gerenciador de modos** (seleciona ANS+, linha e PGV) |
+| PGV | `FB - PGV` (FB44), `sys - PGV - Camera`, `DataEvaluation`, `MedianFilter` | |
+| Rodas e tração | `FB - Wheels`, `sys - Wheel`, `Odometry`, `Interlocks`, `Steer`, `Train`, `EncoderPreset`; drivers `sys - MoonsBLDV` (FB14), `sys - CIA402` (FB5), `sys - EncoderTZBOT` (FC40) | |
+| Elevação | `FB - Lift`, `sys - Lift`, `Spindle`, `PositionControl`, `JogControl` | |
+| Energia | `FB - Battery` (FB31), **`sys - Selettra BMS`** (FB55) e `BMS - Conversion` (FB20), `FB - Breakers`, `FB - Contactors`, `FB - Charger`, `FB - Hibernation` | **corrige o PDF: o BMS existe no software** (marca Selettra) |
+| Pesagem | `FB- LoadCell`, `sys - LoadCell` | 4 células |
+| Comunicação | `FB - CanOpen`, `sys - CanDiags`, `CanManager` (Status/Booting), `sys - ProfinetDiag`, VDA5050, Telemetry, AGmoVe v3, AgvSmart, JoyApp | |
+| Diagnóstico | `Alarms`, `Alarms - NEW`, `FB - Alarms` (FB159), `sys - Alarms`, Logger AGV | base para a seção 13 do RoadMap |
+
+### Respostas atualizadas às pendências
+
+- **3 (SIMOVE):** o LSimoveC está presente em grande parte (Nav, Vehicle, UC, MoveCtrl N-Pivot, VDA5050), não só parcialmente. Versão exata ainda não lida.
+- **8 (interfaces):** o projeto tem OPC UA habilitado em DBs (`DBAccessibleFromOPCUA`) e servidor web ativo. Sem teste de conexão ainda.
+- **5 (indução):** não há bloco com nome "indução" na parte lida; o sensor Götting entra pelo CANopen (`CanOpen`/`canOpenSlaves`). **A conferir** na parte não lida da árvore e nas tags.
+
+### Próximos passos de leitura (ainda somente leitura)
+
+1. Ler o restante da árvore e contar blocos por tipo.
+2. Exportar tabelas de tags e a lista de alarmes (`Alarms`, `Alarms - NEW`).
+3. Ler `FB - Navigation` e `sys - Navigation - Mode/MUX/PGV` para extrair a máquina de estados.
+4. Repetir no projeto original `SL250905 - AGV_Log_Onibus2.0_V20` (sem as alterações de simulação).
