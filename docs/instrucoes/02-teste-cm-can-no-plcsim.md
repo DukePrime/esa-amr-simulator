@@ -32,3 +32,10 @@ Para cada passo: ok ou erro, texto da mensagem, versão do PLCSIM usada e data. 
 - O CM CAN (`6ES7 137-6EA00-0BA0`, V1.2) só encaixou no slot de rack `1002` (rótulo "2"); os slots 2–32 são do PC e recusam o módulo.
 - Compilação de hardware: 1 erro ("The operating mode has not yet been determined") + 4 avisos (download completo, nível de proteção, sub-rede). O erro indica que o modo de operação do CM CAN ainda precisa ser configurado.
 - Próximo: definir o modo do CM CAN, compilar software, iniciar no PLCSIM V20 e no PLCSIM Advanced V7.0 e registrar o resultado.
+
+### Atualização 24/12/2026 14:48
+
+- Em `-KF001.70` (CM CAN) > Properties > General > Module parameters > **Operating mode**: opções `CANopen Manager`, `CANopen Slave`, `CAN transparent`. Escolhido `CANopen Manager`; surge a seção `CANopen Manager` nas propriedades.
+- Nova compilação de hardware: o erro de modo some e aparecem 2: "A definition of the CAN process data is required" e "A definition of the CAN node is required". Ou seja, o módulo exige ao menos um nó CANopen e seus dados de processo (PDO) para compilar.
+- Implicação para o ESA: o exercício de configurar o CAN passa por cadastrar nós (drives MOONS, encoders, Götting) e mapear PDOs; o simulador precisará reproduzir esses nós. Arquivos EDS dos equipamentos reais ainda não foram recebidos (a confirmar).
+- Próximo: adicionar um nó CANopen genérico com PDOs mínimos, compilar e testar no PLCSIM.
