@@ -39,3 +39,7 @@ Para cada passo: ok ou erro, texto da mensagem, versão do PLCSIM usada e data. 
 - Nova compilação de hardware: o erro de modo some e aparecem 2: "A definition of the CAN process data is required" e "A definition of the CAN node is required". Ou seja, o módulo exige ao menos um nó CANopen e seus dados de processo (PDO) para compilar.
 - Implicação para o ESA: o exercício de configurar o CAN passa por cadastrar nós (drives MOONS, encoders, Götting) e mapear PDOs; o simulador precisará reproduzir esses nós. Arquivos EDS dos equipamentos reais ainda não foram recebidos (a confirmar).
 - Próximo: adicionar um nó CANopen genérico com PDOs mínimos, compilar e testar no PLCSIM.
+
+### Correção 24/12/2026 15:30 — onde importar o EDS
+
+Fonte: manual do CM CAN (A5E48404255), cap. 7. O EDS não usa "Manage general station description files" (isso é GSD). Caminho correto: CM CAN > Properties > **CANopen Manager** > adicionar **CANopen node** > seção *Electronic Data Sheet (EDS)* > **Import EDS file...**. A importação pode levar vários minutos; depois dela o EDS fica embutido no projeto (não é atualizável depois). Alternativa do manual: definir o dicionário de objetos manualmente. O EDS do nó também pode ser exportado.
