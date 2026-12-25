@@ -1,0 +1,9 @@
+# Instrução 03 — Executar e testar o drive virtual (etapa 1)
+
+1. Abra `dist/drive-virtual.html` no navegador (duplo clique). Ou, com Node 20+: `npm test` e `npm start`.
+2. Clique **Partida automática**; confira estado *Operação habilitada* e statusword `0x0637`.
+3. Tração: mova a velocidade e veja a rampa. Direção: troque o drive, mova a posição.
+4. Teste as 3 falhas e o reset `0080`.
+5. Registre ok/erro em `docs/CRONOLOGIA.md` e, se estiver certo, marque como **Validado**.
+
+Detalhes, prints e limites: `docs/tutorial-drive-virtual.md`.

@@ -1,0 +1,201 @@
+// Tela simples do drive virtual (etapa 1). Só mostra estados e envia comandos manuais.
+import { VirtualDrive, FaultKind } from '../src/drive/virtual-drive.js';
+import { makeConfig, PRESETS, CONFIG_FIELDS } from '../src/drive/config.js';
+import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
+import { cobId, encodeRpdo, buildTpdos } from '../src/drive/pdo.js';
+
+const $ = (id) => document.getElementById(id);
+const hex = (n, w = 4) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(w, '0');
+const hexBytes = (a) => a.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+
+const DT = 0.01;
+const HISTORY_S = 12;
+let drive;
+let speed = 1;
+let paused = false;
+let history = [];
+let lastSample = 0;
+let lastLogCount = -1;
+let autoTimer = null;
+
+function newDrive(presetId) {
+  drive = new VirtualDrive(makeConfig(presetId), { nodeId: Number($('nodeId').value) || 1 });
+  history = [];
+  lastSample = 0;
+  const cfg = drive.config;
+  $('tv').max = cfg.maxVelocity; $('tv').min = -cfg.maxVelocity; $('tv').value = 0;
+  $('tp').min = Math.max(cfg.positionMin, -1e6); $('tp').max = Math.min(cfg.positionMax, 1e6); $('tp').value = 0;
+  $('mode').value = String(cfg.defaultMode);
+  $('cw').value = '0000';
+  sendControl();
+  buildConfigFields();
+  lastLogCount = -1;
+}
+
+function sendControl() {
+  drive.setControl({
+    controlWord: parseInt($('cw').value || '0', 16) & 0xffff,
+    modeOfOperation: Number($('mode').value),
+    targetVelocity: Number($('tv').value),
+    targetPosition: Number($('tp').value),
+  });
+}
+
+function setCw(value) {
+  $('cw').value = value.toString(16).toUpperCase().padStart(4, '0');
+  sendControl();
+}
+
+function buildConfigFields() {
+  const box = $('cfgFields');
+  box.textContent = '';
+  for (const f of CONFIG_FIELDS) {
+    const row = document.createElement('div');
+    row.className = 'f';
+    const lab = document.createElement('span');
+    lab.textContent = `${f.label} (${f.unit})`;
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.value = drive.config[f.key];
+    inp.addEventListener('change', () => drive.updateConfig({ [f.key]: Number(inp.value) }));
+    row.append(lab, inp);
+    box.append(row);
+  }
+}
+
+function init() {
+  for (const p of Object.values(PRESETS)) {
+    const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; $('preset').append(o);
+  }
+  for (const [v, label] of Object.entries(MODE_LABEL_PT)) {
+    const o = document.createElement('option'); o.value = v; o.textContent = `${v} · ${label}`; $('mode').append(o);
+  }
+  const cmds = [
+    [Cmd.SHUTDOWN, 'Pronto para ligar'], [Cmd.SWITCH_ON, 'Ligar'],
+    [Cmd.ENABLE_OPERATION, 'Habilitar operação'], [Cmd.QUICK_STOP, 'Parada rápida'],
+    [Cmd.DISABLE_VOLTAGE, 'Cortar tensão'], [Cmd.FAULT_RESET, 'Reset de falha'],
+  ];
+  for (const [v, label] of cmds) {
+    const b = document.createElement('button');
+    const c = document.createElement('code'); c.textContent = v.toString(16).toUpperCase().padStart(4, '0');
+    b.append(c, label);
+    b.addEventListener('click', () => setCw(v));
+    $('cmds').append(b);
+  }
+  const bitsBox = $('bits');
+  for (let i = 15; i >= 0; i--) {
+    const d = document.createElement('div'); d.className = 'bit'; d.id = 'bit' + i; d.textContent = 'b' + i; bitsBox.append(d);
+  }
+
+  $('preset').addEventListener('change', () => newDrive($('preset').value));
+  $('nodeId').addEventListener('change', () => { drive.nodeId = Number($('nodeId').value) || 1; });
+  $('speed').addEventListener('change', () => { speed = Number($('speed').value); });
+  $('reset').addEventListener('click', () => newDrive($('preset').value));
+  $('sendCw').addEventListener('click', sendControl);
+  $('cw').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendControl(); });
+  for (const id of ['mode', 'tv', 'tp']) $(id).addEventListener('input', sendControl);
+  $('autostart').addEventListener('click', () => {
+    clearTimeout(autoTimer);
+    const seq = [Cmd.SHUTDOWN, Cmd.SWITCH_ON, Cmd.ENABLE_OPERATION];
+    const next = () => { if (seq.length) { setCw(seq.shift()); autoTimer = setTimeout(next, 400 / speed); } };
+    next();
+  });
+  const toggle = (id, kind) => $(id).addEventListener('click', () => { drive.injectFault(kind); });
+  toggle('fDrive', FaultKind.DRIVE_FAULT);
+  toggle('fNoResp', FaultKind.NO_RESPONSE);
+  toggle('fNoEn', FaultKind.WONT_ENABLE);
+  $('fClear').addEventListener('click', () => drive.clearConditions());
+
+  newDrive('traction');
+  setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
+  render();
+}
+
+function advance(seconds) {
+  const n = Math.max(1, Math.round(seconds / DT));
+  for (let i = 0; i < n; i++) {
+    drive.step(DT);
+    if (drive.time - lastSample >= 0.05) {
+      lastSample = drive.time;
+      history.push({ t: drive.time, v: drive.velocity, tv: Math.max(-drive.config.maxVelocity, Math.min(drive.config.maxVelocity, drive.targetVelocity)), p: drive.position, tp: drive.activeTargetPosition, vm: drive.modeDisplay });
+    }
+  }
+  while (history.length && drive.time - history[0].t > HISTORY_S) history.shift();
+}
+
+function render() {
+  const s = drive.snapshot();
+  $('state').className = 'state s-' + s.state;
+  $('stateName').textContent = s.stateLabel;
+  const on = $('online');
+  on.textContent = s.online ? 'na rede' : 'sem resposta';
+  on.className = 'pill ' + (s.online ? 'ok' : 'bad');
+  $('sw').textContent = hex(s.statusWord);
+  $('vel').textContent = `${s.velocityActual} rpm`;
+  $('pos').textContent = `${s.positionActual} cnt`;
+  $('err').textContent = hex(s.errorCode);
+  $('modeD').textContent = `${s.modeDisplay} · ${MODE_LABEL_PT[s.modeDisplay] ?? '?'}`;
+  $('reached').textContent = s.targetReached ? 'sim' : 'não';
+  for (let i = 0; i < 16; i++) $('bit' + i).classList.toggle('on', ((s.statusWord >> i) & 1) === 1);
+  $('tvOut').textContent = `${$('tv').value} rpm`;
+  $('tpOut').textContent = `${$('tp').value} cnt`;
+  for (const [id, key] of [['fNoResp', 'no_response'], ['fNoEn', 'wont_enable']]) $(id).classList.toggle('on', s.faults[key]);
+  $('fDrive').classList.toggle('on', s.state === 'FAULT');
+
+  const n = drive.nodeId;
+  const cmdPdo = s.modeOfOperation === Mode.PROFILE_POSITION ? 'RPDO2' : 'RPDO3';
+  const rp = encodeRpdo(cmdPdo, { controlWord: s.controlWord, targetPosition: s.targetPosition, targetVelocity: s.targetVelocity });
+  $('rpdo').textContent = `${cmdPdo} COB-ID ${hex(cobId(cmdPdo, n), 3)} · ${hexBytes(rp)}`;
+  const t = buildTpdos(drive.outputs);
+  $('tpdo').textContent = t ? `TPDO1 COB-ID ${hex(cobId('TPDO1', n), 3)} · ${hexBytes(t.TPDO1)}` : 'nada (drive sem resposta na rede)';
+
+  if (drive.log.length !== lastLogCount) {
+    lastLogCount = drive.log.length;
+    const ol = $('log'); ol.textContent = '';
+    for (const e of drive.log.slice(-40).reverse()) {
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = e.text;
+      li.append(`${e.t.toFixed(2)} s · `, b);
+      ol.append(li);
+    }
+  }
+  drawChart($('cVel'), 'v', 'tv', '#4da3ff');
+  drawChart($('cPos'), 'p', 'tp', '#3ddc84');
+}
+
+function drawChart(canvas, key, tkey, color) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, pad = 6;
+  ctx.clearRect(0, 0, W, H);
+  if (history.length < 2) return;
+  const vals = history.flatMap((h) => [h[key], h[tkey]]).concat([0]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < 10) { hi += 5; lo -= 5; }
+  const t1 = drive.time, t0 = t1 - HISTORY_S;
+  const X = (t) => pad + ((t - t0) / HISTORY_S) * (W - 2 * pad);
+  const Y = (v) => H - pad - ((v - lo) / (hi - lo)) * (H - 2 * pad);
+  ctx.strokeStyle = '#2a3646'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(W - pad, Y(0)); ctx.stroke();
+  const line = (k, dash, c) => {
+    ctx.beginPath(); ctx.setLineDash(dash); ctx.strokeStyle = c; ctx.lineWidth = 2;
+    history.forEach((h, i) => (i ? ctx.lineTo(X(h.t), Y(h[k])) : ctx.moveTo(X(h.t), Y(h[k]))));
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  line(tkey, [6, 4], '#8fa1b5');
+  line(key, [], color);
+  ctx.fillStyle = '#8fa1b5'; ctx.font = '11px sans-serif';
+  ctx.fillText(String(Math.round(hi)), pad + 2, 12);
+  ctx.fillText(String(Math.round(lo)), pad + 2, H - 10);
+}
+
+// Ganchos para testes visuais (prints do tutorial): avançar o relógio sem esperar.
+window.esa = {
+  get drive() { return drive; },
+  pause() { paused = true; },
+  resume() { paused = false; },
+  advance(seconds) { advance(seconds); render(); },
+  setCw,
+  sendControl,
+};
+
+init();

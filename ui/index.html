@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESA · Drive virtual MOONS (CiA 402)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>ESA · Drive virtual MOONS</h1>
+    <p>Comporta-se como um drive CANopen (CiA 402) visto pelo PLC. <span class="pill warn">Etapa 1: sem PLC, sem PLCSIM</span></p>
+  </div>
+  <div class="toolbar">
+    <label>Drive
+      <select id="preset"></select>
+    </label>
+    <label>Nó CANopen
+      <input id="nodeId" type="number" min="1" max="127" value="1">
+    </label>
+    <label>Velocidade da simulação
+      <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
+    </label>
+    <button id="reset" class="ghost">Reiniciar drive</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="plc">
+    <h2>1 · Comando do PLC <small>o que o programa do TIA enviaria</small></h2>
+    <div class="row">
+      <label>Controlword (6040), hex
+        <input id="cw" value="0000" maxlength="4" spellcheck="false">
+      </label>
+      <button id="sendCw">Enviar</button>
+    </div>
+    <div class="buttons" id="cmds"></div>
+    <button id="autostart" class="primary">Partida automática (0006 → 0007 → 000F)</button>
+    <div class="row">
+      <label>Modo de operação (6060)
+        <select id="mode"></select>
+      </label>
+    </div>
+    <label class="slider">Velocidade desejada (60FF) <output id="tvOut">0 rpm</output>
+      <input id="tv" type="range" min="-3000" max="3000" step="10" value="0">
+    </label>
+    <label class="slider">Posição desejada (607A) <output id="tpOut">0 cnt</output>
+      <input id="tp" type="range" min="-50000" max="50000" step="500" value="0">
+    </label>
+    <div class="hint">Na tração use o modo velocidade; na direção, o modo posição.</div>
+  </section>
+
+  <section class="card" id="drive">
+    <h2>2 · Resposta do drive <small>o que o PLC lê</small></h2>
+    <div class="state" id="state"><span id="stateName">—</span><span id="online" class="pill ok">na rede</span></div>
+    <div class="grid">
+      <div class="kv"><span>Statusword (6041)</span><b id="sw" class="mono">0x0000</b></div>
+      <div class="kv"><span>Velocidade real (606C)</span><b id="vel" class="mono">0 rpm</b></div>
+      <div class="kv"><span>Posição real (6064)</span><b id="pos" class="mono">0 cnt</b></div>
+      <div class="kv"><span>Código de erro (603F)</span><b id="err" class="mono">0x0000</b></div>
+      <div class="kv"><span>Modo exibido (6061)</span><b id="modeD" class="mono">—</b></div>
+      <div class="kv"><span>Alvo atingido (bit 10)</span><b id="reached">não</b></div>
+    </div>
+    <div class="bits" id="bits"></div>
+    <div class="bytes">
+      <div><span>PLC → drive</span> <code id="rpdo"></code></div>
+      <div><span>drive → PLC</span> <code id="tpdo"></code></div>
+    </div>
+  </section>
+
+  <section class="card" id="faults">
+    <h2>3 · Falhas para a aula</h2>
+    <button id="fDrive" class="danger">Drive em falha</button>
+    <button id="fNoResp" class="danger">Sem resposta na rede</button>
+    <button id="fNoEn" class="danger">Drive não habilita</button>
+    <button id="fClear" class="ghost">Remover condições de rede/habilitação</button>
+    <div class="hint">A falha do drive só sai com o reset: envie 0080 (borda de subida do bit 7).</div>
+  </section>
+
+  <section class="card wide" id="charts">
+    <h2>Gráficos <small>últimos 12 s</small></h2>
+    <div class="charts">
+      <figure><canvas id="cVel" width="560" height="170"></canvas><figcaption>Velocidade: real (azul) e desejada (tracejado), em rpm</figcaption></figure>
+      <figure><canvas id="cPos" width="560" height="170"></canvas><figcaption>Posição: real (verde) e desejada (tracejado), em contagens</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="card" id="cfg">
+    <h2>Parâmetros <span class="pill warn">ESTIMADOS</span></h2>
+    <p class="hint">Rampas e limites ainda não vêm do AMR real. Edite aqui, ou em <code>src/drive/config.js</code>.</p>
+    <div id="cfgFields"></div>
+  </section>
+
+  <section class="card" id="logCard">
+    <h2>Registro de eventos</h2>
+    <ol id="log"></ol>
+  </section>
+</main>
+<footer>ESA · material didático. Valores de statusword são típicos do CiA 402 e ainda não foram conferidos com o manual da MOONS.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
