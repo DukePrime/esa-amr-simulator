@@ -77,3 +77,8 @@ Pendente: script de API do PLCSIM Advanced, só se for esse o simulador (aguarda
 
 ## PLCSIM carregou tags do -KF002.70 (17:03)
 Na tabela do PLCSIM V20 apareceram as tags IB0:P, QB0, QB1 e QB2 (repetidas 4x, nomes cortados no print). Teste de caminho passa a usar esses bytes: 16#37 em IB0:P (PLCSIM) e 16#0F em QB2 (TIA), no lugar de %IW14/%QW14. Pendente: nomes completos e função de cada byte (aba IO tags do módulo no TIA, leitura sem alterar).
+
+## Passo validado: sentido de entrada (17:05)
+16#37 escrito em IB0:P no PLCSIM V20 aparece em %IB0 na watch table do TIA.
+LIMITE: prova o caminho de I/O (PLCSIM -> TIA) pelos endereços do módulo, NÃO a comunicação CANopen.
+Pendente: sentido de saída. %QW14 mostrava 16#0000 com 16#000F só na coluna Modify value (não se sabe se o Modify foi executado). Repetir com %QB2 (16#0F pelo TIA, conferir no PLCSIM).
