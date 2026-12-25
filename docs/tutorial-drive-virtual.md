@@ -1,6 +1,6 @@
 # Tutorial — Drive virtual MOONS (etapa 1)
 
-Status: **Validado pelo usuário em 25/12/2026** (comportamento e telas). Valores de status e parâmetros seguem como típicos/estimados até conferir com o manual MOONS e o AMR real. Escopo desta etapa: **só a lógica de um drive, testes automáticos e uma tela de estados**. Sem PLC, sem PLCSIM Advanced, sem mexer no TIA nem no projeto `AMR`.
+Status: **Validado pelo usuário em 25/12/2026** (comportamento e telas). Valores de status e parâmetros seguem como típicos/estimados até conferir com o manual MOONS e o AMR real. Escopo da etapa 1: **lógica de um drive, testes automáticos e uma tela de estados**; a etapa 2 (quatro drives e dois módulos, 25/12/2026) está **em revisão**. Sem PLC, sem PLCSIM Advanced, sem mexer no TIA nem no projeto `AMR`.
 
 ## 1. Objetivo
 Um programa que **se comporta como um drive MOONS visto pelo PLC**. O programa do TIA manda o comando; o drive virtual responde com status, velocidade e posição, sem drive físico. Começamos só por **tração** (TL1/TL3) e **direção** (TL2/TL4); a elevação (TL5 a TL8) fica para depois.
@@ -26,7 +26,7 @@ Um programa que **se comporta como um drive MOONS visto pelo PLC**. O programa d
 
 **Com Node 20+ (desenvolvimento e testes):**
 ```
-npm test            # 40 testes automáticos
+npm test            # 42 testes automáticos
 npm start           # tela em http://localhost:8080/ui/
 npm run build       # regenera dist/drive-virtual.html
 ```
@@ -42,21 +42,36 @@ npm run build       # regenera dist/drive-virtual.html
 
 ![Tela inicial](img/01-tela-inicial.png)
 
-### Módulo de tração e direção (vista 2D)
-O quadro **4 · Módulo de tração e direção** liga os dois drives a um desenho de cima:
-- **Roda ampliada:** gira (esterça) conforme a **posição real** do drive de direção (TL2) e as faixas rolam conforme a **velocidade real** do drive de tração (TL1). A seta verde mostra o sentido e a intensidade; as bordas ficam verdes só com o drive em *Operação habilitada*, vermelhas em falha.
-- **Piso:** um veículo simples (uma roda motriz que esterça e duas rodas traseiras passivas, modelo de triciclo) anda e curva. O rastro em azul mostra o caminho.
+### AMR com dois módulos (etapa 2, quadro 4)
+Agora são **quatro drives**: módulo 1 = **TL1** (tração) + **TL2** (direção), módulo 2 = **TL3** (tração) + **TL4** (direção), como no mapa do PDF elétrico. O seletor **Drive**, no alto, escolhe qual dos quatro aparece e é comandado nas colunas 1 a 3.
 
-Como usar: clique **Partida dos dois drives**, mova **Velocidade da tração** (frente e ré) e **Ângulo da direção** (esquerda positivo). Os atalhos escrevem nos objetos 60FF (tração) e 607A (direção), como o PLC faria. Injete uma falha em um dos drives (escolha o drive em *Drive*, no alto) e veja a roda deixar de obedecer.
+O quadro 4 liga os quatro drives a um desenho de cima:
+- **Roda ampliada** do módulo do drive selecionado: esterça pela **posição real** do drive de direção e as faixas rolam pela **velocidade real** da tração. Bordas verdes só em *Operação habilitada*, vermelhas em falha.
+- **Piso:** o AMR (duas rodas motrizes que esterçam, módulo 1 azul e módulo 2 roxo) anda, gira e deixa rastro. A cinemática vem das duas rodas de verdade; se elas discordarem (um drive parado ou em falha), aparece o **arraste**, em amarelo.
 
-![Módulo em curva](img/06-modulo-curva.png)
+Como usar: **Partida dos quatro drives**, depois velocidade e ângulo do módulo 1. O seletor **Direção dos módulos** diz como o módulo 2 acompanha:
+| Modo | Efeito |
+|---|---|
+| Paralelo (caranguejo) | mesmo ângulo nos dois: o AMR anda de lado, sem girar |
+| Oposto (curva fechada) | ângulos contrários: o AMR gira em curva fechada |
+| Independente | você comanda cada módulo (útil para provocar arraste) |
 
-**É um desenho simplificado**, não o 3D real. Os modelos 3D reais já existem na pasta do projeto (drives MOONS em `esa-entrada/moons/*.glb` e o AMR completo em `SL250905 ... Durr.glb`, de 67 MB); usá-los fica para uma etapa 3D, extraindo só o conjunto de roda, tração e direção. Medidas **estimadas** do módulo: roda de 0,2 m, redução 10:1, ±50000 cnt = ±90° na direção, 1,2 m entre eixos (editáveis em *Parâmetros*).
+Os atalhos escrevem nos objetos 60FF (tração) e 607A (direção), como o PLC faria.
+
+![Ângulos opostos](img/06-amr-dois-modulos-oposto.png)
+
+![Caranguejo](img/08-amr-caranguejo.png)
+
+Com **TL3 em falha** e TL1 andando, o AMR tenta seguir mas as rodas brigam (arraste):
+
+![Arraste com TL3 em falha](img/09-arraste-falha-tl3.png)
+
+**É um desenho simplificado**, não o 3D real. Os modelos 3D reais existem na pasta do projeto (drives MOONS em `esa-entrada/moons/*.glb` e o AMR completo em `SL250905 ... Durr.glb`, 67 MB); usá-los fica para uma etapa 3D futura. **Suposições a confirmar no desenho mecânico:** módulo 1 na frente e módulo 2 atrás no eixo longitudinal; nós CANopen provisórios 1 a 4 para TL1 a TL4 (o real vem do projeto TIA). **Estimados:** roda de 0,2 m, redução 10:1, ±50000 cnt = ±90° na direção, 1,2 m entre módulos (editáveis em *Parâmetros*).
 
 ### Vista 3D (quadro 5)
 Duas vistas 3D, animadas pelos mesmos drives (arraste para girar a câmera, roda do mouse aproxima):
-- **Chassi em transparente** (estilo raio-X) andando no piso, com duas rodas traseiras passivas e o módulo na frente, mais o rastro.
-- **Módulo de tração e direção**, com rótulos: motor de direção (TL2), engrenagem de direção, sensor de ângulo da roda, fim de curso do ângulo, motor de tração (TL1) e roda. A engrenagem grande gira com o ângulo de direção, o pinhão e o sensor giram junto, e a roda rola com a velocidade real. Os rótulos dos motores ficam verdes em Operação habilitada, vermelhos em falha e cinza fora disso.
+- **Chassi em transparente** (estilo raio-X) andando no piso, com os **dois módulos** e o rastro.
+- **Módulo do drive selecionado**, com rótulos: motor de direção (TL2), engrenagem de direção, sensor de ângulo da roda, fim de curso do ângulo, motor de tração (TL1) e roda. A engrenagem grande gira com o ângulo de direção, o pinhão e o sensor giram junto, e a roda rola com a velocidade real. Os rótulos dos motores ficam verdes em Operação habilitada, vermelhos em falha e cinza fora disso.
 
 ![Vista 3D](img/07-vista-3d.png)
 
@@ -130,11 +145,11 @@ src/drive/cia402.js         estados, comandos e transições (sem tempo)
 src/drive/virtual-drive.js  o drive: setControl(), step(dt), outputs, falhas
 src/drive/config.js         parâmetros estimados (tração e direção)
 src/drive/pdo.js            bytes dos PDOs (ponte para a etapa 3)
-src/amr/drive-module.js     módulo: drive de tração + drive de direção + cinemática da roda
+src/amr/amr.js              AMR: 2 módulos (TL1/TL2, TL3/TL4), cinemática e arraste
 vendor/three.min.js         three.js r149 (MIT) para as vistas 3D
 ui/view3d.js                modelo 3D simplificado do módulo e do chassi
 ui/                         tela; dist/ = arquivo único para duplo clique
-tests/                      40 testes (node --test)
+tests/                      42 testes (node --test)
 scripts/                    build, servidor e geração dos prints
 ```
 A etapa 3 usa só `setControl()`, `step()` e `outputs` (mais `pdo.js`) para ligar o PLCSIM Advanced. Hoje, entre o PLC e o módulo CAN passam só comando e status (`%QB`/`%IB`); velocidade e posição exigirão mais bytes, a tratar na etapa 3.
@@ -143,5 +158,5 @@ A etapa 3 usa só `setControl()`, `step()` e `outputs` (mais `pdo.js`) para liga
 Nesta etapa o TIA **não foi acessado**, então não há prints dele (todos os prints acima são da tela do drive virtual). Quando o TIA for acessado (etapa 3), os prints entram aqui.
 
 ## 9. Próximas etapas
-2. Os quatro drives (TL1 a TL4) juntos.
+2. ~~Os quatro drives (TL1 a TL4) juntos.~~ **Feita em 25/12/2026** (em revisão, ver acima).
 3. Ligação com o PLC pelo PLCSIM Advanced (V7.0 Upd1 instalado; o PLCSIM V20 Upd2 não serve para isso).

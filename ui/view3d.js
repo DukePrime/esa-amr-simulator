@@ -147,19 +147,20 @@ export function createModuleView(canvas, overlay) {
   const ctx = overlay.getContext('2d');
   const tmp = new THREE.Vector3();
   const slots = [
-    ['gear', 'Engrenagem de direção', 'left', 0.12, 'neutral'], ['steerMotor', 'Motor de direção (TL2)', 'left', 0.45, 'steering'],
-    ['wheel', 'Roda de tração', 'left', 0.85, 'neutral'], ['limit', 'Fim de curso do ângulo', 'right', 0.1, 'neutral'],
-    ['sensor', 'Sensor de ângulo da roda', 'right', 0.27, 'neutral'], ['tractionMotor', 'Motor de tração (TL1)', 'right', 0.75, 'traction'],
+    ['gear', () => 'Engrenagem de direção', 'left', 0.12, 'neutral'], ['steerMotor', (n) => `Motor de direção (${n.steering})`, 'left', 0.45, 'steering'],
+    ['wheel', () => 'Roda de tração', 'left', 0.85, 'neutral'], ['limit', () => 'Fim de curso do ângulo', 'right', 0.1, 'neutral'],
+    ['sensor', () => 'Sensor de ângulo da roda', 'right', 0.27, 'neutral'], ['tractionMotor', (n) => `Motor de tração (${n.traction})`, 'right', 0.75, 'traction'],
   ];
   return {
-    render({ angleDeg, rollRad, colors }) {
+    render({ angleDeg, rollRad, colors, names }) {
       v.resize();
       mod.update(angleDeg, rollRad);
       v.place(new THREE.Vector3(0, 0.2, 0));
       v.renderer.render(v.scene, v.camera);
       const W = overlay.width, H = overlay.height;
       ctx.clearRect(0, 0, W, H);
-      for (const [key, text, side, fy, who] of slots) {
+      for (const [key, textFn, side, fy, who] of slots) {
+        const text = textFn(names);
         const p = mod.rig.localToWorld(tmp.set(...mod.anchors[key])).project(v.camera);
         const ax = ((p.x + 1) / 2) * W, ay = ((1 - p.y) / 2) * H;
         const color = who === 'neutral' ? '#7fdcff' : colors[who];
@@ -180,7 +181,7 @@ export function createChassisView(canvas, overlay) {
   const grid = new THREE.GridHelper(40, 40, 0x2a3646, 0x1b2430); v.scene.add(grid);
   const vehicle = new THREE.Group(); v.scene.add(vehicle); // origem = centro do corpo; frente = +X
   let cfgKey = '';
-  let mod, rearWheels = [];
+  let mods = [];
   const body = new THREE.Group(); vehicle.add(body);
   const line = (w, h, d, x, y, z, color = C.cyan) => {
     const g = new THREE.BoxGeometry(w, h, d);
@@ -189,20 +190,15 @@ export function createChassisView(canvas, overlay) {
     const gr = new THREE.Group(); gr.add(m, e); gr.position.set(x, y, z); body.add(gr); return gr;
   };
   const rebuild = (cfg) => {
-    body.clear(); rearWheels = [];
-    const half = cfg.wheelbaseM / 2;
+    body.clear(); mods = [];
+    const half = cfg.moduleSpacingM / 2;
     line(cfg.bodyLengthM, 0.22, cfg.bodyWidthM, 0, 0.62, 0);
-    line(cfg.bodyLengthM * 0.55, 0.1, cfg.bodyWidthM * 0.7, -0.1, 0.62, 0);
-    line(0.4, 0.12, 0.3, -0.25, 0.6, 0, 0x7fdcff);
-    for (const s of [-1, 1]) { // varreduras de segurança amarelas nos cantos, como na referência
-      const sc = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.12), mat(C.yellow)); sc.position.set(cfg.bodyLengthM / 2 - 0.05, 0.6, s * (cfg.bodyWidthM / 2 - 0.05)); body.add(sc);
+    line(cfg.bodyLengthM * 0.55, 0.1, cfg.bodyWidthM * 0.7, 0, 0.62, 0);
+    line(0.4, 0.12, 0.3, 0, 0.6, 0, 0x7fdcff);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { // varreduras de segurança amarelas nos cantos, como na referência
+      const sc = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.12), mat(C.yellow)); sc.position.set(sx * (cfg.bodyLengthM / 2 - 0.05), 0.6, sz * (cfg.bodyWidthM / 2 - 0.05)); body.add(sc);
     }
-    for (const s of [-1, 1]) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 24).rotateX(Math.PI / 2), mat(C.rubber));
-      w.position.set(-half, 0.06, s * cfg.bodyWidthM * 0.4); body.add(w); rearWheels.push(w);
-      const fork = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.02), mat(C.gray)); fork.position.set(-half, 0.14, s * cfg.bodyWidthM * 0.4); body.add(fork);
-    }
-    mod = buildModule(); mod.root.position.set(half, 0, 0); body.add(mod.root);
+    for (const x of [half, -half]) { const m = buildModule(); m.root.position.set(x, 0, 0); body.add(m.root); mods.push(m); }
   };
   const trailGeo = new THREE.BufferGeometry();
   const MAXP = 800;
@@ -210,15 +206,13 @@ export function createChassisView(canvas, overlay) {
   const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x3b8bff })); trailLine.frustumCulled = false; v.scene.add(trailLine);
   const tmpC = new THREE.Vector3();
   return {
-    render({ pose, angleDeg, rollRad, cfg, trail }) {
-      const key = [cfg.wheelbaseM, cfg.bodyLengthM, cfg.bodyWidthM].join();
+    render({ pose, modules, cfg, trail }) {
+      const key = [cfg.moduleSpacingM, cfg.bodyLengthM, cfg.bodyWidthM].join();
       if (key !== cfgKey) { cfgKey = key; rebuild(cfg); }
       v.resize();
-      const half = cfg.wheelbaseM / 2;
-      const cx = pose.x + half * Math.cos(pose.theta), cy = pose.y + half * Math.sin(pose.theta); // centro do corpo (mundo da simulação)
+      const cx = pose.x, cy = pose.y; // centro do corpo (mundo da simulação)
       vehicle.position.set(cx, 0, -cy); vehicle.rotation.y = pose.theta;
-      mod.update(angleDeg, rollRad);
-      for (const w of rearWheels) w.rotation.z = -rollRad * 0.6;
+      mods.forEach((m, i) => m.update(modules[i].angleDeg, modules[i].rollRad));
       grid.position.set(Math.round(cx), 0, Math.round(-cy));
       const n = Math.min(trail.length, MAXP); const arr = trailGeo.attributes.position.array;
       for (let i = 0; i < n; i++) { const p = trail[trail.length - n + i]; arr[i * 3] = p.x; arr[i * 3 + 1] = 0.005; arr[i * 3 + 2] = -p.y; }

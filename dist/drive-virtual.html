@@ -73,6 +73,7 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 .cv3 .ov{cursor:grab}
 @media(max-width:1000px){.v3row{grid-template-columns:1fr}}
 .cv3 canvas.ov{background:transparent}
+#vInfo{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -82,10 +83,10 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
     <p>Comporta-se como um drive CANopen (CiA 402) visto pelo PLC. <span class="pill warn" data-help="Nesta etapa só existe o drive e esta tela. Você faz o papel do PLC. A ligação com o PLCSIM Advanced vem na etapa 3.">Etapa 1: sem PLC, sem PLCSIM</span></p>
   </div>
   <div class="toolbar">
-    <label data-help="Tração (TL1/TL3) usa modo velocidade. Direção (TL2/TL4) usa modo posição. Trocar reinicia o drive.">Drive
+    <label data-help="Escolha qual dos quatro drives mostrar e comandar nas colunas 1 a 3. TL1 e TL3 são tração (modo velocidade); TL2 e TL4 são direção (modo posição).">Drive
       <select id="preset"></select>
     </label>
-    <label data-help="Endereço do drive na rede CANopen (1 a 127). Só muda os COB-IDs mostrados nos bytes de rede.">Nó CANopen
+    <label data-help="Endereço do drive na rede CANopen (1 a 127). PROVISÓRIO: o real vem do projeto TIA. Só muda os COB-IDs mostrados nos bytes de rede.">Nó CANopen
       <input id="nodeId" type="number" min="1" max="127" value="1">
     </label>
     <label data-help="Acelera o tempo da simulação para você não esperar as rampas.">Velocidade da simulação
@@ -150,32 +151,41 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
   </section>
 
   <section class="card wide" id="vehicle">
-    <h2 data-help="Vista de cima do módulo de tração e direção ligado aos dois drives virtuais. A roda esterça pela posição real do drive de direção (TL2) e gira pela velocidade real do drive de tração (TL1). Desenho simplificado, não é o 3D real do AMR.">4 · Módulo de tração e direção <small>vista de cima, desenho simplificado</small></h2>
+    <h2 data-help="Vista de cima do módulo de tração e direção ligado aos dois drives virtuais. A roda esterça pela posição real do drive de direção (TL2) e gira pela velocidade real do drive de tração (TL1). Desenho simplificado, não é o 3D real do AMR.">4 · AMR com dois módulos de tração e direção <small>vista de cima, desenho simplificado</small></h2>
     <div class="vrow">
       <div class="vctl">
-        <button id="startBoth" class="primary" data-help="Envia 0006, 0007 e 000F aos DOIS drives (tração e direção), um passo a cada 0,4 s.">Partida dos dois drives</button>
-        <label class="slider" data-help="Atalho que escreve a velocidade desejada (60FF) no drive de TRAÇÃO, em rpm do motor. Positivo = frente, negativo = ré.">Velocidade da tração (TL1) <output id="qvOut">0 rpm</output>
+        <button id="startBoth" class="primary" data-help="Envia 0006, 0007 e 000F aos QUATRO drives (TL1 a TL4), um passo a cada 0,4 s.">Partida dos quatro drives</button>
+        <label data-help="Como o módulo 2 acompanha o módulo 1. Paralelo: mesmo ângulo, o veículo anda de lado (caranguejo). Oposto: ângulos contrários, o veículo gira em curva fechada. Independente: você comanda cada módulo.">Direção dos módulos
+          <select id="steerMode"><option value="parallel">Paralelo (caranguejo)</option><option value="opposite">Oposto (curva fechada)</option><option value="independent">Independente</option></select>
+        </label>
+        <label class="slider" data-help="Atalho que escreve a velocidade desejada (60FF) no drive de TRAÇÃO do módulo 1 (TL1), em rpm do motor. Fora do modo independente, o módulo 2 (TL3) recebe o mesmo valor.">Velocidade · módulo 1 (TL1) <output id="qvOut">0 rpm</output>
           <input id="qv" type="range" min="-1500" max="1500" step="10" value="0">
         </label>
-        <label class="slider" data-help="Atalho que escreve a posição desejada (607A) no drive de DIREÇÃO. O ângulo vira contagens pela relação estimada. Positivo = esquerda.">Ângulo da direção (TL2) <output id="qaOut">0°</output>
+        <label class="slider" data-help="Atalho que escreve a posição desejada (607A) no drive de DIREÇÃO do módulo 1 (TL2). O ângulo vira contagens pela relação estimada. Positivo = esquerda.">Ângulo · módulo 1 (TL2) <output id="qaOut">0°</output>
           <input id="qa" type="range" min="-90" max="90" step="1" value="0">
         </label>
-        <button id="centerWheel" data-help="Volta a direção para 0° (roda reta).">Centralizar direção</button>
-        <button id="stopWheel" data-help="Zera a velocidade desejada da tração. O veículo freia pela rampa.">Parar tração</button>
+        <label class="slider" data-help="Velocidade desejada do módulo 2 (TL3). Só editável no modo independente; nos outros modos segue o módulo 1.">Velocidade · módulo 2 (TL3) <output id="qv2Out">0 rpm</output>
+          <input id="qv2" type="range" min="-1500" max="1500" step="10" value="0" disabled>
+        </label>
+        <label class="slider" data-help="Ângulo desejado do módulo 2 (TL4). Só editável no modo independente; paralelo copia o módulo 1 e oposto inverte o sinal.">Ângulo · módulo 2 (TL4) <output id="qa2Out">0°</output>
+          <input id="qa2" type="range" min="-90" max="90" step="1" value="0" disabled>
+        </label>
+        <button id="centerWheel" data-help="Volta as direções para 0° (rodas retas).">Centralizar direções</button>
+        <button id="stopWheel" data-help="Zera a velocidade desejada das trações. O veículo freia pelas rampas.">Parar tração</button>
         <button id="resetPose" class="ghost" data-help="Leva o veículo de volta à origem do piso e apaga o rastro. Não mexe nos drives.">Voltar à origem</button>
         <div class="hint" id="vInfo"></div>
       </div>
-      <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>Roda ampliada (frente para cima)</figcaption></figure>
+      <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>Roda ampliada do módulo do drive selecionado (frente para cima)</figcaption></figure>
       <figure><canvas id="cFloor" width="640" height="330"></canvas><figcaption>Piso: o veículo anda e curva conforme os drives (rastro em azul)</figcaption></figure>
     </div>
-    <div class="hint">Comandos só valem com os drives em <b>Operação habilitada</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção e distância entre eixos são <b>estimados</b>.</div>
+    <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção e distância entre módulos são <b>estimados</b>.</div>
   </section>
 
   <section class="card wide" id="view3d">
     <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. Modelo simplificado feito de formas básicas, inspirado em um conjunto roda + motor de tração + motor de direção; não é o CAD real do AMR nem o GLB.">5 · Vista 3D <small>modelo simplificado · arraste para girar, roda do mouse aproxima</small></h2>
     <div class="v3row">
-      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso (traseiras passivas, módulo na frente)</figcaption></figure>
-      <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo de tração e direção: a engrenagem gira com a direção (TL2) e a roda rola com a tração (TL1)</figcaption></figure>
+      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso, com os dois módulos</figcaption></figure>
+      <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
     </div>
     <div class="hint" id="v3msg">Comandos pelo quadro 4. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
   </section>
@@ -736,78 +746,109 @@ function applyRpdo(drive, pdo, data) {
   return drive.setControl(decodeRpdo(pdo, data));
 }
 
-// Módulo de tração e direção: dois drives virtuais (tração TL1/TL3 e direção TL2/TL4)
-// mais a cinemática de uma roda motriz que esterça (modelo de triciclo, vista de cima).
+// AMR com dois módulos de tração e direção: módulo 1 = TL1 (tração) + TL2 (direção),
+// módulo 2 = TL3 (tração) + TL4 (direção). Cada drive é um VirtualDrive.
 //
-// Só lógica, sem tela. Os números de engrenagem, diâmetro da roda e distância entre eixos são
-// ESTIMADOS (não vêm do projeto mecânico do AMR real). Trocar em MODULE_CONFIG quando houver
-// BOM/desenho 2D com esses dados.
+// Só lógica, sem tela. A POSIÇÃO dos módulos no chassi (módulo 1 na frente, módulo 2 atrás,
+// no eixo longitudinal), o diâmetro da roda, a redução, a relação da direção e a distância entre
+// módulos são SUPOSIÇÕES/ESTIMATIVAS (o PDF elétrico diz quais drives formam cada módulo, mas não a
+// geometria). Trocar em AMR_CONFIG quando houver o desenho mecânico.
+//
+// Cinemática: cada roda motriz impõe uma velocidade (módulo, direção) ao ponto onde está.
+// O corpo rígido tem 3 graus de liberdade (vx, vy, ω); com 2 rodas há 4 equações, então usamos
+// o melhor ajuste (mínimos quadrados). O que sobra é o "arraste": as rodas brigando entre si.
 
 
 
 
-const MODULE_CONFIG = Object.freeze({
+const AMR_CONFIG = Object.freeze({
   estimated: true,
-  wheelDiameterM: 0.2, // diâmetro da roda motriz
+  wheelDiameterM: 0.2,
   tractionGearRatio: 10, // volta do motor : volta da roda
-  steeringCountsPerDeg: 50000 / 90, // contagens do drive de direção por grau (±50000 cnt = ±90°)
-  wheelbaseM: 1.2, // distância do eixo traseiro (passivo) até a roda motriz
+  steeringCountsPerDeg: 50000 / 90, // ±50000 cnt = ±90°
+  moduleSpacingM: 1.2, // distância entre os centros dos dois módulos
   bodyLengthM: 1.4,
   bodyWidthM: 0.8,
+  // IDs de nó CANopen PROVISÓRIOS (o real vem do projeto TIA/CM CAN)
+  nodeIds: { TL1: 1, TL2: 2, TL3: 3, TL4: 4 },
 });
 
-const FIELDS_MODULE = Object.freeze([
+const FIELDS_AMR = Object.freeze([
   { key: 'wheelDiameterM', label: 'Diâmetro da roda', unit: 'm', help: 'Diâmetro da roda de tração. Com a redução, converte rpm do motor em velocidade do veículo.' },
   { key: 'tractionGearRatio', label: 'Redução da tração', unit: ':1', help: 'Voltas do motor para uma volta da roda.' },
   { key: 'steeringCountsPerDeg', label: 'Contagens por grau (direção)', unit: 'cnt/°', help: 'Quantas contagens do drive de direção valem 1° de giro da roda.' },
-  { key: 'wheelbaseM', label: 'Distância entre eixos', unit: 'm', help: 'Do eixo traseiro passivo até a roda motriz. Define o raio da curva.' },
+  { key: 'moduleSpacingM', label: 'Distância entre módulos', unit: 'm', help: 'Distância entre os dois módulos de tração e direção. Define o raio das curvas.' },
 ]);
 
-class DriveModule {
-  constructor(config = MODULE_CONFIG) {
-    this.config = { ...config };
-    this.traction = new VirtualDrive(makeConfig('traction'), { nodeId: 1, name: 'TL1' });
-    this.steering = new VirtualDrive(makeConfig('steering'), { nodeId: 2, name: 'TL2' });
-    this.drives = { traction: this.traction, steering: this.steering };
+/** Um módulo: drive de tração + drive de direção + roda. */
+class WheelModule {
+  constructor(index, tractionName, steeringName, nodeIds) {
+    this.index = index; // 1 ou 2
+    this.traction = new VirtualDrive(makeConfig('traction'), { nodeId: nodeIds[tractionName], name: tractionName });
+    this.steering = new VirtualDrive(makeConfig('steering'), { nodeId: nodeIds[steeringName], name: steeringName });
+    this.rollAngle = 0;
+  }
+  reset() { this.traction.reset(); this.steering.reset(); this.rollAngle = 0; }
+  steerAngleDeg(cfg) { return this.steering.outputs.positionActual / cfg.steeringCountsPerDeg; }
+  wheelSpeedMps(cfg) { return (this.traction.outputs.velocityActual / cfg.tractionGearRatio) * Math.PI * cfg.wheelDiameterM / 60; }
+  step(dt, cfg) {
+    this.traction.step(dt);
+    this.steering.step(dt);
+    this.rollAngle += (this.wheelSpeedMps(cfg) / (cfg.wheelDiameterM / 2)) * dt;
+  }
+}
+
+class Amr {
+  constructor(config = AMR_CONFIG) {
+    this.config = { ...config, nodeIds: { ...config.nodeIds } };
+    const ids = this.config.nodeIds;
+    this.modules = [new WheelModule(1, 'TL1', 'TL2', ids), new WheelModule(2, 'TL3', 'TL4', ids)];
+    this.drives = {};
+    for (const m of this.modules) { this.drives[m.traction.name] = m.traction; this.drives[m.steering.name] = m.steering; }
     this.resetPose();
   }
 
-  updateConfig(patch) {
-    this.config = { ...this.config, ...patch };
-  }
+  updateConfig(patch) { this.config = { ...this.config, ...patch }; }
+
+  /** Posição de cada módulo no eixo longitudinal do corpo: módulo 1 na frente (+x), módulo 2 atrás. */
+  moduleX(i) { const h = this.config.moduleSpacingM / 2; return i === 0 ? h : -h; }
 
   resetPose() {
-    this.pose = { x: 0, y: 0, theta: 0 }; // metros e radianos; eixo traseiro; theta anti-horário
-    this.rollAngle = 0; // rotação acumulada da roda (rad)
+    this.pose = { x: 0, y: 0, theta: 0 }; // centro do corpo; metros e radianos; theta anti-horário
+    this.velocity = { vx: 0, vy: 0, omega: 0 };
+    this.slip = 0;
   }
 
   reset() {
-    this.traction.reset();
-    this.steering.reset();
+    for (const m of this.modules) m.reset();
     this.resetPose();
   }
 
-  /** Ângulo da roda em graus (positivo = para a esquerda), vindo da posição REAL do drive de direção. */
-  get steerAngleDeg() {
-    return this.steering.outputs.positionActual / this.config.steeringCountsPerDeg;
-  }
-
-  /** Velocidade da roda no solo em m/s, vinda da velocidade REAL do drive de tração. */
-  get wheelSpeedMps() {
-    const c = this.config;
-    return (this.traction.outputs.velocityActual / c.tractionGearRatio) * Math.PI * c.wheelDiameterM / 60;
-  }
+  /** Ângulo da roda do módulo i (0 ou 1) em graus, esquerda positiva. */
+  steerAngleDeg(i) { return this.modules[i].steerAngleDeg(this.config); }
+  wheelSpeedMps(i) { return this.modules[i].wheelSpeedMps(this.config); }
 
   step(dt) {
-    this.traction.step(dt);
-    this.steering.step(dt);
     const c = this.config;
-    const v = this.wheelSpeedMps;
-    const d = (this.steerAngleDeg * Math.PI) / 180;
-    this.rollAngle += (v / (c.wheelDiameterM / 2)) * dt;
-    this.pose.theta += ((v * Math.sin(d)) / c.wheelbaseM) * dt;
-    this.pose.x += v * Math.cos(d) * Math.cos(this.pose.theta) * dt;
-    this.pose.y += v * Math.cos(d) * Math.sin(this.pose.theta) * dt;
+    for (const m of this.modules) m.step(dt, c);
+
+    // velocidade que cada roda quer, no referencial do corpo
+    const w = this.modules.map((m, i) => {
+      const s = m.wheelSpeedMps(c), d = (m.steerAngleDeg(c) * Math.PI) / 180;
+      return { x: this.moduleX(i), ux: s * Math.cos(d), uy: s * Math.sin(d) };
+    });
+    const [f, r] = w; // f = frente (módulo 1), r = trás (módulo 2); f.x - r.x = distância
+    const dx = f.x - r.x;
+    const omega = (f.uy - r.uy) / dx;
+    const vy = (f.uy - omega * f.x + (r.uy - omega * r.x)) / 2;
+    const vx = (f.ux + r.ux) / 2;
+    this.slip = Math.abs(f.ux - r.ux) / 2 + Math.abs((f.uy - omega * f.x) - (r.uy - omega * r.x)) / 2;
+    this.velocity = { vx, vy, omega };
+
+    const th = this.pose.theta;
+    this.pose.x += (vx * Math.cos(th) - vy * Math.sin(th)) * dt;
+    this.pose.y += (vx * Math.sin(th) + vy * Math.cos(th)) * dt;
+    this.pose.theta += omega * dt;
   }
 }
 
@@ -827,7 +868,7 @@ function badge(ctx, x, y, text, color) {
 }
 
 /** Roda ampliada: gira com o drive de direção e "rola" com o drive de tração. */
-function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tractionState, steeringState, tractionRpm }) {
+function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tractionState, steeringState, tractionRpm, names }) {
   const { width: W, height: H } = ctx.canvas;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
@@ -871,46 +912,46 @@ function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tractionS
   ctx.fillStyle = '#0b1118'; ctx.strokeStyle = stateColor(steeringState); ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.fill(); ctx.stroke();
 
-  badge(ctx, 10, H - 64, `Direção (TL2): ${angleDeg.toFixed(1)}°`, stateColor(steeringState));
-  badge(ctx, 10, H - 34, `Tração (TL1): ${tractionRpm} rpm · ${speedMps.toFixed(2)} m/s`, stateColor(tractionState));
+  badge(ctx, 10, H - 64, `Direção (${names.steering}): ${angleDeg.toFixed(1)}°`, stateColor(steeringState));
+  badge(ctx, 10, H - 34, `Tração (${names.traction}): ${tractionRpm} rpm · ${speedMps.toFixed(2)} m/s`, stateColor(tractionState));
 }
 
-/** Piso: o veículo (modelo de triciclo) anda conforme os dois drives. */
-function drawFloor(ctx, { pose, angleDeg, cfg, trail }) {
+/** Piso: o AMR com dois módulos anda conforme os quatro drives. `pose` é o centro do corpo. */
+function drawFloor(ctx, { pose, modules, cfg, trail, slip }) {
   const { width: W, height: H } = ctx.canvas;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
   const S = 70; // px por metro
-  const half = cfg.wheelbaseM / 2;
-  const cxw = pose.x + half * Math.cos(pose.theta), cyw = pose.y + half * Math.sin(pose.theta); // centro do corpo
+  const half = cfg.moduleSpacingM / 2;
+  const cxw = pose.x, cyw = pose.y;
   const X = (x) => W / 2 + (x - cxw) * S, Y = (y) => H / 2 - (y - cyw) * S;
 
   ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1; ctx.font = '10px "Segoe UI",sans-serif'; ctx.fillStyle = '#51627a';
   for (let gx = Math.floor(cxw - W / 2 / S); gx <= Math.ceil(cxw + W / 2 / S); gx++) { ctx.beginPath(); ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), H); ctx.stroke(); if (gx % 2 === 0) ctx.fillText(gx + ' m', X(gx) + 2, H - 4); }
   for (let gy = Math.floor(cyw - H / 2 / S); gy <= Math.ceil(cyw + H / 2 / S); gy++) { ctx.beginPath(); ctx.moveTo(0, Y(gy)); ctx.lineTo(W, Y(gy)); ctx.stroke(); }
 
-  // rastro
   if (trail.length > 1) {
     ctx.strokeStyle = '#3b5f8f'; ctx.lineWidth = 2; ctx.beginPath();
     trail.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
     ctx.stroke();
   }
 
-  // veículo
   ctx.save(); ctx.translate(X(cxw), Y(cyw)); ctx.rotate(-pose.theta);
   const L = cfg.bodyLengthM * S, B = cfg.bodyWidthM * S;
   ctx.fillStyle = COLORS.body; ctx.strokeStyle = COLORS.line; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(-L / 2, -B / 2, L, B, 8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = COLORS.line; // rodas traseiras passivas
-  for (const sy of [-1, 1]) ctx.fillRect(-half * S - 6, sy * B * 0.4 - 3, 12, 6);
-  // roda motriz
-  ctx.save(); ctx.translate(half * S, 0); ctx.rotate(-(angleDeg * Math.PI) / 180);
-  ctx.fillStyle = COLORS.blue; ctx.fillRect(-cfg.wheelDiameterM * S / 2, -4, cfg.wheelDiameterM * S, 8); ctx.restore();
+  modules.forEach((m, i) => {
+    ctx.save(); ctx.translate((i === 0 ? half : -half) * S, 0); ctx.rotate(-(m.angleDeg * Math.PI) / 180);
+    ctx.fillStyle = i === 0 ? COLORS.blue : '#b78bff'; ctx.fillRect(-cfg.wheelDiameterM * S / 2, -4, cfg.wheelDiameterM * S, 8);
+    ctx.restore();
+    ctx.fillStyle = '#e6edf5'; ctx.font = '11px "Segoe UI",sans-serif'; ctx.fillText(String(i + 1), (i === 0 ? half : -half) * S - 3, -12);
+  });
   ctx.fillStyle = COLORS.green; ctx.beginPath(); ctx.moveTo(L / 2 - 4, 0); ctx.lineTo(L / 2 - 16, -6); ctx.lineTo(L / 2 - 16, 6); ctx.closePath(); ctx.fill();
   ctx.restore();
 
   ctx.fillStyle = '#8fa1b5'; ctx.font = '11px "Segoe UI",sans-serif';
   ctx.fillText(`x ${pose.x.toFixed(2)} m · y ${pose.y.toFixed(2)} m · rumo ${((pose.theta * 180) / Math.PI).toFixed(0)}°`, 10, 16);
+  if (slip > 0.05) { ctx.fillStyle = COLORS.amber; ctx.fillText(`arraste das rodas: ${slip.toFixed(2)} m/s (as rodas discordam)`, 10, 32); }
 }
 
 // Vistas 3D (three.js) do módulo de tração e direção e do chassi. MODELO SIMPLIFICADO feito de
@@ -1062,19 +1103,20 @@ function createModuleView(canvas, overlay) {
   const ctx = overlay.getContext('2d');
   const tmp = new THREE.Vector3();
   const slots = [
-    ['gear', 'Engrenagem de direção', 'left', 0.12, 'neutral'], ['steerMotor', 'Motor de direção (TL2)', 'left', 0.45, 'steering'],
-    ['wheel', 'Roda de tração', 'left', 0.85, 'neutral'], ['limit', 'Fim de curso do ângulo', 'right', 0.1, 'neutral'],
-    ['sensor', 'Sensor de ângulo da roda', 'right', 0.27, 'neutral'], ['tractionMotor', 'Motor de tração (TL1)', 'right', 0.75, 'traction'],
+    ['gear', () => 'Engrenagem de direção', 'left', 0.12, 'neutral'], ['steerMotor', (n) => `Motor de direção (${n.steering})`, 'left', 0.45, 'steering'],
+    ['wheel', () => 'Roda de tração', 'left', 0.85, 'neutral'], ['limit', () => 'Fim de curso do ângulo', 'right', 0.1, 'neutral'],
+    ['sensor', () => 'Sensor de ângulo da roda', 'right', 0.27, 'neutral'], ['tractionMotor', (n) => `Motor de tração (${n.traction})`, 'right', 0.75, 'traction'],
   ];
   return {
-    render({ angleDeg, rollRad, colors }) {
+    render({ angleDeg, rollRad, colors, names }) {
       v.resize();
       mod.update(angleDeg, rollRad);
       v.place(new THREE.Vector3(0, 0.2, 0));
       v.renderer.render(v.scene, v.camera);
       const W = overlay.width, H = overlay.height;
       ctx.clearRect(0, 0, W, H);
-      for (const [key, text, side, fy, who] of slots) {
+      for (const [key, textFn, side, fy, who] of slots) {
+        const text = textFn(names);
         const p = mod.rig.localToWorld(tmp.set(...mod.anchors[key])).project(v.camera);
         const ax = ((p.x + 1) / 2) * W, ay = ((1 - p.y) / 2) * H;
         const color = who === 'neutral' ? '#7fdcff' : colors[who];
@@ -1095,7 +1137,7 @@ function createChassisView(canvas, overlay) {
   const grid = new THREE.GridHelper(40, 40, 0x2a3646, 0x1b2430); v.scene.add(grid);
   const vehicle = new THREE.Group(); v.scene.add(vehicle); // origem = centro do corpo; frente = +X
   let cfgKey = '';
-  let mod, rearWheels = [];
+  let mods = [];
   const body = new THREE.Group(); vehicle.add(body);
   const line = (w, h, d, x, y, z, color = C.cyan) => {
     const g = new THREE.BoxGeometry(w, h, d);
@@ -1104,20 +1146,15 @@ function createChassisView(canvas, overlay) {
     const gr = new THREE.Group(); gr.add(m, e); gr.position.set(x, y, z); body.add(gr); return gr;
   };
   const rebuild = (cfg) => {
-    body.clear(); rearWheels = [];
-    const half = cfg.wheelbaseM / 2;
+    body.clear(); mods = [];
+    const half = cfg.moduleSpacingM / 2;
     line(cfg.bodyLengthM, 0.22, cfg.bodyWidthM, 0, 0.62, 0);
-    line(cfg.bodyLengthM * 0.55, 0.1, cfg.bodyWidthM * 0.7, -0.1, 0.62, 0);
-    line(0.4, 0.12, 0.3, -0.25, 0.6, 0, 0x7fdcff);
-    for (const s of [-1, 1]) { // varreduras de segurança amarelas nos cantos, como na referência
-      const sc = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.12), mat(C.yellow)); sc.position.set(cfg.bodyLengthM / 2 - 0.05, 0.6, s * (cfg.bodyWidthM / 2 - 0.05)); body.add(sc);
+    line(cfg.bodyLengthM * 0.55, 0.1, cfg.bodyWidthM * 0.7, 0, 0.62, 0);
+    line(0.4, 0.12, 0.3, 0, 0.6, 0, 0x7fdcff);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { // varreduras de segurança amarelas nos cantos, como na referência
+      const sc = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.12), mat(C.yellow)); sc.position.set(sx * (cfg.bodyLengthM / 2 - 0.05), 0.6, sz * (cfg.bodyWidthM / 2 - 0.05)); body.add(sc);
     }
-    for (const s of [-1, 1]) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 24).rotateX(Math.PI / 2), mat(C.rubber));
-      w.position.set(-half, 0.06, s * cfg.bodyWidthM * 0.4); body.add(w); rearWheels.push(w);
-      const fork = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.02), mat(C.gray)); fork.position.set(-half, 0.14, s * cfg.bodyWidthM * 0.4); body.add(fork);
-    }
-    mod = buildModule(); mod.root.position.set(half, 0, 0); body.add(mod.root);
+    for (const x of [half, -half]) { const m = buildModule(); m.root.position.set(x, 0, 0); body.add(m.root); mods.push(m); }
   };
   const trailGeo = new THREE.BufferGeometry();
   const MAXP = 800;
@@ -1125,15 +1162,13 @@ function createChassisView(canvas, overlay) {
   const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x3b8bff })); trailLine.frustumCulled = false; v.scene.add(trailLine);
   const tmpC = new THREE.Vector3();
   return {
-    render({ pose, angleDeg, rollRad, cfg, trail }) {
-      const key = [cfg.wheelbaseM, cfg.bodyLengthM, cfg.bodyWidthM].join();
+    render({ pose, modules, cfg, trail }) {
+      const key = [cfg.moduleSpacingM, cfg.bodyLengthM, cfg.bodyWidthM].join();
       if (key !== cfgKey) { cfgKey = key; rebuild(cfg); }
       v.resize();
-      const half = cfg.wheelbaseM / 2;
-      const cx = pose.x + half * Math.cos(pose.theta), cy = pose.y + half * Math.sin(pose.theta); // centro do corpo (mundo da simulação)
+      const cx = pose.x, cy = pose.y; // centro do corpo (mundo da simulação)
       vehicle.position.set(cx, 0, -cy); vehicle.rotation.y = pose.theta;
-      mod.update(angleDeg, rollRad);
-      for (const w of rearWheels) w.rotation.z = -rollRad * 0.6;
+      mods.forEach((m, i) => m.update(modules[i].angleDeg, modules[i].rollRad));
       grid.position.set(Math.round(cx), 0, Math.round(-cy));
       const n = Math.min(trail.length, MAXP); const arr = trailGeo.attributes.position.array;
       for (let i = 0; i < n; i++) { const p = trail[trail.length - n + i]; arr[i * 3] = p.x; arr[i * 3 + 1] = 0.005; arr[i * 3 + 2] = -p.y; }
@@ -1159,7 +1194,8 @@ const hexBytes = (a) => a.map((b) => b.toString(16).toUpperCase().padStart(2, '0
 
 const DT = 0.01;
 const HISTORY_S = 12;
-let amr; // módulo: tração + direção
+let amr; // AMR: dois módulos (TL1/TL2 e TL3/TL4)
+let selectedKey = 'TL1';
 let drive; // drive selecionado na tela
 let trail = [];
 let view3 = null; // vistas 3D (null se o navegador não tiver WebGL)
@@ -1172,9 +1208,12 @@ let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
 
-function selectDrive(presetId) {
-  drive = amr.drives[presetId];
-  $('preset').value = presetId;
+function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }
+
+function selectDrive(key) {
+  selectedKey = key;
+  drive = amr.drives[key];
+  $('preset').value = key;
   $('nodeId').value = drive.nodeId;
   history = [];
   lastSample = drive.time;
@@ -1189,7 +1228,7 @@ function selectDrive(presetId) {
 function resetAll() {
   amr.reset();
   trail = [];
-  selectDrive(drive.config.id);
+  selectDrive(selectedKey);
 }
 
 // Mantém os controles da esquerda iguais ao drive selecionado (os atalhos do módulo também escrevem nele).
@@ -1232,9 +1271,9 @@ function buildConfigFields() {
     box.append(row);
   }
   const sep = document.createElement('p');
-  sep.className = 'hint'; sep.textContent = 'Módulo (veículo), também estimados:';
+  sep.className = 'hint'; sep.textContent = 'AMR (veículo), também estimados:';
   box.append(sep);
-  for (const f of FIELDS_MODULE) {
+  for (const f of FIELDS_AMR) {
     const row = document.createElement('div');
     row.className = 'f';
     const lab = document.createElement('span');
@@ -1288,10 +1327,12 @@ function setupHelp() {
 }
 
 function init() {
-  amr = new DriveModule();
-  drive = amr.traction;
-  for (const p of Object.values(PRESETS)) {
-    const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; $('preset').append(o);
+  amr = new Amr();
+  drive = amr.drives.TL1;
+  for (const [key, d] of Object.entries(amr.drives)) {
+    const o = document.createElement('option'); o.value = key;
+    o.textContent = `${key} · ${d.config.id === 'traction' ? 'Tração' : 'Direção'} (módulo ${amr.modules.findIndex((m) => m.traction === d || m.steering === d) + 1})`;
+    $('preset').append(o);
   }
   for (const [v, label] of Object.entries(MODE_LABEL_PT)) {
     const o = document.createElement('option'); o.value = v; o.textContent = `${v} · ${label}`; $('mode').append(o);
@@ -1335,15 +1376,29 @@ function init() {
   toggle('fNoEn', FaultKind.WONT_ENABLE);
   $('fClear').addEventListener('click', () => drive.clearConditions());
 
-  $('qv').addEventListener('input', () => { amr.traction.setControl({ modeOfOperation: 3, targetVelocity: Number($('qv').value) }); });
-  $('qa').addEventListener('input', () => { amr.steering.setControl({ modeOfOperation: 1, targetPosition: Math.round(Number($('qa').value) * amr.config.steeringCountsPerDeg) }); });
-  $('centerWheel').addEventListener('click', () => { $('qa').value = 0; amr.steering.setControl({ targetPosition: 0 }); });
-  $('stopWheel').addEventListener('click', () => { $('qv').value = 0; amr.traction.setControl({ targetVelocity: 0 }); });
+  const applyQuick = () => {
+    const mode = $('steerMode').value, deg = amr.config.steeringCountsPerDeg;
+    const v1 = Number($('qv').value), a1 = Number($('qa').value);
+    if (mode !== 'independent') { $('qv2').value = v1; $('qa2').value = mode === 'parallel' ? a1 : -a1; }
+    for (const [i, vId, aId] of [[0, 'qv', 'qa'], [1, 'qv2', 'qa2']]) {
+      const m = amr.modules[i];
+      m.traction.setControl({ modeOfOperation: 3, targetVelocity: Number($(vId).value) });
+      m.steering.setControl({ modeOfOperation: 1, targetPosition: Math.round(Number($(aId).value) * deg) });
+    }
+  };
+  for (const id of ['qv', 'qa', 'qv2', 'qa2']) $(id).addEventListener('input', applyQuick);
+  $('steerMode').addEventListener('change', () => {
+    const ind = $('steerMode').value === 'independent';
+    $('qv2').disabled = !ind; $('qa2').disabled = !ind;
+    applyQuick();
+  });
+  $('centerWheel').addEventListener('click', () => { for (const id of ['qa', 'qa2']) $(id).value = 0; applyQuick(); });
+  $('stopWheel').addEventListener('click', () => { for (const id of ['qv', 'qv2']) $(id).value = 0; applyQuick(); });
   $('resetPose').addEventListener('click', () => { amr.resetPose(); trail = []; });
   $('startBoth').addEventListener('click', () => {
     clearTimeout(autoTimer);
     const seq = [Cmd.SHUTDOWN, Cmd.SWITCH_ON, Cmd.ENABLE_OPERATION];
-    const next = () => { if (seq.length) { const v = seq.shift(); setCw(v, amr.traction); setCw(v, amr.steering); autoTimer = setTimeout(next, 400 / speed); } };
+    const next = () => { if (seq.length) { const v = seq.shift(); for (const d of Object.values(amr.drives)) setCw(v, d); autoTimer = setTimeout(next, 400 / speed); } };
     next();
   });
 
@@ -1355,7 +1410,7 @@ function init() {
   }
 
   setupHelp();
-  selectDrive('traction');
+  selectDrive('TL1');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
   render();
 }
@@ -1364,8 +1419,8 @@ function advance(seconds) {
   const n = Math.max(1, Math.round(seconds / DT));
   for (let i = 0; i < n; i++) {
     amr.step(DT);
-    if (amr.traction.time < lastTrail) { lastTrail = 0; trail = []; } // drives reiniciados
-    if (amr.traction.time - lastTrail >= 0.05) { lastTrail = amr.traction.time; const h = amr.config.wheelbaseM / 2; trail.push({ x: amr.pose.x + h * Math.cos(amr.pose.theta), y: amr.pose.y + h * Math.sin(amr.pose.theta) }); if (trail.length > 800) trail.shift(); }
+    if (amr.modules[0].traction.time < lastTrail) { lastTrail = 0; trail = []; } // drives reiniciados
+    if (amr.modules[0].traction.time - lastTrail >= 0.05) { lastTrail = amr.modules[0].traction.time; trail.push({ x: amr.pose.x, y: amr.pose.y }); if (trail.length > 800) trail.shift(); }
     if (drive.time - lastSample >= 0.05) {
       lastSample = drive.time;
       history.push({ t: drive.time, v: drive.velocity, tv: Math.max(-drive.config.maxVelocity, Math.min(drive.config.maxVelocity, drive.targetVelocity)), p: drive.position, tp: drive.activeTargetPosition, vm: drive.modeDisplay });
@@ -1375,21 +1430,27 @@ function advance(seconds) {
 }
 
 function renderVehicle() {
-  const tr = amr.traction, st = amr.steering;
+  const idx = Math.max(0, moduleIndex()), mod = amr.modules[idx];
+  const tr = mod.traction, st = mod.steering;
+  const names = { traction: tr.name, steering: st.name };
+  const angle = amr.steerAngleDeg(idx), speedM = amr.wheelSpeedMps(idx);
   drawWheel($('cWheel').getContext('2d'), {
-    angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, speedMps: amr.wheelSpeedMps, wheelDiameterM: amr.config.wheelDiameterM,
-    tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual,
+    angleDeg: angle, rollRad: mod.rollAngle, speedMps: speedM, wheelDiameterM: amr.config.wheelDiameterM,
+    tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual, names,
   });
-  drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, angleDeg: amr.steerAngleDeg, cfg: amr.config, trail });
+  const mods = amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), rollRad: m.rollAngle }));
+  drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip });
   if (view3) {
     try {
-      view3.chassis.render({ pose: amr.pose, angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, cfg: amr.config, trail });
-      view3.module.render({ angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, colors: { traction: appStateColor(tr.state), steering: appStateColor(st.state) } });
+      view3.chassis.render({ pose: amr.pose, modules: mods, cfg: amr.config, trail });
+      view3.module.render({ angleDeg: angle, rollRad: mod.rollAngle, names, colors: { traction: appStateColor(tr.state), steering: appStateColor(st.state) } });
     } catch (e) { view3 = null; $('v3msg').textContent = 'Vista 3D desativada por erro: ' + e.message; }
   }
   $('qvOut').textContent = `${$('qv').value} rpm`;
   $('qaOut').textContent = `${$('qa').value}°`;
-  $('vInfo').textContent = `Roda: ${amr.steerAngleDeg.toFixed(1)}° · ${amr.wheelSpeedMps.toFixed(2)} m/s`;
+  $('qv2Out').textContent = `${$('qv2').value} rpm`;
+  $('qa2Out').textContent = `${$('qa2').value}°`;
+  $('vInfo').textContent = `Módulo 1: ${mods[0].angleDeg.toFixed(1)}° · ${amr.wheelSpeedMps(0).toFixed(2)} m/s\nMódulo 2: ${mods[1].angleDeg.toFixed(1)}° · ${amr.wheelSpeedMps(1).toFixed(2)} m/s\nArraste: ${amr.slip.toFixed(2)} m/s`;
 }
 
 function render() {

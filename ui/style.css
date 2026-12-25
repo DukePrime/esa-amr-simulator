@@ -65,3 +65,4 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 .cv3 .ov{cursor:grab}
 @media(max-width:1000px){.v3row{grid-template-columns:1fr}}
 .cv3 canvas.ov{background:transparent}
+#vInfo{white-space:pre-line}

@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
-const order = ['src/drive/cia402.js', 'src/drive/config.js', 'src/drive/virtual-drive.js', 'src/drive/pdo.js', 'src/amr/drive-module.js', 'ui/vehicle-view.js', 'ui/view3d.js', 'ui/app.js'];
+const order = ['src/drive/cia402.js', 'src/drive/config.js', 'src/drive/virtual-drive.js', 'src/drive/pdo.js', 'src/amr/amr.js', 'ui/vehicle-view.js', 'ui/view3d.js', 'ui/app.js'];
 const code = order
   .map((f) => read(f)
     .replace(/^import[\s\S]*?from\s+['"][^'"]+['"];?[ \t]*$/gm, '')

@@ -46,24 +46,41 @@ const out = (n) => path.join(root, 'docs/img', n);
   await shot('04-sem-resposta.png');
 
   // 5. direção (posição)
-  await sel('preset', 'steering');
+  await sel('preset', 'TL2');
   await adv(0.1);
   await cw(0x0006); await cw(0x0007); await cw(0x000f);
   await setv('tp', 20000);
   await adv(1.6);
   await shot('05-direcao-posicao.png');
 
-  // 6. módulo (vista 2D): tração e direção juntas, em curva
+  // 6. AMR com dois módulos: ângulos opostos (curva fechada), com o 3D
+  const startAll = () => page.evaluate(() => { const a = window.esa.amr; window.esa.advance(0.1); for (const cw of [6, 7, 15]) { for (const d of Object.values(a.drives)) d.setControl({ controlWord: cw }); window.esa.advance(0.1); } });
+  const mode = (m) => sel('steerMode', m);
   await page.evaluate(() => window.esa.amr.reset());
-  await page.evaluate(() => window.esa.selectDrive('traction'));
-  await adv(0.1);
-  await page.evaluate(() => { const a = window.esa.amr; for (const cw of [6, 7, 15]) { a.traction.setControl({ controlWord: cw }); a.steering.setControl({ controlWord: cw }); window.esa.advance(0.1); } });
-  await page.evaluate(() => { window.esa.setSlider('qv', 600); window.esa.setSlider('qa', 30); });
-  await adv(6);
-  await page.locator('#vehicle').screenshot({ path: out('06-modulo-curva.png') });
+  await page.evaluate(() => window.esa.selectDrive('TL1'));
+  await mode('opposite');
+  await startAll();
+  await page.evaluate(() => { window.esa.setSlider('qa', 25); });
+  await adv(4);
+  await page.evaluate(() => { window.esa.setSlider('qv', 600); });
+  await adv(5);
+  await page.locator('#vehicle').screenshot({ path: out('06-amr-dois-modulos-oposto.png') });
   await page.locator('#view3d').screenshot({ path: out('07-vista-3d.png') });
-  await page.evaluate(() => window.esa.setSlider('qa', 0));
+
+  // 7. paralelo (caranguejo)
+  await page.evaluate(() => { window.esa.amr.resetPose(); });
+  await mode('parallel');
+  await page.evaluate(() => { window.esa.setSlider('qa', 35); });
+  await adv(6);
+  await page.locator('#vehicle').screenshot({ path: out('08-amr-caranguejo.png') });
+
+  // 8. um drive de tração em falha: arraste
+  await page.evaluate(() => { window.esa.amr.resetPose(); });
+  await page.evaluate(() => { window.esa.setSlider('qa', 0); });
   await adv(3);
+  await page.evaluate(() => window.esa.amr.drives.TL3.injectFault('drive_fault'));
+  await adv(2);
+  await page.locator('#vehicle').screenshot({ path: out('09-arraste-falha-tl3.png') });
 
   await browser.close();
   if (errors.length) { console.error('Erros na página:', errors); process.exit(1); }

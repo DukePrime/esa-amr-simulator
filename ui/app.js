@@ -1,7 +1,7 @@
 // Tela simples do drive virtual (etapa 1). Só mostra estados e envia comandos manuais.
 import { FaultKind } from '../src/drive/virtual-drive.js';
-import { PRESETS, CONFIG_FIELDS } from '../src/drive/config.js';
-import { DriveModule, FIELDS_MODULE } from '../src/amr/drive-module.js';
+import { CONFIG_FIELDS } from '../src/drive/config.js';
+import { Amr, FIELDS_AMR } from '../src/amr/amr.js';
 import { drawWheel, drawFloor } from './vehicle-view.js';
 import { createModuleView, createChassisView } from './view3d.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
@@ -13,7 +13,8 @@ const hexBytes = (a) => a.map((b) => b.toString(16).toUpperCase().padStart(2, '0
 
 const DT = 0.01;
 const HISTORY_S = 12;
-let amr; // módulo: tração + direção
+let amr; // AMR: dois módulos (TL1/TL2 e TL3/TL4)
+let selectedKey = 'TL1';
 let drive; // drive selecionado na tela
 let trail = [];
 let view3 = null; // vistas 3D (null se o navegador não tiver WebGL)
@@ -26,9 +27,12 @@ let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
 
-function selectDrive(presetId) {
-  drive = amr.drives[presetId];
-  $('preset').value = presetId;
+function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }
+
+function selectDrive(key) {
+  selectedKey = key;
+  drive = amr.drives[key];
+  $('preset').value = key;
   $('nodeId').value = drive.nodeId;
   history = [];
   lastSample = drive.time;
@@ -43,7 +47,7 @@ function selectDrive(presetId) {
 function resetAll() {
   amr.reset();
   trail = [];
-  selectDrive(drive.config.id);
+  selectDrive(selectedKey);
 }
 
 // Mantém os controles da esquerda iguais ao drive selecionado (os atalhos do módulo também escrevem nele).
@@ -86,9 +90,9 @@ function buildConfigFields() {
     box.append(row);
   }
   const sep = document.createElement('p');
-  sep.className = 'hint'; sep.textContent = 'Módulo (veículo), também estimados:';
+  sep.className = 'hint'; sep.textContent = 'AMR (veículo), também estimados:';
   box.append(sep);
-  for (const f of FIELDS_MODULE) {
+  for (const f of FIELDS_AMR) {
     const row = document.createElement('div');
     row.className = 'f';
     const lab = document.createElement('span');
@@ -142,10 +146,12 @@ function setupHelp() {
 }
 
 function init() {
-  amr = new DriveModule();
-  drive = amr.traction;
-  for (const p of Object.values(PRESETS)) {
-    const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; $('preset').append(o);
+  amr = new Amr();
+  drive = amr.drives.TL1;
+  for (const [key, d] of Object.entries(amr.drives)) {
+    const o = document.createElement('option'); o.value = key;
+    o.textContent = `${key} · ${d.config.id === 'traction' ? 'Tração' : 'Direção'} (módulo ${amr.modules.findIndex((m) => m.traction === d || m.steering === d) + 1})`;
+    $('preset').append(o);
   }
   for (const [v, label] of Object.entries(MODE_LABEL_PT)) {
     const o = document.createElement('option'); o.value = v; o.textContent = `${v} · ${label}`; $('mode').append(o);
@@ -189,15 +195,29 @@ function init() {
   toggle('fNoEn', FaultKind.WONT_ENABLE);
   $('fClear').addEventListener('click', () => drive.clearConditions());
 
-  $('qv').addEventListener('input', () => { amr.traction.setControl({ modeOfOperation: 3, targetVelocity: Number($('qv').value) }); });
-  $('qa').addEventListener('input', () => { amr.steering.setControl({ modeOfOperation: 1, targetPosition: Math.round(Number($('qa').value) * amr.config.steeringCountsPerDeg) }); });
-  $('centerWheel').addEventListener('click', () => { $('qa').value = 0; amr.steering.setControl({ targetPosition: 0 }); });
-  $('stopWheel').addEventListener('click', () => { $('qv').value = 0; amr.traction.setControl({ targetVelocity: 0 }); });
+  const applyQuick = () => {
+    const mode = $('steerMode').value, deg = amr.config.steeringCountsPerDeg;
+    const v1 = Number($('qv').value), a1 = Number($('qa').value);
+    if (mode !== 'independent') { $('qv2').value = v1; $('qa2').value = mode === 'parallel' ? a1 : -a1; }
+    for (const [i, vId, aId] of [[0, 'qv', 'qa'], [1, 'qv2', 'qa2']]) {
+      const m = amr.modules[i];
+      m.traction.setControl({ modeOfOperation: 3, targetVelocity: Number($(vId).value) });
+      m.steering.setControl({ modeOfOperation: 1, targetPosition: Math.round(Number($(aId).value) * deg) });
+    }
+  };
+  for (const id of ['qv', 'qa', 'qv2', 'qa2']) $(id).addEventListener('input', applyQuick);
+  $('steerMode').addEventListener('change', () => {
+    const ind = $('steerMode').value === 'independent';
+    $('qv2').disabled = !ind; $('qa2').disabled = !ind;
+    applyQuick();
+  });
+  $('centerWheel').addEventListener('click', () => { for (const id of ['qa', 'qa2']) $(id).value = 0; applyQuick(); });
+  $('stopWheel').addEventListener('click', () => { for (const id of ['qv', 'qv2']) $(id).value = 0; applyQuick(); });
   $('resetPose').addEventListener('click', () => { amr.resetPose(); trail = []; });
   $('startBoth').addEventListener('click', () => {
     clearTimeout(autoTimer);
     const seq = [Cmd.SHUTDOWN, Cmd.SWITCH_ON, Cmd.ENABLE_OPERATION];
-    const next = () => { if (seq.length) { const v = seq.shift(); setCw(v, amr.traction); setCw(v, amr.steering); autoTimer = setTimeout(next, 400 / speed); } };
+    const next = () => { if (seq.length) { const v = seq.shift(); for (const d of Object.values(amr.drives)) setCw(v, d); autoTimer = setTimeout(next, 400 / speed); } };
     next();
   });
 
@@ -209,7 +229,7 @@ function init() {
   }
 
   setupHelp();
-  selectDrive('traction');
+  selectDrive('TL1');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
   render();
 }
@@ -218,8 +238,8 @@ function advance(seconds) {
   const n = Math.max(1, Math.round(seconds / DT));
   for (let i = 0; i < n; i++) {
     amr.step(DT);
-    if (amr.traction.time < lastTrail) { lastTrail = 0; trail = []; } // drives reiniciados
-    if (amr.traction.time - lastTrail >= 0.05) { lastTrail = amr.traction.time; const h = amr.config.wheelbaseM / 2; trail.push({ x: amr.pose.x + h * Math.cos(amr.pose.theta), y: amr.pose.y + h * Math.sin(amr.pose.theta) }); if (trail.length > 800) trail.shift(); }
+    if (amr.modules[0].traction.time < lastTrail) { lastTrail = 0; trail = []; } // drives reiniciados
+    if (amr.modules[0].traction.time - lastTrail >= 0.05) { lastTrail = amr.modules[0].traction.time; trail.push({ x: amr.pose.x, y: amr.pose.y }); if (trail.length > 800) trail.shift(); }
     if (drive.time - lastSample >= 0.05) {
       lastSample = drive.time;
       history.push({ t: drive.time, v: drive.velocity, tv: Math.max(-drive.config.maxVelocity, Math.min(drive.config.maxVelocity, drive.targetVelocity)), p: drive.position, tp: drive.activeTargetPosition, vm: drive.modeDisplay });
@@ -229,21 +249,27 @@ function advance(seconds) {
 }
 
 function renderVehicle() {
-  const tr = amr.traction, st = amr.steering;
+  const idx = Math.max(0, moduleIndex()), mod = amr.modules[idx];
+  const tr = mod.traction, st = mod.steering;
+  const names = { traction: tr.name, steering: st.name };
+  const angle = amr.steerAngleDeg(idx), speedM = amr.wheelSpeedMps(idx);
   drawWheel($('cWheel').getContext('2d'), {
-    angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, speedMps: amr.wheelSpeedMps, wheelDiameterM: amr.config.wheelDiameterM,
-    tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual,
+    angleDeg: angle, rollRad: mod.rollAngle, speedMps: speedM, wheelDiameterM: amr.config.wheelDiameterM,
+    tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual, names,
   });
-  drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, angleDeg: amr.steerAngleDeg, cfg: amr.config, trail });
+  const mods = amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), rollRad: m.rollAngle }));
+  drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip });
   if (view3) {
     try {
-      view3.chassis.render({ pose: amr.pose, angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, cfg: amr.config, trail });
-      view3.module.render({ angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, colors: { traction: appStateColor(tr.state), steering: appStateColor(st.state) } });
+      view3.chassis.render({ pose: amr.pose, modules: mods, cfg: amr.config, trail });
+      view3.module.render({ angleDeg: angle, rollRad: mod.rollAngle, names, colors: { traction: appStateColor(tr.state), steering: appStateColor(st.state) } });
     } catch (e) { view3 = null; $('v3msg').textContent = 'Vista 3D desativada por erro: ' + e.message; }
   }
   $('qvOut').textContent = `${$('qv').value} rpm`;
   $('qaOut').textContent = `${$('qa').value}°`;
-  $('vInfo').textContent = `Roda: ${amr.steerAngleDeg.toFixed(1)}° · ${amr.wheelSpeedMps.toFixed(2)} m/s`;
+  $('qv2Out').textContent = `${$('qv2').value} rpm`;
+  $('qa2Out').textContent = `${$('qa2').value}°`;
+  $('vInfo').textContent = `Módulo 1: ${mods[0].angleDeg.toFixed(1)}° · ${amr.wheelSpeedMps(0).toFixed(2)} m/s\nMódulo 2: ${mods[1].angleDeg.toFixed(1)}° · ${amr.wheelSpeedMps(1).toFixed(2)} m/s\nArraste: ${amr.slip.toFixed(2)} m/s`;
 }
 
 function render() {

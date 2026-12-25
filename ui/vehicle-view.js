@@ -14,7 +14,7 @@ function badge(ctx, x, y, text, color) {
 }
 
 /** Roda ampliada: gira com o drive de direção e "rola" com o drive de tração. */
-export function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tractionState, steeringState, tractionRpm }) {
+export function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tractionState, steeringState, tractionRpm, names }) {
   const { width: W, height: H } = ctx.canvas;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
@@ -58,44 +58,44 @@ export function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tr
   ctx.fillStyle = '#0b1118'; ctx.strokeStyle = stateColor(steeringState); ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.fill(); ctx.stroke();
 
-  badge(ctx, 10, H - 64, `Direção (TL2): ${angleDeg.toFixed(1)}°`, stateColor(steeringState));
-  badge(ctx, 10, H - 34, `Tração (TL1): ${tractionRpm} rpm · ${speedMps.toFixed(2)} m/s`, stateColor(tractionState));
+  badge(ctx, 10, H - 64, `Direção (${names.steering}): ${angleDeg.toFixed(1)}°`, stateColor(steeringState));
+  badge(ctx, 10, H - 34, `Tração (${names.traction}): ${tractionRpm} rpm · ${speedMps.toFixed(2)} m/s`, stateColor(tractionState));
 }
 
-/** Piso: o veículo (modelo de triciclo) anda conforme os dois drives. */
-export function drawFloor(ctx, { pose, angleDeg, cfg, trail }) {
+/** Piso: o AMR com dois módulos anda conforme os quatro drives. `pose` é o centro do corpo. */
+export function drawFloor(ctx, { pose, modules, cfg, trail, slip }) {
   const { width: W, height: H } = ctx.canvas;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
   const S = 70; // px por metro
-  const half = cfg.wheelbaseM / 2;
-  const cxw = pose.x + half * Math.cos(pose.theta), cyw = pose.y + half * Math.sin(pose.theta); // centro do corpo
+  const half = cfg.moduleSpacingM / 2;
+  const cxw = pose.x, cyw = pose.y;
   const X = (x) => W / 2 + (x - cxw) * S, Y = (y) => H / 2 - (y - cyw) * S;
 
   ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1; ctx.font = '10px "Segoe UI",sans-serif'; ctx.fillStyle = '#51627a';
   for (let gx = Math.floor(cxw - W / 2 / S); gx <= Math.ceil(cxw + W / 2 / S); gx++) { ctx.beginPath(); ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), H); ctx.stroke(); if (gx % 2 === 0) ctx.fillText(gx + ' m', X(gx) + 2, H - 4); }
   for (let gy = Math.floor(cyw - H / 2 / S); gy <= Math.ceil(cyw + H / 2 / S); gy++) { ctx.beginPath(); ctx.moveTo(0, Y(gy)); ctx.lineTo(W, Y(gy)); ctx.stroke(); }
 
-  // rastro
   if (trail.length > 1) {
     ctx.strokeStyle = '#3b5f8f'; ctx.lineWidth = 2; ctx.beginPath();
     trail.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
     ctx.stroke();
   }
 
-  // veículo
   ctx.save(); ctx.translate(X(cxw), Y(cyw)); ctx.rotate(-pose.theta);
   const L = cfg.bodyLengthM * S, B = cfg.bodyWidthM * S;
   ctx.fillStyle = COLORS.body; ctx.strokeStyle = COLORS.line; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(-L / 2, -B / 2, L, B, 8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = COLORS.line; // rodas traseiras passivas
-  for (const sy of [-1, 1]) ctx.fillRect(-half * S - 6, sy * B * 0.4 - 3, 12, 6);
-  // roda motriz
-  ctx.save(); ctx.translate(half * S, 0); ctx.rotate(-(angleDeg * Math.PI) / 180);
-  ctx.fillStyle = COLORS.blue; ctx.fillRect(-cfg.wheelDiameterM * S / 2, -4, cfg.wheelDiameterM * S, 8); ctx.restore();
+  modules.forEach((m, i) => {
+    ctx.save(); ctx.translate((i === 0 ? half : -half) * S, 0); ctx.rotate(-(m.angleDeg * Math.PI) / 180);
+    ctx.fillStyle = i === 0 ? COLORS.blue : '#b78bff'; ctx.fillRect(-cfg.wheelDiameterM * S / 2, -4, cfg.wheelDiameterM * S, 8);
+    ctx.restore();
+    ctx.fillStyle = '#e6edf5'; ctx.font = '11px "Segoe UI",sans-serif'; ctx.fillText(String(i + 1), (i === 0 ? half : -half) * S - 3, -12);
+  });
   ctx.fillStyle = COLORS.green; ctx.beginPath(); ctx.moveTo(L / 2 - 4, 0); ctx.lineTo(L / 2 - 16, -6); ctx.lineTo(L / 2 - 16, 6); ctx.closePath(); ctx.fill();
   ctx.restore();
 
   ctx.fillStyle = '#8fa1b5'; ctx.font = '11px "Segoe UI",sans-serif';
   ctx.fillText(`x ${pose.x.toFixed(2)} m · y ${pose.y.toFixed(2)} m · rumo ${((pose.theta * 180) / Math.PI).toFixed(0)}°`, 10, 16);
+  if (slip > 0.05) { ctx.fillStyle = COLORS.amber; ctx.fillText(`arraste das rodas: ${slip.toFixed(2)} m/s (as rodas discordam)`, 10, 32); }
 }

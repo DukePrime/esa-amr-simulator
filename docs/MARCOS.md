@@ -10,7 +10,7 @@ Atualizar a cada mudança de estado. Primeira versão: **sem data definida** (re
 | M3 — Objetivos e escopo do MVP | persona, ciclo de ensino e ordem de construção aprovados | **Concluído** (decisões do usuário) | 24/12/2026 |
 | M4 — Viabilidade do CAN no PLCSIM | teste de bancada em software registrado | Em andamento: hardware montado e compilado com 1 erro (modo do CM CAN); falta rodar no PLCSIM | — |
 | M4b — Decisão sobre o plano B do CAN | usuário decide se o ESA simula os drives por fora | **Aberta** (usuário ainda não decidiu) | — |
-| M4c — Drive virtual MOONS (plano B do CAN, ver M4b) | etapa 1: lógica + testes + tela (**Validada** em 25/12/2026); etapa 2: 4 drives; etapa 3: ligação ao PLCSIM Advanced | Etapa 1 **Validada** (usuário, 25/12/2026); etapas 2 e 3 a fazer | — |
+| M4c — Drive virtual MOONS (plano B do CAN, ver M4b) | etapa 1: lógica + testes + tela (**Validada** em 25/12/2026); etapa 2: 4 drives; etapa 3: ligação ao PLCSIM Advanced | Etapa 1 **Validada** (usuário, 25/12/2026); etapa 2 (4 drives) feita, **Em revisão** (25/12/2026); etapa 3 a fazer | — |
 | M5 — Matriz de rastreabilidade semente | tag EPLAN ↔ endereço ↔ BOM ↔ nó 3D da fatia 1 | A fazer | — |
 | M6 — Projeto-modelo didático (fatia 1) | projeto TIA derivado do SL250905, sem blocos proprietários indevidos | A fazer | — |
 | M7 — SRS | requisitos verificáveis com critério de aceite | A fazer | — |
