@@ -1,4 +1,6 @@
 <#
+  *** NÃO USE: teste inválido (25/12/2026). A CPU reescreve %QB; a escrita pela API não prevalece (ver docs/CRONOLOGIA.md). Mantido só como registro. ***
+
   ESA - Teste da sequência de partida 0006 -> 0007 -> 000F, com o comando vindo da API (NÃO do TIA).
 
   PARA QUE SERVE
