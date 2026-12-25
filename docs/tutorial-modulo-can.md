@@ -66,6 +66,61 @@ Download pela tela do TIA (Openness recusa download em CPU F), com autorização
 - **Drive para PLC:** no PLCSIM, `IB1:P = 16#37` e `IB2:P = 16#02`; o TIA leu `%IB1 = 55` e `%IB2 = 2`. **OK.**
 - **PLC para drive:** no TIA, Modify `%QB1 = 16#0F` e `%QB2 = 16#05`; o PLCSIM mostrou `QB1 = 0F` e `QB2 = 05`. **OK.**
 
+## 3A. Configuração para refazer do zero (menus e valores)
+
+Valores marcados **(confirmado)** vêm dos prints e registros de 24 e 25/12. Os marcados **(não registrado)** não foram anotados; confira no projeto `Teste_CM_CAN` antes de repetir.
+
+### A. TIA Portal V20: projeto e dispositivo
+1. Project > New: nome `Teste_CM_CAN`, pasta `04_Automacao/Projetos_TIA/` (confirmado).
+2. Add new device: `-KF002`, controlador **CPU 1515SP PC** com o **Software PLC_2 (CPU 1505SP F)**, firmware **V30.1** (confirmado; é o do AMR). `-KF001` (CPU 1515SP PC) também existe no projeto.
+3. Device configuration > módulo **CM CAN** `-KF002.70` (não registrado o código de referência do módulo). Em Properties, modo de operação **CANopen Manager** (confirmado).
+4. Nó CANopen: ID **2**, descrito pelo EDS da MOONS (confirmado; usar `can-eds-moons/`, e qual dos três EDS vale para o nó 2 **não registrado**). Baud rate e SYNC: **não registrado**.
+5. Endereços do módulo: Input 0 e Output 0 com 128 bits, ou seja %IB0 a %IB15 e %QB0 a %QB15, atualização automática (confirmado).
+
+### B. CANopen Manager: envio (PLC para drive)
+Em -KF002.70 > Properties > CANopen Manager > Transmit process data objects:
+| Campo | Valor |
+|---|---|
+| Transmit data object dictionary | objeto `2000` (hex) com 2 subíndices Unsigned8 (OD_1.01 e OD_1.02) |
+| Transmit PDO-001 COB-ID | `202` (hex), 11 bit |
+| Alocação | 2000.01 e 2000.02 |
+| Tags geradas | %QB1 e %QB2 (USInt) |
+Transmission type do envio: **não registrado**.
+
+### C. CANopen Manager: recepção (drive para PLC)
+Em Receive process data objects:
+| Campo | Valor |
+|---|---|
+| Receive data object dictionary | objeto `2001` (hex, índice sugerido pelo TIA), 2 subíndices Unsigned8 (OD_1.01 e OD_1.02) |
+| Receive PDO-001 | ativo, COB-ID `182` (hex, conferir que o campo está em hex), 11 bit |
+| Transmissão | Manufacturer-specific event control |
+| Alocação | 2001.01 e 2001.02 |
+| Tags geradas | %IB1 e %IB2 (USInt) |
+
+### D. Mapa final de I/O (Default tag table)
+%IB0 Status do Manager; %QB0 Control; %QB1 e %QB2 Transmit OD_1.01/.02; %IB1 e %IB2 Receive OD_1.01/.02. A aba "IO tags" do módulo mostrou "No IO tags available"; os tags foram lidos na Default tag table.
+
+### E. Software PLC_2: segurança (obrigatória para compilar)
+1. Software PLC_2 > Properties > Protection & Security > Protection of confidential PLC configuration data: defina uma senha de teste (a sua, fora do chat e do repositório).
+2. Certificate manager: o certificado de comunicação passa a poder ser gerado após a senha.
+3. Users and roles: precisa existir ao menos um usuário com o direito de runtime **Full access**; ou crie um usuário/papel em Security settings > Users and roles, ou desative o controle de acesso (só neste projeto de teste). Qual foi usado: **não registrado**.
+4. Não use "Protect this project".
+
+### F. Compilar e baixar
+1. Clique em `-KF002` > Compile > Hardware and software (rebuild all). Esperado: 0 erros e 4 avisos (download completo necessário; COB ID sem PDO de recepção válido; COB ID sem PDO de envio válido; X2 sem sub-rede). Os avisos de COB ID não foram resolvidos.
+2. Download **pela tela do TIA** (Openness recusa download em CPU F), aceitando Re-initialize DBs, download do user management e Text libraries. Esperado: "Loading completed (errors: 0; warnings: 0)".
+
+### G. PLCSIM V20 e rede
+1. Abra o PLCSIM V20 (não o Advanced), instância `Instance_1`, com o Software PLC_2 em RUN. O PLC é virtual, não um controlador físico.
+2. No Windows, adaptador **"Siemens PLCSIM Virtual Ethernet Adapter"** (apareceu como Ethernet 5): IP fixo `192.168.73.100`, máscara `255.255.255.0` (confirmado que funcionou).
+3. No TIA: Online > Extended go online, interface PG/PC = esse adaptador, e conecte ao Software PLC_2. Atenção: o log usou `192.168.73.1`, mas a interface PLCSIM mostrou `192.168.0.1` para o X1; use o IP que a sua instância exibir.
+
+### H. Teste dos dois sentidos
+1. No TIA, crie no Software PLC_2 uma watch table (ex.: `Teste_CAN`) com %IB0, %IB1, %IB2, %QB0, %QB1, %QB2 em Hex (adicione as linhas pela interface).
+2. Drive para PLC: no PLCSIM, tabela SIM, escreva `IB1:P = 16#37` e `IB2:P = 16#02`. No TIA, a watch table deve mostrar %IB1 = 55 e %IB2 = 2. Critério: o valor chegou.
+3. PLC para drive: no TIA, Modify value `%QB1 = 16#0F` e `%QB2 = 16#05` e aplique "Modify now". No PLCSIM, QB1 = 0F e QB2 = 05. Critério: o valor chegou.
+4. Salve o projeto offline (com o TIA online o Save fica bloqueado).
+
 ## 4. O que isso prova e o que não prova
 
 - **Prova:** o PLCSIM V20 aceita o módulo CAN e os bytes do CANopen Manager trafegam pela imagem de processo, nos dois sentidos. O ESA pode fazer o papel dos drives escrevendo e lendo esses endereços.
