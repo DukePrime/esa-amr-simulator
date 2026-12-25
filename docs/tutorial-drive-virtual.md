@@ -180,6 +180,8 @@ Download no TIA (feito pelo usuário; o Openness não baixa em CPU de segurança
 
 Teste (20:08, `Iniciar` = TRUE): Estado 10, 20, 30, 40 com controlword 0006, 0007, 000F e statusword 0231, 0233, 0637, em cerca de 0,3 s.
 
+Teste do "sem resposta" (20:17): com o drive operando, o usuário fechou a página. A ponte avisou "Página parou de responder" às 20:17:04 e escreveu 00 00 em %IB1/%IB2. O programa do PLC foi a Estado 90, Erro 3, controlword 0000, statusword 0000. Para voltar ao normal: reabra a página, conecte, e rode `teste-partida-plc.ps1 -Modo Reiniciar` (ou ponha `ReconhecerFalha` = TRUE e depois FALSE no DB).
+
 ### Ponte PLCSIM Advanced (etapa 3)
 - **Parte 1** (`bridge/EXECUTAR-parte1.bat`): provou a API. Em 25/12/2026, às 18:31, %QB1 foi de 00 para 01 e voltou, e a ponte leu e ecoou em %IB1.
 - **Parte 2** (`bridge/EXECUTAR-parte2.bat`): liga o PLC ao drive virtual da página. Escrita, com testes automáticos e teste no navegador com ponte falsa, **ainda não executada com o PLCSIM** (Em revisão).
