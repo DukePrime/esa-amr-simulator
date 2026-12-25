@@ -154,9 +154,22 @@ scripts/                    build, servidor e geração dos prints
 ```
 A etapa 3 usa só `setControl()`, `step()` e `outputs` (mais `pdo.js`) para ligar o PLCSIM Advanced. Hoje, entre o PLC e o módulo CAN passam só comando e status (`%QB`/`%IB`); velocidade e posição exigirão mais bytes, a tratar na etapa 3.
 
-## 8. Prints do TIA Portal
-Nesta etapa o TIA **não foi acessado**, então não há prints dele (todos os prints acima são da tela do drive virtual). Quando o TIA for acessado (etapa 3), os prints entram aqui.
+## 8. Prints do TIA Portal e da ponte
+Tela do TIA Portal V20 capturada em 25/12/2026 (projeto descartável `Teste_CM_CAN`, `Software PLC_2`, online com a instância `AMR_Test`): a watch table `Teste_CAN` com %QB1/%QB2 (comando, o PLC escreve) e %IB1/%IB2 (estado, a ponte escreve). O Modify é feito nesta tabela.
+
+![TIA: watch table Teste_CAN com %QB e %IB](img/11-tia-tabela-observacao-teste-can.jpg)
+
+Painel "Ligação com o PLC" da página (print feito com a **ponte falsa** de teste, `scripts/mock-bridge.mjs`; com o PLCSIM de verdade o nome da instância aparece como `AMR_Test`):
+
+![Painel de ligação com o PLC](img/10-ligacao-plc-ponte.png)
+
+### Ponte PLCSIM Advanced (etapa 3)
+- **Parte 1** (`bridge/EXECUTAR-parte1.bat`): provou a API. Em 25/12/2026, às 18:31, %QB1 foi de 00 para 01 e voltou, e a ponte leu e ecoou em %IB1.
+- **Parte 2** (`bridge/EXECUTAR-parte2.bat`): liga o PLC ao drive virtual da página. Escrita, com testes automáticos e teste no navegador com ponte falsa, **ainda não executada com o PLCSIM** (Em revisão).
+- **Mapa de bytes** (decisão de projeto, a confirmar no projeto TIA real): controlword = %QB1 (byte menos significativo) + %QB2 (mais significativo); statusword = %IB1 (menos significativo) + %IB2 (mais significativo). Exemplos: PLC manda 0006, 0007, 000F e lê 0231, 0233 e 0637 (0237 com o bit 10 "alvo atingido", que no modo velocidade com 0 rpm já vem ligado: byte alto 06).
+- **Sem resposta:** se a página fechar por mais de 1 s, se a ponte parar com Ctrl+C ou se o drive estiver com a falha "sem resposta", o PLC recebe statusword **0000**. O PLC deve tratar 0000 como "drive sem resposta".
+- Só o controlword vem do PLC nesta parte; modo e velocidade continuam na tela, porque o mapa de teste do CM CAN tem só 2 bytes em cada sentido.
 
 ## 9. Próximas etapas
 2. ~~Os quatro drives (TL1 a TL4) juntos.~~ **Feita em 25/12/2026** (em revisão, ver acima).
-3. Ligação com o PLC pelo PLCSIM Advanced (V8.0 Upd1 instalado; o PLCSIM V20 Upd2 não serve para isso).
+3. Ligação com o PLC pelo PLCSIM Advanced (V8.0 Upd1): parte 1 provada, parte 2 escrita (aguarda teste). Depois: ampliar o mapa do CM CAN (velocidade, posição, quatro nós TL1–TL4).

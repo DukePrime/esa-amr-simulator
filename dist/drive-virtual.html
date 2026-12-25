@@ -141,6 +141,18 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
     </div>
   </section>
 
+  <section class="card" id="link">
+    <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
+    <div class="row">
+      <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte2.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
+    </div>
+    <div class="grid">
+      <div class="kv" data-help="Controlword (6040) montado com %QB1 (byte menos significativo) e %QB2 (mais significativo). Vem do PLC e é aplicado ao drive selecionado."><span>PLC → drive · %QB1 %QB2</span><b id="lkQb">—</b></div>
+      <div class="kv" data-help="Statusword (6041) do drive selecionado, enviado ao PLC em %IB1 (menos significativo) e %IB2 (mais significativo). 00 00 significa sem resposta."><span>drive → PLC · %IB1 %IB2</span><b id="lkIb">—</b></div>
+    </div>
+    <div class="hint" id="linkMsg">Dados do PLC: <b>simulados</b> (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.</div>
+  </section>
+
   <section class="card" id="faults">
     <h2 data-help="Criam problemas para o aluno diagnosticar no programa do PLC.">3 · Falhas para a aula</h2>
     <button id="fDrive" data-help="Coloca o drive em Falha (603F = FF01) e o eixo freia. Saia enviando 0080 e refaça a partida." class="danger">Drive em falha</button>
@@ -852,6 +864,79 @@ class Amr {
   }
 }
 
+// Ligação página ↔ ponte PLCSIM Advanced (etapa 3, parte 2).
+// A página manda o statusword do drive e recebe o controlword do PLC, por HTTP em localhost.
+//
+// MAPA DE BYTES (decisão de projeto, a confirmar com o projeto TIA real):
+//   PLC → drive   %QB1 = byte MENOS significativo do controlword (6040), %QB2 = byte MAIS significativo.
+//                 Ex.: 0x000F → QB1=0F, QB2=00.  Ex.: 0x0080 (fault reset) → QB1=80, QB2=00.
+//   drive → PLC   %IB1 = byte MENOS significativo do statusword (6041), %IB2 = byte MAIS significativo.
+//                 Ex.: 0x0237 → IB1=37, IB2=02.  Ex.: 0x0637 → IB1=37, IB2=06.
+// É a ordem do CANopen (LSB primeiro), a mesma de pdo.js. No TIA leia %IW1/%QW1 só se o CM CAN
+// já entregar a palavra nessa ordem; na dúvida compare byte a byte.
+// "Sem resposta": quando o drive virtual está sem resposta, ou a página/ponte para de falar, o PLC
+// recebe statusword 0x0000 (valor que não existe na máquina de estados CiA 402).
+
+const BRIDGE_URL = 'http://127.0.0.1:8402';
+const NO_RESPONSE_STATUS = 0x0000;
+
+const statusToBytes = (sw) => [sw & 0xff, (sw >> 8) & 0xff];
+const bytesToControl = (qb1, qb2) => ((qb2 & 0xff) << 8) | (qb1 & 0xff);
+
+class PlcLink {
+  /**
+   * @param {{url?:string, fetchFn?:Function, timeoutMs?:number}} opts
+   */
+  constructor({ url = BRIDGE_URL, fetchFn = (...a) => globalThis.fetch(...a), timeoutMs = 400 } = {}) {
+    this.url = url;
+    this.fetchFn = fetchFn;
+    this.timeoutMs = timeoutMs;
+    this.enabled = false;
+    this.busy = false;
+    this.state = { connected: false, error: '', cw: null, qb: null, sw: null, ib: null, plcState: '', instance: '', exchanges: 0 };
+  }
+
+  enable() { this.enabled = true; this.state.error = ''; }
+
+  disable() {
+    this.enabled = false;
+    this.state = { ...this.state, connected: false };
+  }
+
+  /** Uma troca: envia o status do drive, aplica o controlword recebido. Não lança erro. */
+  async exchange(drive) {
+    if (!this.enabled || this.busy) return false;
+    this.busy = true;
+    const out = drive.outputs;
+    const sw = out.online ? out.statusWord & 0xffff : null; // null = sem resposta
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
+    try {
+      const res = await this.fetchFn(`${this.url}/io`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' }, // evita pré-verificação CORS
+        body: JSON.stringify({ sw }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) throw new Error(`ponte respondeu ${res.status}`);
+      const j = await res.json();
+      const cw = bytesToControl(j.qb[0], j.qb[1]);
+      drive.setControl({ controlWord: cw });
+      this.state = {
+        connected: true, error: '', cw, qb: j.qb, sw, ib: j.ib ?? (sw === null ? [0, 0] : statusToBytes(sw)),
+        plcState: j.plc ?? '', instance: j.instance ?? '', exchanges: this.state.exchanges + 1,
+      };
+      return true;
+    } catch (e) {
+      this.state = { ...this.state, connected: false, error: e.name === 'AbortError' ? 'ponte não respondeu a tempo' : String(e.message || e) };
+      return false;
+    } finally {
+      clearTimeout(timer);
+      this.busy = false;
+    }
+  }
+}
+
 // Desenhos 2D (vista de cima) do módulo de tração e direção. DESENHO SIMPLIFICADO:
 // não é o modelo 3D real do AMR nem do drive MOONS.
 
@@ -1188,6 +1273,7 @@ function createChassisView(canvas, overlay) {
 
 
 
+
 const $ = (id) => document.getElementById(id);
 const hex = (n, w = 4) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(w, '0');
 const hexBytes = (a) => a.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
@@ -1207,6 +1293,20 @@ let history = [];
 let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
+const link = new PlcLink();
+
+function renderLink() {
+  const st = link.state;
+  const pill = $('linkPill');
+  const on = link.enabled;
+  pill.textContent = !on ? 'desligada' : st.connected ? `conectada · ${st.instance || 'PLC'} ${st.plcState}` : 'sem ponte';
+  pill.className = 'pill ' + (!on ? 'warn' : st.connected ? 'ok' : 'bad');
+  $('linkBtn').textContent = on ? 'Desconectar do PLC' : 'Conectar ao PLC';
+  const h = (n) => n.toString(16).toUpperCase().padStart(2, '0');
+  $('lkQb').textContent = st.connected && st.qb ? `${h(st.qb[0])} ${h(st.qb[1])} = cw ${h(st.cw >> 8)}${h(st.cw & 255)}` : '—';
+  $('lkIb').textContent = st.connected && st.ib ? `${h(st.ib[0])} ${h(st.ib[1])}${st.sw === null ? ' (sem resposta)' : ''}` : '—';
+  $('linkMsg').textContent = on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte2.bat e abra esta página do disco.` : 'Dados do PLC: simulados (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.';
+}
 
 function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }
 
@@ -1412,6 +1512,8 @@ function init() {
   setupHelp();
   selectDrive('TL1');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
+  $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
+  setInterval(async () => { await link.exchange(drive); if (link.enabled) syncControls(false); renderLink(); }, 50);
   render();
 }
 
@@ -1531,6 +1633,7 @@ window.esa = {
   advance(seconds) { advance(seconds); render(); },
   setCw,
   sendControl,
+  get link() { return link; },
 };
 
 init();

@@ -6,6 +6,7 @@ import { drawWheel, drawFloor } from './vehicle-view.js';
 import { createModuleView, createChassisView } from './view3d.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
 import { cobId, encodeRpdo, buildTpdos } from '../src/drive/pdo.js';
+import { PlcLink } from '../src/bridge/plc-link.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n, w = 4) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(w, '0');
@@ -26,6 +27,20 @@ let history = [];
 let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
+const link = new PlcLink();
+
+function renderLink() {
+  const st = link.state;
+  const pill = $('linkPill');
+  const on = link.enabled;
+  pill.textContent = !on ? 'desligada' : st.connected ? `conectada · ${st.instance || 'PLC'} ${st.plcState}` : 'sem ponte';
+  pill.className = 'pill ' + (!on ? 'warn' : st.connected ? 'ok' : 'bad');
+  $('linkBtn').textContent = on ? 'Desconectar do PLC' : 'Conectar ao PLC';
+  const h = (n) => n.toString(16).toUpperCase().padStart(2, '0');
+  $('lkQb').textContent = st.connected && st.qb ? `${h(st.qb[0])} ${h(st.qb[1])} = cw ${h(st.cw >> 8)}${h(st.cw & 255)}` : '—';
+  $('lkIb').textContent = st.connected && st.ib ? `${h(st.ib[0])} ${h(st.ib[1])}${st.sw === null ? ' (sem resposta)' : ''}` : '—';
+  $('linkMsg').textContent = on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte2.bat e abra esta página do disco.` : 'Dados do PLC: simulados (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.';
+}
 
 function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }
 
@@ -231,6 +246,8 @@ function init() {
   setupHelp();
   selectDrive('TL1');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
+  $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
+  setInterval(async () => { await link.exchange(drive); if (link.enabled) syncControls(false); renderLink(); }, 50);
   render();
 }
 
@@ -350,6 +367,7 @@ window.esa = {
   advance(seconds) { advance(seconds); render(); },
   setCw,
   sendControl,
+  get link() { return link; },
 };
 
 init();
