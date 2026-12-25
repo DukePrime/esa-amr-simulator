@@ -120,3 +120,12 @@ TIA offline, Teste_CM_CAN, só -KF002.70 (sem download; AMR e Transmit PDO-001/2
 - Os avisos de COB ID persistem após criar o PDO de recepção 182: a causa NÃO está resolvida. Hipótese: os avisos se referem ao lado do nó (drive), que não está configurado como escravo.
 - Watch table Teste_CAN agora tem %IW14 (Modify 16#0001), %QW14 (Modify 16#000F) e tags Status/Transmit (preenchida por outra origem).
 - Pendente: download e novo teste de I/O com %IB1/%IB2 (PLCSIM -> TIA) e %QB1/%QB2 (TIA -> PLCSIM).
+
+## MARCO: teste dos dois sentidos no PLCSIM V20 (17:2x)
+Autorizado pelo Nagabe (reinicializar DBs e baixar gerenciamento de usuários, só neste simulador). Destino confirmado como simulador (rota pela interface PLCSIM; "Load preview: loaded from a simulated PLC").
+- Download pela tela (Openness recusa download em CPU F): "Loading completed (errors: 0; warnings: 0)". Ações aceitas: Re-initialize DBs, download de user management, Text libraries. PLC virtual (Instance_1, Software PLC_2) em RUN. IP X1 do PLC na interface PLCSIM = 192.168.0.1 (e não 192.168.73.1 como se supunha).
+- Sentido 1, drive->PLC (PLCSIM->TIA): OK. IB1:P=16#37 e IB2:P=16#02 no PLCSIM; TIA leu %IB1=55, %IB2=2; %IB0=00.
+- Sentido 2, PLC->drive (TIA->PLCSIM): OK. QB1/QB2 zerados no PLCSIM, TIA mostrou 00/00; Modify now %QB1=16#0F, %QB2=16#05; PLCSIM mostrou QB1=0F, QB2=05; QB0=00.
+- LIMITE: prova o caminho de dados dos bytes do CANopen Manager dentro do PLCSIM (imagem de processo). NÃO prova comunicação CAN real com o drive, nem resolve os avisos de COB ID.
+- Estado: TIA online com Modify aplicado em %QB1=0F/%QB2=05; projeto não salvo desde o download (salvar offline); Teste_CAN ganhou linhas %IB1/%IB2 em tela.
+- Próximo: o ESA fazer o papel dos drives por esses bytes; decidir como trocar dados programaticamente (PLCSIM Advanced V20 não confirmado).
