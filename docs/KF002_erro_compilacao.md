@@ -20,3 +20,12 @@ Avisos (não bloqueiam): download completo necessário; COB ID sem PDO de recep�
 - Resta 1 erro: Software PLC_2 > Users and roles: "At least one user must have the following runtime right: Full a..." (cortado). Os 3 avisos seguem iguais.
 - Caminhos (ainda não testados; a Siemens não confirmou a mensagem em busca rápida): (a) desativar o controle de acesso da CPU só neste projeto de teste (recomendado); (b) criar em Security settings > Users and roles um usuário com papel que tenha o direito de runtime "Full access" no Software PLC_2.
 - Próximo passo: aplicar um caminho, recompilar e confirmar.
+
+## Marcos validados (2026-12-25)
+- Compilação do -KF002 sem erros que bloqueiem o download (Users and roles resolvido pelo usuário).
+- Download do -KF002 concluído às 13:28:48: 0 erros, 1 aviso. Hardware, certificado, conexões, rotas e módulo `-KF002.70` carregados; assinaturas F online/offline coincidem; Software PLC_2 iniciou.
+- O download NÃO prova que o módulo CAN funciona na simulação.
+
+## Em investigação: Go online falha (13:29)
+"Connection to Software PLC_2, via address IP=192.168.73.1, failed." / "The connection to the target module cannot be established." (2x).
+Hipóteses (não confirmadas): instância PLCSIM não está em RUN; Go online usa outra interface PG/PC que o download; algum adaptador do PC usa o IP 192.168.73.1 (conflito); o destino é físico e não responde.
