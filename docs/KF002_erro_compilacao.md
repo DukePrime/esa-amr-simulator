@@ -110,3 +110,13 @@ SUPOSIÇÕES: nó ID 2 (vem do coordenador); qual EDS/modelo do drive vale; tran
 - A causa do aviso "This COB ID is not assigned to a valid receive PDO" NÃO está confirmada; pode referir-se também ao COB-ID 202 do lado do nó.
 - CANopen transmite o byte menos significativo primeiro (little-endian): o programa deve montar a palavra de 16 bits com a ordem certa dos 2 bytes.
 - Pendente: versão do PLCSIM Advanced do usuário.
+
+## Receive PDO configurado e compilado (17:1x) — marco
+TIA offline, Teste_CM_CAN, só -KF002.70 (sem download; AMR e Transmit PDO-001/202 intocados):
+- Receive data object dictionary: objeto 2001 hex (Receive OD_1, índice sugerido pelo TIA), 2 subíndices Unsigned8: 2001.01 e 2001.02.
+- Receive PDO-001 ativo, COB-ID 182 hex (campo confirmado como hex; o Transmit aparece como 202 hex), 11 bit, transmissão "Manufacturer-specific event control", alocação 2001.01, 2001.02.
+- Compilação: 0 erros, 4 avisos: download completo necessário; COB ID sem PDO de recepção válido (persiste); COB ID sem PDO de envio válido (NOVO); módulo sem sub-rede. Projeto salvo.
+- IO tags (lidas da Default tag table; a aba IO tags da tela mostrou "No IO tags available"): Status %IB0 (Byte); Control %QB0 (Byte, confirmado); Transmit OD_1.01 %QB1 e OD_1.02 %QB2 (USInt); novos Receive OD_1.01 %IB1 e OD_1.02 %IB2 (USInt). Manager: Input 0 / Output 0 de 128 bits.
+- Os avisos de COB ID persistem após criar o PDO de recepção 182: a causa NÃO está resolvida. Hipótese: os avisos se referem ao lado do nó (drive), que não está configurado como escravo.
+- Watch table Teste_CAN agora tem %IW14 (Modify 16#0001), %QW14 (Modify 16#000F) e tags Status/Transmit (preenchida por outra origem).
+- Pendente: download e novo teste de I/O com %IB1/%IB2 (PLCSIM -> TIA) e %QB1/%QB2 (TIA -> PLCSIM).
