@@ -1,0 +1,56 @@
+# Dados reais do AMR — rede CAN (leitura da cópia do projeto TIA)
+
+Origem: projeto TIA `AMR` (V20), lido **somente leitura** em uma **cópia** (`04_Automacao\Projetos_TIA\AMR_copia_leitura`, 25/12/2026 20:37–20:39). Nada foi compilado, salvo ou colocado online. Leitura feita por Openness (tags, tipos, exportação AML do `-KF001`).
+
+Legenda: **C** = confirmado no projeto (com a fonte), **H** = hipótese, **P** = pendente (o Openness não expõe; precisa de print do TIA).
+
+## 1. Módulos CM CAN (-KF001 = CPU 1515SP PC, `-100KE1.1`)
+
+| Módulo | Itens | Endereço base (bytes) | Tamanho informado | Status | Fonte |
+|---|---|---|---|---|---|
+| -KF001.70 | CANopen Manager, M1–M4, ENC1, ENC2, ANT1 (desabilitado) | %IB/%QB **1999** | 1024 (unidade crua do Openness; **H**: bits = 128 bytes, igual ao teste) | C (endereço), H (unidade) | GetDeviceItemIoAddresses; AML |
+| -KF001.71 | CANopen Manager, M1–M4, ENC1–ENC4 | %IB/%QB **2999** | 1024 | C / H | idem |
+| -KF001.72 | "CAN transparent" (bateria) | %IB **3999** (1024) / %QB 3999 (128) | — | C | idem; tags `...-KF001.72.CAN transparent...` |
+
+Byte de gerenciamento do Manager: `PowertrainInControlByte %IB1999`, `PowertrainOutControlByte %QB1999` (módulo .70); `LiftInControlByte %IB2999`, `LiftOutControlByte %QB2999` (.71). **C** (tabela `CAN/CanOpen - Inputs/Outputs`).
+
+## 2. Mapa de bytes real dos drives (tabelas `CAN/CanOpen - Inputs/Outputs`)
+
+| Drive | Módulo (H) | Saídas (PLC→drive), 16 B | Entradas (drive→PLC), 12 B |
+|---|---|---|---|
+| TL1 | .70 / M1 | %Q2000.0 | %I2000.0 |
+| TL2 | .70 / M2 | %Q2016.0 | %I2012.0 |
+| TL3 | .70 / M3 | %Q2032.0 | %I2024.0 |
+| TL4 | .70 / M4 | %Q2048.0 | %I2036.0 |
+| TL5 | .71 | %Q3000.0 | %I3000.0 |
+| TL6 | .71 | %Q3016.0 | %I3012.0 |
+| TL7 | .71 | %Q3032.0 | %I3024.0 |
+| TL8 | .71 | %Q3048.0 | %I3036.0 |
+| BG20 (Götting) | .70 | %QW2064 | %I2056.0 (UDT `udtGotting - Inputs`) |
+| BS1, BS4 | .70 | — | %ID2048, %ID2052 (UDInt) |
+| BS2, BS3, BS5, BS6 | .71 | — | %ID3048, %ID3052, %ID3056, %ID3060 |
+
+A associação TLn ↔ Mx é **H** (pela ordem dos endereços); o projeto não a declara nos nomes.
+
+## 3. Estrutura de dados por drive (UDT `udtMoonsBLDV` / `udtDriverCIA402`) — **C**
+
+Saídas (16 bytes): `ControlWord` Word (+0), `TargetVelocity` DInt (+2), `ModesOfOperation` SInt (+6), `Reserved` SInt (+7), `ProfileAcceleration` UDInt (+8), `ProfileDeceleration` UDInt (+12).
+
+Entradas (12 bytes): `StatusWord` Word (+0), `VelocityActualValue` DInt (+2), `ErrorCode` Word (+6), `Current` Int (+8), `Temperature` UInt (+10).
+
+(Offsets calculados somando os tamanhos dos membros; 16 e 12 bytes batem com os passos de endereço da seção 2.)
+
+## 4. Diferenças em relação à nossa proposta (`docs/04-mapa-bytes-cm-can-4-drives.md`)
+
+- O AMR real usa **16 B de saída e 12 B de entrada por drive**, com ControlWord + TargetVelocity + Modo + aceleração/desaceleração; **não há** 607A/6064 (posição) no mapa. O mesmo tipo vale para TL1–TL8, inclusive a direção (TL2/TL4). **H**: a direção também é comandada em velocidade (o byte de modo pode dizer o contrário; a conferir no bloco de direção).
+- Proposta anterior: 6 B por drive de cada lado, a partir de %QB1. Sugestão: adotar o **mesmo mapa do AMR real** no teste (bases 2000, 2016…), em vez do nosso.
+- Há **byte de gerenciamento** do Manager no endereço base (1999), não no 0.
+
+## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
+
+1. Baud rate da rede CAN de cada módulo (.70, .71).
+2. Node ID de cada drive (TL1–TL8), do Götting BG20, dos encoders BS1–BS6 e da bateria.
+3. COB-IDs/mapeamento dos PDOs (RPDO/TPDO) de cada nó, e o EDS usado.
+4. Heartbeat/Node guarding e tempos de ciclo.
+5. Confirmar se 1024 é bits (128 bytes) ou bytes.
+6. Modo de operação (6060) usado em cada drive (lógica nos blocos FB14/FB5).
