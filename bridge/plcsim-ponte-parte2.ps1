@@ -11,7 +11,7 @@
     Ex.: o PLC escreve 0F em %QB1 e 00 em %QB2 = controlword 000F. O drive responde 0237 = %IB1 37, %IB2 02.
 
   SEM RESPOSTA
-    Se a página fechar/travar por mais de 1 s, ou se o drive virtual estiver com a falha "sem resposta",
+    Se a página fechar/travar por mais de 3 s, ou se o drive virtual estiver com a falha "sem resposta",
     o PLC recebe statusword 0000 (valor que não existe na máquina de estados CiA 402). Ao parar o script
     com Ctrl+C ele também escreve 0000 antes de sair. Se a janela for morta à força, %IB1/%IB2 ficam
     com o último valor: use Ctrl+C.
@@ -27,7 +27,7 @@
 param(
   [string]$Instance = 'AMR_Test',
   [int]$Port = 8402,
-  [int]$TimeoutMs = 1000
+  [int]$TimeoutMs = 3000
 )
 
 $ErrorActionPreference = 'Stop'

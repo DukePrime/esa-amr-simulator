@@ -29,6 +29,18 @@ let lastLogCount = -1;
 let autoTimer = null;
 const link = new PlcLink();
 
+// Relógio que não é freado quando a aba fica em segundo plano: um Web Worker manda os "tiques".
+// Sem isso o navegador reduz os setInterval da página a ~1 por segundo e a ponte acharia que a página caiu.
+function ticker(ms, fn) {
+  try {
+    const url = URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${ms});`], { type: 'text/javascript' }));
+    const w = new Worker(url);
+    w.onmessage = () => fn();
+    return;
+  } catch (e) { /* sem Worker (ex.: política do navegador): cai no setInterval comum */ }
+  setInterval(fn, ms);
+}
+
 function renderLink() {
   const st = link.state;
   const pill = $('linkPill');
@@ -245,9 +257,9 @@ function init() {
 
   setupHelp();
   selectDrive('TL1');
-  setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
+  ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
   $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
-  setInterval(async () => { await link.exchange(drive); if (link.enabled) syncControls(false); renderLink(); }, 50);
+  ticker(50, async () => { await link.exchange(drive); if (link.enabled) syncControls(false); renderLink(); });
   render();
 }
 

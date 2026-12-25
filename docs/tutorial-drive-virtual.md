@@ -167,7 +167,7 @@ Painel "Ligação com o PLC" da página (print feito com a **ponte falsa** de te
 - **Parte 1** (`bridge/EXECUTAR-parte1.bat`): provou a API. Em 25/12/2026, às 18:31, %QB1 foi de 00 para 01 e voltou, e a ponte leu e ecoou em %IB1.
 - **Parte 2** (`bridge/EXECUTAR-parte2.bat`): liga o PLC ao drive virtual da página. Escrita, com testes automáticos e teste no navegador com ponte falsa, **ainda não executada com o PLCSIM** (Em revisão).
 - **Mapa de bytes** (decisão de projeto, a confirmar no projeto TIA real): controlword = %QB1 (byte menos significativo) + %QB2 (mais significativo); statusword = %IB1 (menos significativo) + %IB2 (mais significativo). Exemplos: PLC manda 0006, 0007, 000F e lê 0231, 0233 e 0637 (0237 com o bit 10 "alvo atingido", que no modo velocidade com 0 rpm já vem ligado: byte alto 06).
-- **Sem resposta:** se a página fechar por mais de 1 s, se a ponte parar com Ctrl+C ou se o drive estiver com a falha "sem resposta", o PLC recebe statusword **0000**. O PLC deve tratar 0000 como "drive sem resposta".
+- **Sem resposta:** se a página fechar por mais de 3 s, se a ponte parar com Ctrl+C ou se o drive estiver com a falha "sem resposta", o PLC recebe statusword **0000**. O PLC deve tratar 0000 como "drive sem resposta".
 - Só o controlword vem do PLC nesta parte; modo e velocidade continuam na tela, porque o mapa de teste do CM CAN tem só 2 bytes em cada sentido.
 
 ## 9. Próximas etapas
