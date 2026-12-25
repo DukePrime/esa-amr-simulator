@@ -1,6 +1,6 @@
 # Instrução 05 — Ponte PLCSIM Advanced, parte 2 (PLC ↔ drive virtual)
 
-Status: **Em revisão** (escrita em 25/12/2026; testada só com ponte falsa em Node, ainda não com o PLCSIM).
+Status: **Em revisão**. Em 25/12/2026 o protocolo, a segurança (403 para origem/Host indevidos) e o "sem resposta" após ~3 s foram testados com a ponte real no PLCSIM; falta o teste completo com a página e o Modify no TIA após as correções.
 
 ## Objetivo
 Fazer o programa do PLC (simulado no PLCSIM Advanced, instância `AMR_Test`) comandar o drive virtual da página: o PLC escreve o controlword, o drive responde com o statusword.
@@ -31,3 +31,6 @@ Exemplos: 000F = QB1 0F, QB2 00. Statusword 0237 = IB1 37, IB2 02; com "alvo ati
 
 ## Limites
 Só controlword/statusword; modo e velocidade seguem na tela. Escrito sem PLCSIM aqui: pode precisar de ajuste na primeira execução (enviar print da janela ou o log em `bridge\logs\parte2-*.txt`).
+
+## Limite conhecido
+Se a ponte for morta à força (Gerenciador de Tarefas, X da janela), %IB1/%IB2 ficam com o último valor, porque o script não consegue escrever 00 00. Só Ctrl+C grava. Ideia para a próxima etapa (com aval do usuário): contador de vida em um byte livre de entrada e um bloco no PLC que trata contador parado como "sem resposta" (como o heartbeat do CANopen).
