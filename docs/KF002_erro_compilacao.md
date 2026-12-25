@@ -29,3 +29,9 @@ Avisos (não bloqueiam): download completo necessário; COB ID sem PDO de recep�
 ## Em investigação: Go online falha (13:29)
 "Connection to Software PLC_2, via address IP=192.168.73.1, failed." / "The connection to the target module cannot be established." (2x).
 Hipóteses (não confirmadas): instância PLCSIM não está em RUN; Go online usa outra interface PG/PC que o download; algum adaptador do PC usa o IP 192.168.73.1 (conflito); o destino é físico e não responde.
+
+### Diagnóstico de rede (ipconfig, 16:39)
+- Nenhum adaptador usa 192.168.73.1 (sem conflito de IP) e nenhum está na rede 192.168.73.x.
+- Wi-Fi 3: 192.168.2.3. Ethernet 5: ativo com IP automático 169.254.137.35 (sem DHCP). Demais Ethernet desconectadas.
+- Hipótese (não confirmada): Ethernet 5 é o adaptador virtual do PLCSIM e precisa de IP fixo na rede do PLC, p.ex. 192.168.73.100 / 255.255.255.0 (máscara do PLC não confirmada; destino PLCSIM ainda não confirmado).
+- Próximo passo: confirmar nome do adaptador, ajustar IP, repetir Go online.
