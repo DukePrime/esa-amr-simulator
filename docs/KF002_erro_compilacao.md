@@ -5,7 +5,7 @@ Projeto de teste: `04_Automacao/Projetos_TIA/Teste_CM_CAN` (TIA Portal V20). Nã
 ## Situação (2026-12-25)
 Compilação do -KF002: 2 erros, 3 avisos. Os 2 erros estão em Software PLC_2 (CPU 1505SP F):
 1. Password for confidential PLC configuration data is not configured.
-2. The PLC communication certificate cannot be configured with... (depende do erro 1).
+2. The PLC communication certificate cannot be configured without the password for confidential PLC configuration data. Enter the password. (texto completo confirmado; depende do erro 1).
 
 Avisos (não bloqueiam): download completo necessário; COB ID sem PDO de recepção válido; X2 PROFINET sem sub-rede.
 
@@ -16,4 +16,4 @@ Avisos (não bloqueiam): download completo necessário; COB ID sem PDO de recep�
 4. NÃO usar "Protect this project" (irreversível; o -KF001 compila sem isso).
 
 ## Status
-Aguardando execução e confirmação do usuário no TIA Portal.
+Compilação de 13:09:22 (anterior à senha). Próximo passo: definir a senha e recompilar; aguardando confirmação do usuário no TIA Portal.
