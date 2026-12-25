@@ -35,3 +35,19 @@ Hipóteses (não confirmadas): instância PLCSIM não está em RUN; Go online us
 - Wi-Fi 3: 192.168.2.3. Ethernet 5: ativo com IP automático 169.254.137.35 (sem DHCP). Demais Ethernet desconectadas.
 - Hipótese (não confirmada): Ethernet 5 é o adaptador virtual do PLCSIM e precisa de IP fixo na rede do PLC, p.ex. 192.168.73.100 / 255.255.255.0 (máscara do PLC não confirmada; destino PLCSIM ainda não confirmado).
 - Próximo passo: confirmar nome do adaptador, ajustar IP, repetir Go online.
+
+## Sequência validada (2026-12-25) — marcos do ESA
+1. Senha dos dados confidenciais do PLC definida (Protection & Security) -> 2 erros originais resolvidos.
+2. Exigência "pelo menos um usuário com direito de runtime Full access" resolvida (caminho usado não informado pelo usuário).
+3. Compilação sem erros e download do -KF002 sem erros (13:28:48, 1 aviso).
+4. Go online funcionou após fixar o Ethernet 5 em 192.168.73.100 / 255.255.255.0 e conectar por ele no Extended go online. (Usuário disse apenas "Funcionou"; destino PLCSIM presumido, não confirmado por escrito.)
+
+## Roteiro: o módulo CAN -KF002.70 simula de verdade?
+Critério: "carregou" = download OK + Software PLC_2 em RUN. "Simula" = o CANopen Manager sai de erro e os dados trafegam.
+1. Online, abrir Device configuration > -KF002.70 > Online & diagnostics > Diagnostics. Anotar o estado do módulo (OK / erro / não suportado em simulação) e do CANopen Manager (Operational vs Stopped/Pre-operational).
+2. Conferir o diagnóstico do Software PLC_2 (Diagnostic buffer): sem falha de módulo -KF002.70.
+3. Abrir uma tabela de observação (watch table) com as entradas/saídas mapeadas do CAN (endereços de PDO) e observar valores online.
+4. Forçar/alterar um valor de saída (ou de entrada simulada) e verificar a resposta no mapeamento de PDO.
+5. Registrar print de cada passo.
+Aprovado: Manager Operational, sem erro no buffer e valores de PDO respondendo. Reprovado/inconclusivo: módulo só aparece sem falha mas sem tráfego; aí o simulador pode não emular o hardware CAN e o teste fica restrito à lógica.
+Aviso conhecido: "This COB ID is not assigned to a valid receive PDO" (COB ID sem PDO de recepção válido) deve ser revisto se não houver tráfego.
