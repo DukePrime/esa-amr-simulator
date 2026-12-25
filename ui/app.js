@@ -1,6 +1,8 @@
 // Tela simples do drive virtual (etapa 1). Só mostra estados e envia comandos manuais.
-import { VirtualDrive, FaultKind } from '../src/drive/virtual-drive.js';
-import { makeConfig, PRESETS, CONFIG_FIELDS } from '../src/drive/config.js';
+import { FaultKind } from '../src/drive/virtual-drive.js';
+import { PRESETS, CONFIG_FIELDS } from '../src/drive/config.js';
+import { DriveModule, FIELDS_MODULE } from '../src/amr/drive-module.js';
+import { drawWheel, drawFloor } from './vehicle-view.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
 import { cobId, encodeRpdo, buildTpdos } from '../src/drive/pdo.js';
 
@@ -10,7 +12,10 @@ const hexBytes = (a) => a.map((b) => b.toString(16).toUpperCase().padStart(2, '0
 
 const DT = 0.01;
 const HISTORY_S = 12;
-let drive;
+let amr; // módulo: tração + direção
+let drive; // drive selecionado na tela
+let trail = [];
+let lastTrail = 0;
 let speed = 1;
 let paused = false;
 let history = [];
@@ -18,18 +23,33 @@ let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
 
-function newDrive(presetId) {
-  drive = new VirtualDrive(makeConfig(presetId), { nodeId: Number($('nodeId').value) || 1 });
+function selectDrive(presetId) {
+  drive = amr.drives[presetId];
+  $('preset').value = presetId;
+  $('nodeId').value = drive.nodeId;
   history = [];
-  lastSample = 0;
+  lastSample = drive.time;
   const cfg = drive.config;
-  $('tv').max = cfg.maxVelocity; $('tv').min = -cfg.maxVelocity; $('tv').value = 0;
-  $('tp').min = Math.max(cfg.positionMin, -1e6); $('tp').max = Math.min(cfg.positionMax, 1e6); $('tp').value = 0;
-  $('mode').value = String(cfg.defaultMode);
-  $('cw').value = '0000';
-  sendControl();
+  $('tv').max = cfg.maxVelocity; $('tv').min = -cfg.maxVelocity;
+  $('tp').min = Math.max(cfg.positionMin, -1e6); $('tp').max = Math.min(cfg.positionMax, 1e6);
+  syncControls(true);
   buildConfigFields();
   lastLogCount = -1;
+}
+
+function resetAll() {
+  amr.reset();
+  trail = [];
+  selectDrive(drive.config.id);
+}
+
+// Mantém os controles da esquerda iguais ao drive selecionado (os atalhos do módulo também escrevem nele).
+function syncControls(force = false) {
+  const setIf = (id, v) => { if (force || document.activeElement !== $(id)) $(id).value = v; };
+  setIf('cw', drive.controlWord.toString(16).toUpperCase().padStart(4, '0'));
+  setIf('mode', String(drive.modeOfOperation));
+  setIf('tv', drive.targetVelocity);
+  setIf('tp', drive.targetPosition);
 }
 
 function sendControl() {
@@ -41,9 +61,9 @@ function sendControl() {
   });
 }
 
-function setCw(value) {
-  $('cw').value = value.toString(16).toUpperCase().padStart(4, '0');
-  sendControl();
+function setCw(value, d = drive) {
+  d.setControl({ controlWord: value });
+  if (d === drive) syncControls(true);
 }
 
 function buildConfigFields() {
@@ -59,6 +79,21 @@ function buildConfigFields() {
     inp.type = 'number';
     inp.value = drive.config[f.key];
     inp.addEventListener('change', () => drive.updateConfig({ [f.key]: Number(inp.value) }));
+    row.append(lab, inp);
+    box.append(row);
+  }
+  const sep = document.createElement('p');
+  sep.className = 'hint'; sep.textContent = 'Módulo (veículo), também estimados:';
+  box.append(sep);
+  for (const f of FIELDS_MODULE) {
+    const row = document.createElement('div');
+    row.className = 'f';
+    const lab = document.createElement('span');
+    lab.textContent = `${f.label} (${f.unit})`;
+    lab.append(makeHelp(f.help));
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.step = 'any'; inp.value = amr.config[f.key];
+    inp.addEventListener('change', () => amr.updateConfig({ [f.key]: Number(inp.value) }));
     row.append(lab, inp);
     box.append(row);
   }
@@ -104,6 +139,8 @@ function setupHelp() {
 }
 
 function init() {
+  amr = new DriveModule();
+  drive = amr.traction;
   for (const p of Object.values(PRESETS)) {
     const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; $('preset').append(o);
   }
@@ -130,13 +167,13 @@ function init() {
     const d = document.createElement('div'); d.className = 'bit'; d.id = 'bit' + i; d.textContent = 'b' + i; bitsBox.append(d);
   }
 
-  $('preset').addEventListener('change', () => newDrive($('preset').value));
+  $('preset').addEventListener('change', () => selectDrive($('preset').value));
   $('nodeId').addEventListener('change', () => { drive.nodeId = Number($('nodeId').value) || 1; });
   $('speed').addEventListener('change', () => { speed = Number($('speed').value); });
-  $('reset').addEventListener('click', () => newDrive($('preset').value));
-  $('sendCw').addEventListener('click', sendControl);
+  $('reset').addEventListener('click', resetAll);
+  $('sendCw').addEventListener('click', () => sendControl());
   $('cw').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendControl(); });
-  for (const id of ['mode', 'tv', 'tp']) $(id).addEventListener('input', sendControl);
+  for (const id of ['mode', 'tv', 'tp']) $(id).addEventListener('input', () => sendControl());
   $('autostart').addEventListener('click', () => {
     clearTimeout(autoTimer);
     const seq = [Cmd.SHUTDOWN, Cmd.SWITCH_ON, Cmd.ENABLE_OPERATION];
@@ -149,8 +186,20 @@ function init() {
   toggle('fNoEn', FaultKind.WONT_ENABLE);
   $('fClear').addEventListener('click', () => drive.clearConditions());
 
+  $('qv').addEventListener('input', () => { amr.traction.setControl({ modeOfOperation: 3, targetVelocity: Number($('qv').value) }); });
+  $('qa').addEventListener('input', () => { amr.steering.setControl({ modeOfOperation: 1, targetPosition: Math.round(Number($('qa').value) * amr.config.steeringCountsPerDeg) }); });
+  $('centerWheel').addEventListener('click', () => { $('qa').value = 0; amr.steering.setControl({ targetPosition: 0 }); });
+  $('stopWheel').addEventListener('click', () => { $('qv').value = 0; amr.traction.setControl({ targetVelocity: 0 }); });
+  $('resetPose').addEventListener('click', () => { amr.resetPose(); trail = []; });
+  $('startBoth').addEventListener('click', () => {
+    clearTimeout(autoTimer);
+    const seq = [Cmd.SHUTDOWN, Cmd.SWITCH_ON, Cmd.ENABLE_OPERATION];
+    const next = () => { if (seq.length) { const v = seq.shift(); setCw(v, amr.traction); setCw(v, amr.steering); autoTimer = setTimeout(next, 400 / speed); } };
+    next();
+  });
+
   setupHelp();
-  newDrive('traction');
+  selectDrive('traction');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
   render();
 }
@@ -158,7 +207,8 @@ function init() {
 function advance(seconds) {
   const n = Math.max(1, Math.round(seconds / DT));
   for (let i = 0; i < n; i++) {
-    drive.step(DT);
+    amr.step(DT);
+    if (drive.time - lastTrail >= 0.05) { lastTrail = drive.time; const h = amr.config.wheelbaseM / 2; trail.push({ x: amr.pose.x + h * Math.cos(amr.pose.theta), y: amr.pose.y + h * Math.sin(amr.pose.theta) }); if (trail.length > 800) trail.shift(); }
     if (drive.time - lastSample >= 0.05) {
       lastSample = drive.time;
       history.push({ t: drive.time, v: drive.velocity, tv: Math.max(-drive.config.maxVelocity, Math.min(drive.config.maxVelocity, drive.targetVelocity)), p: drive.position, tp: drive.activeTargetPosition, vm: drive.modeDisplay });
@@ -167,7 +217,21 @@ function advance(seconds) {
   while (history.length && drive.time - history[0].t > HISTORY_S) history.shift();
 }
 
+function renderVehicle() {
+  const tr = amr.traction, st = amr.steering;
+  drawWheel($('cWheel').getContext('2d'), {
+    angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, speedMps: amr.wheelSpeedMps, wheelDiameterM: amr.config.wheelDiameterM,
+    tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual,
+  });
+  drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, angleDeg: amr.steerAngleDeg, cfg: amr.config, trail });
+  $('qvOut').textContent = `${$('qv').value} rpm`;
+  $('qaOut').textContent = `${$('qa').value}°`;
+  $('vInfo').textContent = `Roda: ${amr.steerAngleDeg.toFixed(1)}° · ${amr.wheelSpeedMps.toFixed(2)} m/s`;
+}
+
 function render() {
+  syncControls();
+  renderVehicle();
   const s = drive.snapshot();
   $('state').className = 'state s-' + s.state;
   $('stateName').textContent = s.stateLabel;
@@ -235,6 +299,9 @@ function drawChart(canvas, key, tkey, color) {
 // Ganchos para testes visuais (prints do tutorial): avançar o relógio sem esperar.
 window.esa = {
   get drive() { return drive; },
+  get amr() { return amr; },
+  selectDrive,
+  setSlider(id, v) { $(id).value = v; $(id).dispatchEvent(new Event('input')); },
   pause() { paused = true; },
   resume() { paused = false; },
   advance(seconds) { advance(seconds); render(); },

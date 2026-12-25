@@ -53,6 +53,17 @@ const out = (n) => path.join(root, 'docs/img', n);
   await adv(1.6);
   await shot('05-direcao-posicao.png');
 
+  // 6. módulo (vista 2D): tração e direção juntas, em curva
+  await page.evaluate(() => window.esa.amr.reset());
+  await page.evaluate(() => window.esa.selectDrive('traction'));
+  await adv(0.1);
+  await page.evaluate(() => { const a = window.esa.amr; for (const cw of [6, 7, 15]) { a.traction.setControl({ controlWord: cw }); a.steering.setControl({ controlWord: cw }); window.esa.advance(0.1); } });
+  await page.evaluate(() => { window.esa.setSlider('qv', 600); window.esa.setSlider('qa', 30); });
+  await adv(8);
+  await page.locator('#vehicle').screenshot({ path: out('06-modulo-curva.png') });
+  await page.evaluate(() => window.esa.setSlider('qa', 0));
+  await adv(3);
+
   await browser.close();
   if (errors.length) { console.error('Erros na página:', errors); process.exit(1); }
   console.log('prints gerados em docs/img/');

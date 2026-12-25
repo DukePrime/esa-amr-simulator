@@ -26,7 +26,7 @@ Um programa que **se comporta como um drive MOONS visto pelo PLC**. O programa d
 
 **Com Node 20+ (desenvolvimento e testes):**
 ```
-npm test            # 32 testes automáticos
+npm test            # 40 testes automáticos
 npm start           # tela em http://localhost:8080/ui/
 npm run build       # regenera dist/drive-virtual.html
 ```
@@ -41,6 +41,17 @@ npm run build       # regenera dist/drive-virtual.html
 5. Teste as falhas (coluna 3). A falha do drive só sai com `0080` e depois nova partida.
 
 ![Tela inicial](img/01-tela-inicial.png)
+
+### Módulo de tração e direção (vista 2D)
+O quadro **4 · Módulo de tração e direção** liga os dois drives a um desenho de cima:
+- **Roda ampliada:** gira (esterça) conforme a **posição real** do drive de direção (TL2) e as faixas rolam conforme a **velocidade real** do drive de tração (TL1). A seta verde mostra o sentido e a intensidade; as bordas ficam verdes só com o drive em *Operação habilitada*, vermelhas em falha.
+- **Piso:** um veículo simples (uma roda motriz que esterça e duas rodas traseiras passivas, modelo de triciclo) anda e curva. O rastro em azul mostra o caminho.
+
+Como usar: clique **Partida dos dois drives**, mova **Velocidade da tração** (frente e ré) e **Ângulo da direção** (esquerda positivo). Os atalhos escrevem nos objetos 60FF (tração) e 607A (direção), como o PLC faria. Injete uma falha em um dos drives (escolha o drive em *Drive*, no alto) e veja a roda deixar de obedecer.
+
+![Módulo em curva](img/06-modulo-curva.png)
+
+**É um desenho simplificado**, não o 3D real. Os modelos 3D reais já existem na pasta do projeto (drives MOONS em `esa-entrada/moons/*.glb` e o AMR completo em `SL250905 ... Durr.glb`, de 67 MB); usá-los fica para uma etapa 3D, extraindo só o conjunto de roda, tração e direção. Medidas **estimadas** do módulo: roda de 0,2 m, redução 10:1, ±50000 cnt = ±90° na direção, 1,2 m entre eixos (editáveis em *Parâmetros*).
 
 ### Tração em rampa
 Aceleração estimada de 1500 rpm/s: com alvo de 1500 rpm, a velocidade real sobe em linha reta (azul) atrás do alvo (tracejado).
@@ -110,8 +121,9 @@ src/drive/cia402.js         estados, comandos e transições (sem tempo)
 src/drive/virtual-drive.js  o drive: setControl(), step(dt), outputs, falhas
 src/drive/config.js         parâmetros estimados (tração e direção)
 src/drive/pdo.js            bytes dos PDOs (ponte para a etapa 3)
+src/amr/drive-module.js     módulo: drive de tração + drive de direção + cinemática da roda
 ui/                         tela; dist/ = arquivo único para duplo clique
-tests/                      32 testes (node --test)
+tests/                      40 testes (node --test)
 scripts/                    build, servidor e geração dos prints
 ```
 A etapa 3 usa só `setControl()`, `step()` e `outputs` (mais `pdo.js`) para ligar o PLCSIM Advanced. Hoje, entre o PLC e o módulo CAN passam só comando e status (`%QB`/`%IB`); velocidade e posição exigirão mais bytes, a tratar na etapa 3.

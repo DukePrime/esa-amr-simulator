@@ -61,6 +61,11 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 .subhead+.bits,.subhead+.bytes{margin-top:4px}
 #tip{position:fixed;z-index:50;max-width:300px;padding:9px 11px;border-radius:8px;background:#0b1118;border:1px solid var(--blue);color:var(--txt);font-size:12.5px;line-height:1.4;box-shadow:0 6px 20px #0008;pointer-events:none;font-weight:400}
 #tip[hidden]{display:none}
+
+.vrow{display:grid;grid-template-columns:260px 360px minmax(0,1fr);gap:14px;align-items:start}
+.vctl button{display:block;width:100%;margin-bottom:8px;text-align:left}
+.vctl button.primary{text-align:center}
+@media(max-width:1000px){.vrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -134,7 +139,29 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
     <button id="fNoResp" data-help="Simula drive fora da rede (cabo, nó desligado): os TPDOs somem e comandos novos são ignorados. O eixo segue o último alvo." class="danger">Sem resposta na rede</button>
     <button id="fNoEn" data-help="O drive aceita 0006 e 0007, mas não passa de Ligado para Operação habilitada. No PLC o status fica em 0233." class="danger">Drive não habilita</button>
     <button id="fClear" data-help="Remove &quot;sem resposta&quot; e &quot;não habilita&quot;. A falha do drive só sai com o reset 0080." class="ghost">Remover condições de rede/habilitação</button>
-    <div class="hint">A falha do drive só sai com o reset: envie 0080 (borda de subida do bit 7).</div>
+    <div class="hint">As falhas valem para o drive selecionado em "Drive" (no alto). A falha do drive só sai com o reset: envie 0080 (borda de subida do bit 7).</div>
+  </section>
+
+  <section class="card wide" id="vehicle">
+    <h2 data-help="Vista de cima do módulo de tração e direção ligado aos dois drives virtuais. A roda esterça pela posição real do drive de direção (TL2) e gira pela velocidade real do drive de tração (TL1). Desenho simplificado, não é o 3D real do AMR.">4 · Módulo de tração e direção <small>vista de cima, desenho simplificado</small></h2>
+    <div class="vrow">
+      <div class="vctl">
+        <button id="startBoth" class="primary" data-help="Envia 0006, 0007 e 000F aos DOIS drives (tração e direção), um passo a cada 0,4 s.">Partida dos dois drives</button>
+        <label class="slider" data-help="Atalho que escreve a velocidade desejada (60FF) no drive de TRAÇÃO, em rpm do motor. Positivo = frente, negativo = ré.">Velocidade da tração (TL1) <output id="qvOut">0 rpm</output>
+          <input id="qv" type="range" min="-1500" max="1500" step="10" value="0">
+        </label>
+        <label class="slider" data-help="Atalho que escreve a posição desejada (607A) no drive de DIREÇÃO. O ângulo vira contagens pela relação estimada. Positivo = esquerda.">Ângulo da direção (TL2) <output id="qaOut">0°</output>
+          <input id="qa" type="range" min="-90" max="90" step="1" value="0">
+        </label>
+        <button id="centerWheel" data-help="Volta a direção para 0° (roda reta).">Centralizar direção</button>
+        <button id="stopWheel" data-help="Zera a velocidade desejada da tração. O veículo freia pela rampa.">Parar tração</button>
+        <button id="resetPose" class="ghost" data-help="Leva o veículo de volta à origem do piso e apaga o rastro. Não mexe nos drives.">Voltar à origem</button>
+        <div class="hint" id="vInfo"></div>
+      </div>
+      <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>Roda ampliada (frente para cima)</figcaption></figure>
+      <figure><canvas id="cFloor" width="640" height="330"></canvas><figcaption>Piso: o veículo anda e curva conforme os drives (rastro em azul)</figcaption></figure>
+    </div>
+    <div class="hint">Comandos só valem com os drives em <b>Operação habilitada</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção e distância entre eixos são <b>estimados</b>.</div>
   </section>
 
   <section class="card wide" id="charts">
@@ -684,7 +711,186 @@ function applyRpdo(drive, pdo, data) {
   return drive.setControl(decodeRpdo(pdo, data));
 }
 
+// Módulo de tração e direção: dois drives virtuais (tração TL1/TL3 e direção TL2/TL4)
+// mais a cinemática de uma roda motriz que esterça (modelo de triciclo, vista de cima).
+//
+// Só lógica, sem tela. Os números de engrenagem, diâmetro da roda e distância entre eixos são
+// ESTIMADOS (não vêm do projeto mecânico do AMR real). Trocar em MODULE_CONFIG quando houver
+// BOM/desenho 2D com esses dados.
+
+
+
+
+const MODULE_CONFIG = Object.freeze({
+  estimated: true,
+  wheelDiameterM: 0.2, // diâmetro da roda motriz
+  tractionGearRatio: 10, // volta do motor : volta da roda
+  steeringCountsPerDeg: 50000 / 90, // contagens do drive de direção por grau (±50000 cnt = ±90°)
+  wheelbaseM: 1.2, // distância do eixo traseiro (passivo) até a roda motriz
+  bodyLengthM: 1.4,
+  bodyWidthM: 0.8,
+});
+
+const FIELDS_MODULE = Object.freeze([
+  { key: 'wheelDiameterM', label: 'Diâmetro da roda', unit: 'm', help: 'Diâmetro da roda de tração. Com a redução, converte rpm do motor em velocidade do veículo.' },
+  { key: 'tractionGearRatio', label: 'Redução da tração', unit: ':1', help: 'Voltas do motor para uma volta da roda.' },
+  { key: 'steeringCountsPerDeg', label: 'Contagens por grau (direção)', unit: 'cnt/°', help: 'Quantas contagens do drive de direção valem 1° de giro da roda.' },
+  { key: 'wheelbaseM', label: 'Distância entre eixos', unit: 'm', help: 'Do eixo traseiro passivo até a roda motriz. Define o raio da curva.' },
+]);
+
+class DriveModule {
+  constructor(config = MODULE_CONFIG) {
+    this.config = { ...config };
+    this.traction = new VirtualDrive(makeConfig('traction'), { nodeId: 1, name: 'TL1' });
+    this.steering = new VirtualDrive(makeConfig('steering'), { nodeId: 2, name: 'TL2' });
+    this.drives = { traction: this.traction, steering: this.steering };
+    this.resetPose();
+  }
+
+  updateConfig(patch) {
+    this.config = { ...this.config, ...patch };
+  }
+
+  resetPose() {
+    this.pose = { x: 0, y: 0, theta: 0 }; // metros e radianos; eixo traseiro; theta anti-horário
+    this.rollAngle = 0; // rotação acumulada da roda (rad)
+  }
+
+  reset() {
+    this.traction.reset();
+    this.steering.reset();
+    this.resetPose();
+  }
+
+  /** Ângulo da roda em graus (positivo = para a esquerda), vindo da posição REAL do drive de direção. */
+  get steerAngleDeg() {
+    return this.steering.outputs.positionActual / this.config.steeringCountsPerDeg;
+  }
+
+  /** Velocidade da roda no solo em m/s, vinda da velocidade REAL do drive de tração. */
+  get wheelSpeedMps() {
+    const c = this.config;
+    return (this.traction.outputs.velocityActual / c.tractionGearRatio) * Math.PI * c.wheelDiameterM / 60;
+  }
+
+  step(dt) {
+    this.traction.step(dt);
+    this.steering.step(dt);
+    const c = this.config;
+    const v = this.wheelSpeedMps;
+    const d = (this.steerAngleDeg * Math.PI) / 180;
+    this.rollAngle += (v / (c.wheelDiameterM / 2)) * dt;
+    this.pose.theta += ((v * Math.sin(d)) / c.wheelbaseM) * dt;
+    this.pose.x += v * Math.cos(d) * Math.cos(this.pose.theta) * dt;
+    this.pose.y += v * Math.cos(d) * Math.sin(this.pose.theta) * dt;
+  }
+}
+
+// Desenhos 2D (vista de cima) do módulo de tração e direção. DESENHO SIMPLIFICADO:
+// não é o modelo 3D real do AMR nem do drive MOONS.
+
+const COLORS = { bg: '#0e141b', grid: '#1d2836', body: '#243146', line: '#8fa1b5', wheel: '#33455f', tread: '#52688a', blue: '#4da3ff', green: '#3ddc84', red: '#ff5c5c', amber: '#f5b942' };
+const stateColor = (s) => (s === 'OPERATION_ENABLED' ? COLORS.green : s === 'FAULT' ? COLORS.red : s === 'QUICK_STOP_ACTIVE' ? COLORS.amber : COLORS.line);
+
+function badge(ctx, x, y, text, color) {
+  ctx.font = '12px "Segoe UI",sans-serif';
+  const w = ctx.measureText(text).width + 14;
+  ctx.fillStyle = '#0b1118'; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x, y, w, 24, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, x + 7, y + 12);
+  ctx.textBaseline = 'alphabetic';
+}
+
+/** Roda ampliada: gira com o drive de direção e "rola" com o drive de tração. */
+function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tractionState, steeringState, tractionRpm }) {
+  const { width: W, height: H } = ctx.canvas;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2 + 6;
+  const pxPerM = 560; // ampliação só para ver a roda
+  const len = wheelDiameterM * pxPerM, wid = 0.08 * pxPerM;
+
+  // referência fixa do veículo (frente = para cima)
+  ctx.strokeStyle = COLORS.line; ctx.setLineDash([6, 5]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx, cy + len); ctx.lineTo(cx, cy - len - 30); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = COLORS.line; ctx.font = '11px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('frente do veículo', cx, 14); ctx.textAlign = 'left';
+
+  // arco do ângulo
+  const a = (angleDeg * Math.PI) / 180;
+  if (Math.abs(a) > 0.01) {
+    ctx.strokeStyle = COLORS.blue; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, len * 0.75, -Math.PI / 2, -Math.PI / 2 - a, a > 0); ctx.stroke();
+  }
+
+  // roda
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-a);
+  ctx.fillStyle = COLORS.wheel; ctx.strokeStyle = stateColor(tractionState); ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(-wid / 2, -len / 2, wid, len, 8); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.roundRect(-wid / 2, -len / 2, wid, len, 8); ctx.clip();
+  const gap = 18, off = (((rollRad * (len / 2)) % gap) + gap) % gap; // sentido de rolagem para frente = para cima
+  ctx.strokeStyle = COLORS.tread; ctx.lineWidth = 3;
+  for (let y = len / 2 + gap; y > -len / 2 - gap; y -= gap) { const yy = y - off; ctx.beginPath(); ctx.moveTo(-wid / 2, yy); ctx.lineTo(wid / 2, yy); ctx.stroke(); }
+  ctx.restore();
+  // seta de deslocamento
+  const arrow = Math.max(-1, Math.min(1, speedMps / 1.5)) * 70;
+  if (Math.abs(arrow) > 2) {
+    ctx.strokeStyle = COLORS.green; ctx.fillStyle = COLORS.green; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -arrow); ctx.stroke();
+    const d = arrow > 0 ? 1 : -1;
+    ctx.beginPath(); ctx.moveTo(-9, -arrow + 12 * d); ctx.lineTo(9, -arrow + 12 * d); ctx.lineTo(0, -arrow - 4 * d); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+
+  // eixo de giro
+  ctx.fillStyle = '#0b1118'; ctx.strokeStyle = stateColor(steeringState); ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.fill(); ctx.stroke();
+
+  badge(ctx, 10, H - 64, `Direção (TL2): ${angleDeg.toFixed(1)}°`, stateColor(steeringState));
+  badge(ctx, 10, H - 34, `Tração (TL1): ${tractionRpm} rpm · ${speedMps.toFixed(2)} m/s`, stateColor(tractionState));
+}
+
+/** Piso: o veículo (modelo de triciclo) anda conforme os dois drives. */
+function drawFloor(ctx, { pose, angleDeg, cfg, trail }) {
+  const { width: W, height: H } = ctx.canvas;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
+  const S = 70; // px por metro
+  const half = cfg.wheelbaseM / 2;
+  const cxw = pose.x + half * Math.cos(pose.theta), cyw = pose.y + half * Math.sin(pose.theta); // centro do corpo
+  const X = (x) => W / 2 + (x - cxw) * S, Y = (y) => H / 2 - (y - cyw) * S;
+
+  ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1; ctx.font = '10px "Segoe UI",sans-serif'; ctx.fillStyle = '#51627a';
+  for (let gx = Math.floor(cxw - W / 2 / S); gx <= Math.ceil(cxw + W / 2 / S); gx++) { ctx.beginPath(); ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), H); ctx.stroke(); if (gx % 2 === 0) ctx.fillText(gx + ' m', X(gx) + 2, H - 4); }
+  for (let gy = Math.floor(cyw - H / 2 / S); gy <= Math.ceil(cyw + H / 2 / S); gy++) { ctx.beginPath(); ctx.moveTo(0, Y(gy)); ctx.lineTo(W, Y(gy)); ctx.stroke(); }
+
+  // rastro
+  if (trail.length > 1) {
+    ctx.strokeStyle = '#3b5f8f'; ctx.lineWidth = 2; ctx.beginPath();
+    trail.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
+    ctx.stroke();
+  }
+
+  // veículo
+  ctx.save(); ctx.translate(X(cxw), Y(cyw)); ctx.rotate(-pose.theta);
+  const L = cfg.bodyLengthM * S, B = cfg.bodyWidthM * S;
+  ctx.fillStyle = COLORS.body; ctx.strokeStyle = COLORS.line; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-L / 2, -B / 2, L, B, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = COLORS.line; // rodas traseiras passivas
+  for (const sy of [-1, 1]) ctx.fillRect(-half * S - 6, sy * B * 0.4 - 3, 12, 6);
+  // roda motriz
+  ctx.save(); ctx.translate(half * S, 0); ctx.rotate(-(angleDeg * Math.PI) / 180);
+  ctx.fillStyle = COLORS.blue; ctx.fillRect(-cfg.wheelDiameterM * S / 2, -4, cfg.wheelDiameterM * S, 8); ctx.restore();
+  ctx.fillStyle = COLORS.green; ctx.beginPath(); ctx.moveTo(L / 2 - 4, 0); ctx.lineTo(L / 2 - 16, -6); ctx.lineTo(L / 2 - 16, 6); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#8fa1b5'; ctx.font = '11px "Segoe UI",sans-serif';
+  ctx.fillText(`x ${pose.x.toFixed(2)} m · y ${pose.y.toFixed(2)} m · rumo ${((pose.theta * 180) / Math.PI).toFixed(0)}°`, 10, 16);
+}
+
 // Tela simples do drive virtual (etapa 1). Só mostra estados e envia comandos manuais.
+
+
 
 
 
@@ -696,7 +902,10 @@ const hexBytes = (a) => a.map((b) => b.toString(16).toUpperCase().padStart(2, '0
 
 const DT = 0.01;
 const HISTORY_S = 12;
-let drive;
+let amr; // módulo: tração + direção
+let drive; // drive selecionado na tela
+let trail = [];
+let lastTrail = 0;
 let speed = 1;
 let paused = false;
 let history = [];
@@ -704,18 +913,33 @@ let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
 
-function newDrive(presetId) {
-  drive = new VirtualDrive(makeConfig(presetId), { nodeId: Number($('nodeId').value) || 1 });
+function selectDrive(presetId) {
+  drive = amr.drives[presetId];
+  $('preset').value = presetId;
+  $('nodeId').value = drive.nodeId;
   history = [];
-  lastSample = 0;
+  lastSample = drive.time;
   const cfg = drive.config;
-  $('tv').max = cfg.maxVelocity; $('tv').min = -cfg.maxVelocity; $('tv').value = 0;
-  $('tp').min = Math.max(cfg.positionMin, -1e6); $('tp').max = Math.min(cfg.positionMax, 1e6); $('tp').value = 0;
-  $('mode').value = String(cfg.defaultMode);
-  $('cw').value = '0000';
-  sendControl();
+  $('tv').max = cfg.maxVelocity; $('tv').min = -cfg.maxVelocity;
+  $('tp').min = Math.max(cfg.positionMin, -1e6); $('tp').max = Math.min(cfg.positionMax, 1e6);
+  syncControls(true);
   buildConfigFields();
   lastLogCount = -1;
+}
+
+function resetAll() {
+  amr.reset();
+  trail = [];
+  selectDrive(drive.config.id);
+}
+
+// Mantém os controles da esquerda iguais ao drive selecionado (os atalhos do módulo também escrevem nele).
+function syncControls(force = false) {
+  const setIf = (id, v) => { if (force || document.activeElement !== $(id)) $(id).value = v; };
+  setIf('cw', drive.controlWord.toString(16).toUpperCase().padStart(4, '0'));
+  setIf('mode', String(drive.modeOfOperation));
+  setIf('tv', drive.targetVelocity);
+  setIf('tp', drive.targetPosition);
 }
 
 function sendControl() {
@@ -727,9 +951,9 @@ function sendControl() {
   });
 }
 
-function setCw(value) {
-  $('cw').value = value.toString(16).toUpperCase().padStart(4, '0');
-  sendControl();
+function setCw(value, d = drive) {
+  d.setControl({ controlWord: value });
+  if (d === drive) syncControls(true);
 }
 
 function buildConfigFields() {
@@ -745,6 +969,21 @@ function buildConfigFields() {
     inp.type = 'number';
     inp.value = drive.config[f.key];
     inp.addEventListener('change', () => drive.updateConfig({ [f.key]: Number(inp.value) }));
+    row.append(lab, inp);
+    box.append(row);
+  }
+  const sep = document.createElement('p');
+  sep.className = 'hint'; sep.textContent = 'Módulo (veículo), também estimados:';
+  box.append(sep);
+  for (const f of FIELDS_MODULE) {
+    const row = document.createElement('div');
+    row.className = 'f';
+    const lab = document.createElement('span');
+    lab.textContent = `${f.label} (${f.unit})`;
+    lab.append(makeHelp(f.help));
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.step = 'any'; inp.value = amr.config[f.key];
+    inp.addEventListener('change', () => amr.updateConfig({ [f.key]: Number(inp.value) }));
     row.append(lab, inp);
     box.append(row);
   }
@@ -790,6 +1029,8 @@ function setupHelp() {
 }
 
 function init() {
+  amr = new DriveModule();
+  drive = amr.traction;
   for (const p of Object.values(PRESETS)) {
     const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; $('preset').append(o);
   }
@@ -816,13 +1057,13 @@ function init() {
     const d = document.createElement('div'); d.className = 'bit'; d.id = 'bit' + i; d.textContent = 'b' + i; bitsBox.append(d);
   }
 
-  $('preset').addEventListener('change', () => newDrive($('preset').value));
+  $('preset').addEventListener('change', () => selectDrive($('preset').value));
   $('nodeId').addEventListener('change', () => { drive.nodeId = Number($('nodeId').value) || 1; });
   $('speed').addEventListener('change', () => { speed = Number($('speed').value); });
-  $('reset').addEventListener('click', () => newDrive($('preset').value));
-  $('sendCw').addEventListener('click', sendControl);
+  $('reset').addEventListener('click', resetAll);
+  $('sendCw').addEventListener('click', () => sendControl());
   $('cw').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendControl(); });
-  for (const id of ['mode', 'tv', 'tp']) $(id).addEventListener('input', sendControl);
+  for (const id of ['mode', 'tv', 'tp']) $(id).addEventListener('input', () => sendControl());
   $('autostart').addEventListener('click', () => {
     clearTimeout(autoTimer);
     const seq = [Cmd.SHUTDOWN, Cmd.SWITCH_ON, Cmd.ENABLE_OPERATION];
@@ -835,8 +1076,20 @@ function init() {
   toggle('fNoEn', FaultKind.WONT_ENABLE);
   $('fClear').addEventListener('click', () => drive.clearConditions());
 
+  $('qv').addEventListener('input', () => { amr.traction.setControl({ modeOfOperation: 3, targetVelocity: Number($('qv').value) }); });
+  $('qa').addEventListener('input', () => { amr.steering.setControl({ modeOfOperation: 1, targetPosition: Math.round(Number($('qa').value) * amr.config.steeringCountsPerDeg) }); });
+  $('centerWheel').addEventListener('click', () => { $('qa').value = 0; amr.steering.setControl({ targetPosition: 0 }); });
+  $('stopWheel').addEventListener('click', () => { $('qv').value = 0; amr.traction.setControl({ targetVelocity: 0 }); });
+  $('resetPose').addEventListener('click', () => { amr.resetPose(); trail = []; });
+  $('startBoth').addEventListener('click', () => {
+    clearTimeout(autoTimer);
+    const seq = [Cmd.SHUTDOWN, Cmd.SWITCH_ON, Cmd.ENABLE_OPERATION];
+    const next = () => { if (seq.length) { const v = seq.shift(); setCw(v, amr.traction); setCw(v, amr.steering); autoTimer = setTimeout(next, 400 / speed); } };
+    next();
+  });
+
   setupHelp();
-  newDrive('traction');
+  selectDrive('traction');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
   render();
 }
@@ -844,7 +1097,8 @@ function init() {
 function advance(seconds) {
   const n = Math.max(1, Math.round(seconds / DT));
   for (let i = 0; i < n; i++) {
-    drive.step(DT);
+    amr.step(DT);
+    if (drive.time - lastTrail >= 0.05) { lastTrail = drive.time; const h = amr.config.wheelbaseM / 2; trail.push({ x: amr.pose.x + h * Math.cos(amr.pose.theta), y: amr.pose.y + h * Math.sin(amr.pose.theta) }); if (trail.length > 800) trail.shift(); }
     if (drive.time - lastSample >= 0.05) {
       lastSample = drive.time;
       history.push({ t: drive.time, v: drive.velocity, tv: Math.max(-drive.config.maxVelocity, Math.min(drive.config.maxVelocity, drive.targetVelocity)), p: drive.position, tp: drive.activeTargetPosition, vm: drive.modeDisplay });
@@ -853,7 +1107,21 @@ function advance(seconds) {
   while (history.length && drive.time - history[0].t > HISTORY_S) history.shift();
 }
 
+function renderVehicle() {
+  const tr = amr.traction, st = amr.steering;
+  drawWheel($('cWheel').getContext('2d'), {
+    angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, speedMps: amr.wheelSpeedMps, wheelDiameterM: amr.config.wheelDiameterM,
+    tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual,
+  });
+  drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, angleDeg: amr.steerAngleDeg, cfg: amr.config, trail });
+  $('qvOut').textContent = `${$('qv').value} rpm`;
+  $('qaOut').textContent = `${$('qa').value}°`;
+  $('vInfo').textContent = `Roda: ${amr.steerAngleDeg.toFixed(1)}° · ${amr.wheelSpeedMps.toFixed(2)} m/s`;
+}
+
 function render() {
+  syncControls();
+  renderVehicle();
   const s = drive.snapshot();
   $('state').className = 'state s-' + s.state;
   $('stateName').textContent = s.stateLabel;
@@ -921,6 +1189,9 @@ function drawChart(canvas, key, tkey, color) {
 // Ganchos para testes visuais (prints do tutorial): avançar o relógio sem esperar.
 window.esa = {
   get drive() { return drive; },
+  get amr() { return amr; },
+  selectDrive,
+  setSlider(id, v) { $(id).value = v; $(id).dispatchEvent(new Event('input')); },
   pause() { paused = true; },
   resume() { paused = false; },
   advance(seconds) { advance(seconds); render(); },
