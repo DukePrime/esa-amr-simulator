@@ -171,6 +171,15 @@ Mesmo teste, 19:15: com %QB1=0F e %QB2=00 (controlword 000F) o drive entrou em "
 
 ![Operação habilitada pelo PLC](img/13-ligacao-plc-real-operacao-habilitada.png)
 
+### Programa de partida no PLC (etapa 3)
+O comando 0006, 0007, 000F agora vem de um programa no próprio PLC (`Teste_CM_CAN`, nunca no `AMR`): `DB_Partida_TL1` (comandos `Iniciar`, `Parar`, `ReconhecerFalha`) e `FC_Partida_TL1`, chamada pelo `Main`. Fontes e explicação em `bridge/plc/`. Cada passo só avança quando o drive responde o estado esperado, comparando com a máscara 006F, com tempo limite de 3 s. Erros: 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000).
+
+Download no TIA (feito pelo usuário; o Openness não baixa em CPU de segurança): 0 erros, 0 avisos.
+
+![TIA: download concluído](img/15-tia-download-programa-partida.png)
+
+Teste (20:08, `Iniciar` = TRUE): Estado 10, 20, 30, 40 com controlword 0006, 0007, 000F e statusword 0231, 0233, 0637, em cerca de 0,3 s.
+
 ### Ponte PLCSIM Advanced (etapa 3)
 - **Parte 1** (`bridge/EXECUTAR-parte1.bat`): provou a API. Em 25/12/2026, às 18:31, %QB1 foi de 00 para 01 e voltou, e a ponte leu e ecoou em %IB1.
 - **Parte 2** (`bridge/EXECUTAR-parte2.bat`): liga o PLC ao drive virtual da página. Escrita, com testes automáticos e teste no navegador com ponte falsa, **ainda não executada com o PLCSIM** (Em revisão).
