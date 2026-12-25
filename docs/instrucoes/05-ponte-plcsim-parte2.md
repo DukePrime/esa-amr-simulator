@@ -19,7 +19,7 @@ Exemplos: 000F = QB1 0F, QB2 00. Statusword 0237 = IB1 37, IB2 02; com "alvo ati
 ## Passo a passo
 1. PLCSIM Advanced aberto, `AMR_Test` em RUN, TIA online com o `Software PLC_2`.
 2. Duplo clique em `bridge\EXECUTAR-parte2.bat` e deixe a janela aberta (aparece "Escutando em http://127.0.0.1:8402/").
-3. Abra `dist\drive-virtual.html` **do disco** (duplo clique; a versão publicada na internet não alcança o localhost). Se o navegador pedir permissão de rede local, permita.
+3. Abra `bridge\drive-virtual.html` (no PC; no repositório é `dist\drive-virtual.html`) **do disco** (duplo clique; a versão publicada na internet não alcança o localhost). Se o navegador pedir permissão de rede local, permita.
 4. No quadro "Ligação com o PLC", clique **Conectar ao PLC**. A etiqueta fica verde. Na janela da ponte aparece "Página conectada".
 5. No TIA, na watch table `Teste_CAN`, altere %QB1 para 06, depois 07, depois 0F (Modify). O drive deve passar por 0231, 0233 e 0637, visíveis na tela e em %IB1/%IB2.
 6. Teste "sem resposta": ative a falha "Sem resposta" na página. %IB1/%IB2 vão a 00 00. Ou feche a página: em ~1 s a ponte escreve 00 00.
