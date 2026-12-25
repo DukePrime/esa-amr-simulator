@@ -167,6 +167,10 @@ Teste ponta a ponta com o PLCSIM de verdade (print do usuário, 25/12/2026 19:08
 
 ![Ligação real: PLC AMR_Test comandando o drive virtual](img/12-ligacao-plc-real-amr-test.png)
 
+Mesmo teste, 19:15: com %QB1=0F e %QB2=00 (controlword 000F) o drive entrou em "Operação habilitada" e respondeu 0637 (%IB1=37, %IB2=06, alvo atingido). A sequência 0006 → 0007 → 000F deu 0231 → 0233 → 0637 (prints 12 e 13 e o log da ponte).
+
+![Operação habilitada pelo PLC](img/13-ligacao-plc-real-operacao-habilitada.png)
+
 ### Ponte PLCSIM Advanced (etapa 3)
 - **Parte 1** (`bridge/EXECUTAR-parte1.bat`): provou a API. Em 25/12/2026, às 18:31, %QB1 foi de 00 para 01 e voltou, e a ponte leu e ecoou em %IB1.
 - **Parte 2** (`bridge/EXECUTAR-parte2.bat`): liga o PLC ao drive virtual da página. Escrita, com testes automáticos e teste no navegador com ponte falsa, **ainda não executada com o PLCSIM** (Em revisão).

@@ -1,6 +1,6 @@
 # Instrução 05 — Ponte PLCSIM Advanced, parte 2 (PLC ↔ drive virtual)
 
-Status: **Em revisão**. Em 25/12/2026 o protocolo, a segurança (403 para origem/Host indevidos) e o "sem resposta" após ~3 s foram testados com a ponte real no PLCSIM; falta o teste completo com a página e o Modify no TIA após as correções.
+Status: **Em revisão**. Em 25/12/2026 o protocolo, a segurança (403 para origem/Host indevidos) e o "sem resposta" após ~3 s foram testados com a ponte real no PLCSIM; e o teste ponta a ponta com a página e o Modify no TIA (0006, 0007, 000F → 0231, 0233, 0637) foi registrado às 19:15: **Validado por teste registrado**, aguardando confirmação do usuário.
 
 ## Objetivo
 Fazer o programa do PLC (simulado no PLCSIM Advanced, instância `AMR_Test`) comandar o drive virtual da página: o PLC escreve o controlword, o drive responde com o statusword.
