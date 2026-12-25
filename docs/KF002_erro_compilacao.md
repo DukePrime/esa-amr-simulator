@@ -62,3 +62,8 @@ Aviso conhecido: "This COB ID is not assigned to a valid receive PDO" (COB ID se
 3. Fazer o PLC escrever a controlword; ver o valor nas saídas na tabela SIM do PLCSIM.
 4. Critério: valor escrito aparece no outro lado nos dois sentidos. Se sim, o ESA pode fazer o papel dos drives por esses endereços.
 Pendente: confirmar na documentação Siemens (CANopen V20 / PLCSIM Advanced) o suporte de simulação do módulo. Busca rápida não confirmou; não assumir.
+
+## Endereços do -KF002.70 (16:45)
+Entradas %IB0..%IB15, saídas %QB0..%QB15, atualização automática. Print não mostra onde ficam status/controle. Teste planejado em %IW14/%QW14 (fim da faixa) NÃO é o mapeamento confirmado do drive.
+Documentação consultada (CANopen DOC V20, 109479771): trata de S7-1200 com CM CANopen e não descreve a divisão dos bytes nem PLCSIM. Única pista aplicável: a aba "Process Image" (CANopen Manager) mostra para quais endereços os PDOs são enviados. Usar essa aba para achar os bytes certos. Suporte de PLCSIM/PLCSIM Advanced ao módulo: sem confirmação.
+Pendente: script de API do PLCSIM Advanced, só se for esse o simulador (aguardando resposta do usuário).
