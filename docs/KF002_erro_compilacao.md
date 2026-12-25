@@ -74,3 +74,6 @@ Pendente: script de API do PLCSIM Advanced, só se for esse o simulador (aguarda
 - Módulo -KF002.70: Input 0 tamanho 128 / Output 0 tamanho 128 (coerente com %IB0-15/%QB0-15).
 - Nada escrito em %IW14/%QW14; sem download.
 - Passo 4 pendente: listas Transmit/Receive PDO do CANopen Manager (print necessário).
+
+## PLCSIM carregou tags do -KF002.70 (17:03)
+Na tabela do PLCSIM V20 apareceram as tags IB0:P, QB0, QB1 e QB2 (repetidas 4x, nomes cortados no print). Teste de caminho passa a usar esses bytes: 16#37 em IB0:P (PLCSIM) e 16#0F em QB2 (TIA), no lugar de %IW14/%QW14. Pendente: nomes completos e função de cada byte (aba IO tags do módulo no TIA, leitura sem alterar).
