@@ -1,6 +1,6 @@
 # ESA — Especificação de Requisitos de Software (SRS)
 
-Versão: **0.1 (rascunho para revisão)** · Data: 24/12/2026 · Marco: M7 (ver `MARCOS.md`)
+Versão: **0.2 (rascunho para revisão)** · Data: 25/12/2026 (0.1 em 24/12/2026) · Marco: M7 (ver `MARCOS.md`)
 Status: **Em revisão.** Nada aqui vira "Validado" sem confirmação do usuário (regra do `CLAUDE.md`).
 
 ## Como ler este documento
@@ -54,7 +54,7 @@ O aluno usa o **TIA Portal e o PLCSIM do próprio computador**, com licença pr�
 
 ### 2.4 Escopo final e escopo da v1
 - **Escopo final [D]:** AMR **completo** (não só um exercício). A ordem das fatias é de entrega, não de escopo.
-- **Escopo da primeira versão (v1) [P]:** **Fatia 1, tração e direção**, ponta a ponta no ciclo programar → simular → observar. A **arquitetura** (seção 5) cobre o AMR completo desde o início; só o **conteúdo** entra por fatias (seção 8).
+- **Escopo da primeira versão (v1) [D]:** **começar só com tração e direção** (fatia 1), do programa no TIA até o AMR reagir na tela, no ciclo programar → simular → observar. Decisão do usuário em 25/12/2026. O restante dos requisitos segue como proposta, sem aprovação. A **arquitetura** (seção 5) cobre o AMR completo desde o início; só o **conteúdo** entra por fatias (seção 8).
 - **Data da v1: não existe [A]** (resposta do usuário, 24/12/2026). Não definir prazo antes de validar este escopo (RoadMap seção 17).
 
 ### 2.5 Fora de escopo **[E/D]**
@@ -69,8 +69,8 @@ O aluno usa o **TIA Portal e o PLCSIM do próprio computador**, com licença pr�
 | # | Premissa | Estado |
 |---|---|---|
 | PR-1 | O aluno tem TIA Portal V20 e PLCSIM | **[D]** |
-| PR-2 | O aluno tem **PLCSIM Advanced**, a ponte principal do ESA com o PLC | **[A]** o usuário disse "já temos licença" sem nomear o produto; no PC dele há PLCSIM V20 Upd2 e Advanced V7.0 Upd1 **[E]**. Confirmar nome e edição |
-| PR-3 | O módulo CM CAN funciona no PLCSIM | **[A]** teste parado (ver R-01) |
+| PR-2 | O aluno tem **PLCSIM Advanced**, a ponte principal do ESA com o PLC | **[A]** o usuário disse "já temos licença" sem nomear o produto. Captura de tela de 25/12/2026 mostra o **S7-PLCSIM V20 Upd2** instalado; **não mostra o Advanced**, então a licença segue em aberto. (A captura de 24/12 citava Advanced V7.0 Upd1 instalado, o que não prova licença.) Os testes de CAN rodaram no PLCSIM V20 comum |
+| PR-3 | O módulo CM CAN funciona no PLCSIM | **[E] parcial (25/12/2026):** no PLCSIM V20 comum, os bytes de comando e status do módulo passam nos dois sentidos, mas a **rede CANopen não é simulada** (ver R-01 e `KF002_erro_compilacao.md`) |
 | PR-4 | Direitos sobre o código do SL250905 | **[D]** o usuário declara autorização incondicional; **não há documento** no repositório. Registrar a fonte antes de distribuir |
 | PR-5 | Tecnologia de implementação | **[A]** Unity/C#, OPC UA e SQLite são *candidatas*, não decididas (CLAUDE.md) |
 
@@ -130,7 +130,7 @@ O modo **integrado** é o **núcleo** do v1 **[D]** (muda RoadMap 7.4, que dava 
 | RF-PLC-01 | O ESA **deve** ler as **saídas** do PLC simulado relevantes à fatia 1 (STO, freio, comandos dos drives) e **escrever** as **entradas** simuladas (feedbacks de STO e de freio, fins de curso da direção, encoders, status dos drives) | Mudar uma saída no TIA altera o estado exibido; mudar um estado simulado altera a entrada no PLC; latência medida e registrada | V1 |
 | RF-PLC-02 | **Deve** usar os **mesmos endereços e tipos** do projeto TIA (ex.: `%I3.2…%I6.3` feedback de STO; `Q5010.0…Q5010.7` STO de TL1 a TL4) **[E]** | Matriz de endereços do ESA confere com a tabela de tags exportada do TIA | V1 |
 | RF-PLC-03 | O dispositivo virtual **deve** responder **como o PLC espera** (endereços, bytes, tempos) **[D]** | Projeto-modelo roda sem alarme de comunicação nem de timeout causado pelo ESA | V1 |
-| RF-PLC-04 | A ponte **deve** usar a interface de **PLCSIM Advanced** **[P]**; se o aluno só tiver o PLCSIM V20, a ponte **muda** e este requisito precisa ser revisto **[A]** | Ponte funcionando com PLCSIM Advanced V7.0; comportamento sem Advanced declarado como "não suportado" até decisão | V1 |
+| RF-PLC-04 | A ponte **deve** usar a interface de **PLCSIM Advanced** **[P]**; se o aluno só tiver o PLCSIM V20 (o único confirmado instalado, 25/12/2026), a ponte **muda** e este requisito precisa ser revisto; a troca programática de dados com o V20 **não está confirmada [A]** | Ponte funcionando com PLCSIM Advanced V7.0; comportamento sem Advanced declarado como "não suportado" até decisão | V1 |
 | RF-PLC-05 | O ESA **deve** mostrar o **modo ativo** (integrado, autônomo, híbrido) e registrá-lo na sessão (RoadMap 7.4, 16) | Modo visível na interface e presente no log da sessão | V1 |
 | RF-PLC-06 | **Deve** indicar visualmente o que é **simulado pelo ESA** e o que vem **do controlador** (RoadMap 16) | Cada sinal tem selo ESA/PLC | V1 |
 | RF-PLC-07 | **Pode** funcionar em modo **autônomo** (núcleo ESA simula o controle) para demonstração | Cenário roda sem PLC | FUT |
@@ -145,7 +145,7 @@ O aluno **deve aprender a configurar o CAN** (CM CAN, DB de configuração, NMT,
 | RF-CAN-01 | O ESA **deve** simular os **escravos CANopen** do AMR: 8 drives MOONS (TL1 a TL8), encoders TZBOT e sensor Götting HG G-19370ZC **[E]** (`03-drives-moons-eds.md`) | Cada nó responde a NMT, heartbeat, PDO e SDO conforme o perfil CiA 402 e o EDS | V1 (drives TL1 a TL4 e encoders BS1 a BS3 da fatia 1; demais FUT) |
 | RF-CAN-02 | O mapeamento de PDO usado **deve vir do projeto TIA** (FB14 `sys - MoonsBLDV`, FB5 `sys - CIA402`), **não** do padrão do EDS **[E]** | Mapa de PDO extraído do TIA; divergências do EDS listadas | V1 |
 | RF-CAN-03 | A **configuração errada** do aluno (ID de nó, baud rate, PDO ausente) **deve** produzir **sintoma observável** coerente: nó não responde, heartbeat perdido, drive não habilita | Cada erro de configuração do catálogo produz o sintoma esperado, repetível | V1 |
-| RF-CAN-04 | **Estratégia de entrega do CAN: [A]**. Opção 1: CM CAN real no PLCSIM com escravos simulados por trás. Opção 2 (**plano B**): o ESA simula os drives por fora e o aluno configura o CAN no TIA **sem ver o módulo rodar** no PLC simulado | Decisão registrada pelo usuário em `MARCOS.md` (M4b) **antes** de projetar a ponte CAN | V1 (decisão) |
+| RF-CAN-04 | **Estratégia de entrega do CAN: [A]**. Opção 1: CM CAN com escravos simulados por trás **(inviável como imaginada: o PLCSIM V20 não simula a rede CANopen; só os bytes do módulo trafegam)**. Opção 2 (**plano B**): o ESA faz o papel dos drives **pelos endereços de I/O do módulo** (ex.: `%IB1/%IB2` e `%QB1/%QB2` no teste) e o aluno configura o CAN no TIA **sem ver a rede rodar**. A opção 2 é a que o teste sustenta; **o usuário ainda não decidiu** | Decisão registrada pelo usuário em `MARCOS.md` (M4b) **antes** de projetar a ponte CAN | V1 (decisão) |
 | RF-CAN-05 | O ESA **deve** ter **três barramentos** (CAN 1: TL1 a TL4, Götting, BS1; CAN 2: TL5 a TL8 e encoders; CAN 3: folha 76, **sem conteúdo lido ainda**) **[E]** | Modelo de dados comporta 3 redes; CAN 3 marcado "a levantar" | V1 (modelo) |
 | RF-CAN-06 | **Deve** exibir diagnóstico CAN (estado NMT de cada nó, heartbeat, erros), espelhando a tela "status CAN" da IHM real **[E]** | Tela lista nós com estado e tempo desde o último heartbeat | V1 |
 | RF-CAN-07 | O ID de nó de cada drive **deve** vir do projeto TIA; **não** do PDF (chaves SW1 a SW5 sem valor legível) **[E]** | ID de cada nó rastreado ao hardware do TIA ou marcado "pendente" | V1 |
@@ -283,7 +283,7 @@ A v1 está aceita quando **todos** forem verdadeiros **[P]**:
 
 | ID | Risco | Impacto | Mitigação | Estado |
 |---|---|---|---|---|
-| R-01 | **CM CAN não simula no PLCSIM.** O FB1515 impediu a simulação nas notas do SL250905; o manual do CM CAN (A5E48404255) **não informa**; no teste, a carga no PLCSIM foi bloqueada (módulo simulado `6ES7 SIM-015SW-APLC` S40.17 incompatível com a CPU V20.8 F) **[E]** | A ponte CAN muda de forma | Concluir o teste com `-KF002` (CPU V30.1); decidir o plano B (RF-CAN-04) | **Aberto** (teste parado, aguarda o PC do usuário) |
+| R-01 | **A rede CANopen não é simulada no PLCSIM V20.** Teste de 25/12/2026 com `-KF002` (CPU 1505SP F V30.1, projeto de teste `Teste_CM_CAN`): download sem erros; bytes do módulo CM CAN passam **nos dois sentidos** (PLCSIM→TIA e TIA→PLCSIM). Isso prova o caminho da imagem de processo, **não** a comunicação CAN com drive, e os avisos de COB ID persistem **[E]**. A carga anterior no CPU V20.8 F tinha sido bloqueada por incompatibilidade de módulo simulado | A ponte CAN passa a ser por bytes de I/O; escravos CANopen não rodam "por trás" do módulo | Decidir o plano B (RF-CAN-04); mapear no TIA quais bytes são status, controle e PDO | **Parcialmente respondido; decisão aberta** |
 | R-02 | Aluno só tem PLCSIM V20, sem o Advanced | Ponte sem API do Advanced | Confirmar a edição; definir suporte mínimo | **Aberto** |
 | R-03 | **Licença dos blocos Siemens** (LSimoveC, ANS+, FB1515) e do código do cliente | Não poder repassar o projeto-modelo | Parecer; blocos didáticos próprios | **Aberto (jurídico)** |
 | R-04 | GLB pesado e sem hierarquia | Baixo desempenho; árvore de sistemas por regra, sujeita a erro | LOD, agrupamento, tabela de-para | Aberto |
@@ -308,9 +308,9 @@ A v1 está aceita quando **todos** forem verdadeiros **[P]**:
 
 ## 12. Pendências para aprovação do usuário
 
-1. **Aprovar o escopo da v1** (fatia 1) e a lista de requisitos V1.
-2. **Nomear a licença** (PLCSIM Advanced? qual edição?). Decide RF-PLC-04.
-3. **Decidir o plano B do CAN** depois do teste no PLCSIM (RF-CAN-04, M4b).
+1. ~~Aprovar o escopo da v1~~: **decidido** (só tração e direção, 25/12/2026). Falta o usuário aprovar a **lista de requisitos V1**.
+2. **Nomear a licença** (PLCSIM Advanced? qual edição?). A captura de 25/12 mostra só o V20 Upd2. Decide RF-PLC-04.
+3. **Decidir o plano B do CAN** (RF-CAN-04, M4b). O teste de 25/12 mostra que a rede CANopen não é simulada, só os bytes do módulo.
 4. **Confirmar MA4 a MA6 = elevação** com o projetista (RF-DEV-08).
 5. **Definir quem usa a cronologia e os marcos** e se há data para a v1 (R-09).
 6. **Registrar a fonte da autorização** sobre o SL250905 (PR-4).

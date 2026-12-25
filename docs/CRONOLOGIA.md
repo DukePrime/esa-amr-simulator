@@ -28,6 +28,8 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 24/12/2026 20:24 | **Respostas do usuário às 5 perguntas:** licença já existe; drives estão no projeto elétrico; AMR segue fio embutido no piso; plano B do CAN sem decisão; sem data para a primeira versão | `docs/00-objetivos-revisados.md` (fim) | Validado (declaração do usuário) |
 | 24/12/2026 20:40 | **Mapa dos 8 drives MOONS lido no PDF elétrico:** TL1/TL3 tração, TL2/TL4 direção, TL5 a TL8 elevação; 3 redes CANopen; Götting na rede 1 | `docs/03-drives-moons-eds.md` (rótulo "Tração" em MA4 a MA6 na p.48 contradiz o modelo; adotado elevação) | Em revisão |
 | 24/12/2026 18:30 | **SRS v0.1 redigido:** requisitos funcionais e não funcionais, casos de uso, escopo da v1 (fatia 1, tração e direção), critérios de aceite, riscos e 7 pendências de aprovação | `docs/04-SRS.md`; fontes: objetivos revisados, inventário, navegação, drives MOONS, RoadMap v1.1; itens dependentes do teste do CAN e da licença marcados [A] | Em revisão (aguarda aprovação do usuário) |
+| 25/12/2026 14:30 | **Decisão: começar só com tração e direção** (fatia 1) | mensagem do usuário; registrada em `docs/04-SRS.md` §2.4 (SRS v0.2) | Validado |
+| 25/12/2026 14:30 | **Resultado do teste CM CAN no PLCSIM V20 (`-KF002`, CPU V30.1):** download sem erros; bytes de status e comando do módulo passam nos dois sentidos; rede CANopen não simulada; avisos de COB ID persistem | `docs/KF002_erro_compilacao.md` (branch `claude/project-thread-2be30d`); captura mostra só o PLCSIM V20 Upd2, licença do Advanced segue em aberto | Validado (teste registrado, limite: não prova CAN real) |
 
 ## Estado em 24/12/2026
 
