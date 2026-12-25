@@ -1,6 +1,6 @@
 # Instrução 04 — Ponte mínima com o PLCSIM Advanced (parte 1)
 
-Status: **Em revisão** (script escrito em 25/12/2026, ainda não executado).
+Status: **Em revisão**. Executado em 25/12/2026 18:27: conexão com `AMR_Test` (Run) e escrita/leitura de %IB1/%IB2 OK. Pendente: ver %QB1/%QB2 mudando.
 
 ## Objetivo
 Provar que um programa externo alcança a CPU virtual `AMR_Test` pela API do PLCSIM Advanced e lê/escreve os endereços do módulo CAN: %QB1/%QB2 (comando do PLC) e %IB1/%IB2 (estado de volta ao PLC). Ainda **sem** o drive virtual.
