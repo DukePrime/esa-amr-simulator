@@ -20,7 +20,9 @@ Um programa que **se comporta como um drive MOONS visto pelo PLC**. O programa d
 | bytes dos PDOs padrão do EDS (little-endian) | o mapeamento real de PDO do AMR (vem do TIA, a ler) |
 
 ## 4. Como usar
-**Sem instalar nada (Windows):** abra `dist/drive-virtual.html` com duplo clique no navegador.
+**Com um clique (artefato privado):** https://claude.ai/artifact/HAs2qUNMd2YcfYgFA8XeRh (precisa estar logado no Claude).
+
+**Sem instalar nada (Windows):** abra `dist/drive-virtual.html` com duplo clique no navegador. Cópia fora do repositório: `docs/drive-virtual.html` na pasta do projeto (`D:\! Selettra IA\ESA\docs\`). O GitHub só mostra o código desse arquivo; baixe-o (botão *Download raw file*) para abrir.
 
 **Com Node 20+ (desenvolvimento e testes):**
 ```
