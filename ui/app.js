@@ -208,7 +208,8 @@ function advance(seconds) {
   const n = Math.max(1, Math.round(seconds / DT));
   for (let i = 0; i < n; i++) {
     amr.step(DT);
-    if (drive.time - lastTrail >= 0.05) { lastTrail = drive.time; const h = amr.config.wheelbaseM / 2; trail.push({ x: amr.pose.x + h * Math.cos(amr.pose.theta), y: amr.pose.y + h * Math.sin(amr.pose.theta) }); if (trail.length > 800) trail.shift(); }
+    if (amr.traction.time < lastTrail) { lastTrail = 0; trail = []; } // drives reiniciados
+    if (amr.traction.time - lastTrail >= 0.05) { lastTrail = amr.traction.time; const h = amr.config.wheelbaseM / 2; trail.push({ x: amr.pose.x + h * Math.cos(amr.pose.theta), y: amr.pose.y + h * Math.sin(amr.pose.theta) }); if (trail.length > 800) trail.shift(); }
     if (drive.time - lastSample >= 0.05) {
       lastSample = drive.time;
       history.push({ t: drive.time, v: drive.velocity, tv: Math.max(-drive.config.maxVelocity, Math.min(drive.config.maxVelocity, drive.targetVelocity)), p: drive.position, tp: drive.activeTargetPosition, vm: drive.modeDisplay });
