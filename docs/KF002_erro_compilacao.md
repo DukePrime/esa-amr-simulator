@@ -82,3 +82,24 @@ Na tabela do PLCSIM V20 apareceram as tags IB0:P, QB0, QB1 e QB2 (repetidas 4x, 
 16#37 escrito em IB0:P no PLCSIM V20 aparece em %IB0 na watch table do TIA.
 LIMITE: prova o caminho de I/O (PLCSIM -> TIA) pelos endereços do módulo, NÃO a comunicação CANopen.
 Pendente: sentido de saída. %QW14 mostrava 16#0000 com 16#000F só na coluna Modify value (não se sabe se o Modify foi executado). Repetir com %QB2 (16#0F pelo TIA, conferir no PLCSIM).
+
+## Tags do -KF002.70 (17:08)
+%IB0 = CANopen Manager.Status (16#37); %QB1 = Transmit OD_1.01 (16#0F); %QB2 = Transmit OD_1.02 (16#0F); %QB0 provável controle do Manager (não confirmado).
+- %IB0 é status do módulo, NÃO a statusword do drive. Só essa entrada existe: dados recebidos do drive ainda sem endereço (combina com o aviso "This COB ID is not assigned to a valid receive PDO").
+- %QB1/%QB2: coluna Modify vazia; sentido TIA->PLCSIM NÃO provado por esse print.
+
+## Roteiro: mapear statusword (6041) do drive, nó 2 (somente Teste_CM_CAN)
+Confirmado nos 3 EDS MOONS (MBDV20, DulAxes, SingleAxis): TPDO1 (comm 1800) COB-ID = $NODEID+0x180; mapeamento 1A00 sub1 = 0x60410010 (statusword 6041:00, 16 bits); RPDO1 (1400) = $NODEID+0x200 com 1600 sub1 = 0x60400010 (controlword 6040). TPDO2 = +0x280? NÃO verificado; RPDO2 +0x300, RPDO3 +0x400 (vistos).
+Valores para nó 2: TPDO1 do drive = COB-ID 0x182 (0x180+2), 2 bytes, 6041:00 UINT16. RPDO1 do drive = COB-ID 0x202, 2 bytes, 6040:00 UINT16.
+No TIA (CANopen Manager do -KF002.70), nomes de campos conforme a interface (a conferir):
+1. Receive data object dictionary: adicionar objeto 0x6041, subíndice 0, UINT16 (nó 2).
+2. Receive PDO: novo PDO com COB-ID 0x182 (nó 2 -> manager), comprimento 2 bytes, mapeando 6041:00.
+3. (Transmit) análogo para 6040 com COB-ID 0x202 (manager -> nó 2).
+4. Compilar: o aviso do COB-ID deve sumir e deve surgir entrada (%IB..) para a statusword. Anotar o endereço.
+SUPOSIÇÕES: nó ID 2 (vem do coordenador); qual EDS/modelo do drive vale; transmission type e uso de SYNC; que a interface Siemens aceite essas entradas; 0x182 só vale se o drive estiver no padrão de fábrica.
+
+## PLCSIM Advanced e 1505SP F V30.1 (Siemens, manual PLCSIM Advanced V6.0 UPD1, 02/2024)
+- Família Software/Open Controller listada, incl. CPU 1505SP F; nota de rodapé: firmware 30.0 e 30.1 suportados; trocar firmware exige nova instância; PC station não suportado.
+- Compatibilidade declarada: TIA V14 a V19. V20 NÃO confirmado (manual é anterior; texto lido parcialmente, 100k de 120k caracteres).
+- Módulos de comunicação/CPs: não suportados; I/O módulos configurados e fieldbus (PROFINET IO, PROFIBUS DP) não simulados. CANopen não citado no trecho lido -> assumir não simulado.
+- API (C++/C#) para co-simulação existe; lista de tags/endereços acessíveis está no manual da API (não lido). Para o ESA, confirmar leitura/escrita de I/O por endereço na API antes de depender dela.
