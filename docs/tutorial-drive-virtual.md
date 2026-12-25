@@ -163,6 +163,10 @@ Painel "Ligação com o PLC" da página (print feito com a **ponte falsa** de te
 
 ![Painel de ligação com o PLC](img/10-ligacao-plc-ponte.png)
 
+Teste ponta a ponta com o PLCSIM de verdade (print do usuário, 25/12/2026 19:08): o PLC (%QB1=07, %QB2=00) comandou o drive virtual, que respondeu 0233 (%IB1=33, %IB2=02), com a ponte conectada a `AMR_Test` em Run.
+
+![Ligação real: PLC AMR_Test comandando o drive virtual](img/12-ligacao-plc-real-amr-test.png)
+
 ### Ponte PLCSIM Advanced (etapa 3)
 - **Parte 1** (`bridge/EXECUTAR-parte1.bat`): provou a API. Em 25/12/2026, às 18:31, %QB1 foi de 00 para 01 e voltou, e a ponte leu e ecoou em %IB1.
 - **Parte 2** (`bridge/EXECUTAR-parte2.bat`): liga o PLC ao drive virtual da página. Escrita, com testes automáticos e teste no navegador com ponte falsa, **ainda não executada com o PLCSIM** (Em revisão).
