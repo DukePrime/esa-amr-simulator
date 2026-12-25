@@ -32,9 +32,19 @@ Ao compilar o `-KF002` apareceram erros no Software PLC_2:
 | PLC communication certificate cannot be configured without the password | Dependia do erro anterior | Sumiu junto com a senha. |
 | At least one user must have the runtime right "Full access" | Controle de acesso da CPU exige um usuário com acesso total | Resolvido pelo Nagabe. **Não foi registrado qual caminho usou.** O download avisou que desativaria o controle de acesso, o que sugere essa opção, mas não confirma. |
 
+Prints de referência: as telas 1 a 7 abaixo vêm do `Teste_CM_CAN`. O print do `ipconfig` não foi incluído porque mostra o nome de usuário do Windows e endereços da rede do PC. As telas dos passos de configuração do Manager (nó, PDOs) e do Go online ainda não têm print; serão acrescentadas quando o TIA for acessado.
+
 Cuidados: **não** usar "Protect this project" (irreversível). Desativar o controle de acesso serve **só** para o projeto de teste, nunca para o AMR.
 
 Avisos que não bloqueiam e seguem abertos: download completo necessário; "This COB ID is not assigned to a valid receive PDO"; X2 PROFINET sem sub-rede.
+
+**Tela 1: primeira compilação do `-KF002` (2 erros, 3 avisos).** Os erros estão em Software PLC_2: senha dos dados confidenciais e certificado.
+
+![Compilação com 2 erros](img/can/01-compilacao-2-erros.png)
+
+**Tela 2: depois da senha (1 erro, 3 avisos).** Resta o erro de Users and roles (Full access).
+
+![Compilação com 1 erro](img/can/02-compilacao-1-erro-usuarios.png)
 
 ### 3.3 Download e conexão online
 - Download do `-KF002` concluído às 13:28:48 (0 erros, 1 aviso); Software PLC_2 iniciou.
@@ -44,8 +54,16 @@ Avisos que não bloqueiam e seguem abertos: download completo necessário; "This
 ### 3.4 Diagnóstico do módulo
 Online & diagnostics do `-KF002.70`: "Module exists. OK", sem mensagens. **Limite:** isso só prova que o PLC simulado aceita o módulo; não há drive e nada é acusado.
 
+**Tela 3: diagnóstico online do módulo** (caminho: Software PLC_2 > Local modules > -KF002.70 > Online & diagnostics > Diagnostics > Diagnostic status). As marcas laranja em Safety Administration e no nível da CPU têm causa não verificada.
+
+![Diagnóstico do módulo](img/can/03-diagnostico-modulo-ok.png)
+
 ### 3.5 Mapa de I/O do módulo
 Entradas %IB0 a %IB15 e saídas %QB0 a %QB15 (128 bits cada).
+
+**Tela 4: endereços de I/O** (-KF002.70 > Properties > General > CANopen Manager > I/O addresses): início 0, fim 15, Process image "Automatic update", para entradas e saídas.
+
+![Endereços de I/O](img/can/04-enderecos-io.png)
 
 | Endereço | Função |
 |---|---|
@@ -65,6 +83,18 @@ Download pela tela do TIA (Openness recusa download em CPU F), com autorização
 
 - **Drive para PLC:** no PLCSIM, `IB1:P = 16#37` e `IB2:P = 16#02`; o TIA leu `%IB1 = 55` e `%IB2 = 2`. **OK.**
 - **PLC para drive:** no TIA, Modify `%QB1 = 16#0F` e `%QB2 = 16#05`; o PLCSIM mostrou `QB1 = 0F` e `QB2 = 05`. **OK.**
+
+**Tela 5: PLCSIM V20, SimTable_1** ligada à Instance_1 do Software PLC_2, com as tags `IB0:P`, `QB0`, `QB1` e `QB2` do `-KF002.70` carregadas (botão "Load Selected Tags"; as linhas se repetem por carregamentos sucessivos). Valores zerados, antes do teste.
+
+![SimTable do PLCSIM](img/can/05-plcsim-simtable.png)
+
+**Tela 6: primeiro sentido validado.** Com 16#37 escrito em `IB0:P` no PLCSIM, o TIA lê `%IB0 = 16#37` na watch table (as linhas %IW14/%QW14 são do teste de caminho inicial; não são o mapeamento do drive).
+
+![Watch table com %IB0](img/can/06-watch-table-ib0.png)
+
+**Tela 7: nomes dos tags do módulo** na watch table `Teste_CAN`: `%IB0` = CANopen Manager.Status, `%QB1` = Transmit OD_1.01, `%QB2` = Transmit OD_1.02.
+
+![Tags do módulo](img/can/07-watch-table-tags.png)
 
 ## 3A. Configuração para refazer do zero (menus e valores)
 
