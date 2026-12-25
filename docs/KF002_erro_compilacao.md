@@ -103,3 +103,10 @@ SUPOSIÇÕES: nó ID 2 (vem do coordenador); qual EDS/modelo do drive vale; tran
 - Compatibilidade declarada: TIA V14 a V19. V20 NÃO confirmado (manual é anterior; texto lido parcialmente, 100k de 120k caracteres).
 - Módulos de comunicação/CPs: não suportados; I/O módulos configurados e fieldbus (PROFINET IO, PROFIBUS DP) não simulados. CANopen não citado no trecho lido -> assumir não simulado.
 - API (C++/C#) para co-simulação existe; lista de tags/endereços acessíveis está no manual da API (não lido). Para o ESA, confirmar leitura/escrita de I/O por endereço na API antes de depender dela.
+
+## CORREÇÃO ao roteiro da statusword (17:09) — versão vigente
+- O Transmit PDO já existe no -KF002.70: PDO-001, COB-ID 202, índice 2000 com 2 subíndices de 8 bits (tags Transmit OD_1.01 e OD_1.02). O passo 3 do roteiro anterior (criar Transmit 0x202/6040) NÃO deve ser feito (duplicaria o envio).
+- Recepção: criar no Receive data object dictionary um objeto com 2 subíndices de 8 bits, no índice sugerido pelo TIA, e o primeiro Receive PDO com COB-ID 182. Inferência (não confirmada): esse dicionário é o do próprio Manager, não o do drive; o índice não precisa ser 6041. Baseada no envio já configurado.
+- A causa do aviso "This COB ID is not assigned to a valid receive PDO" NÃO está confirmada; pode referir-se também ao COB-ID 202 do lado do nó.
+- CANopen transmite o byte menos significativo primeiro (little-endian): o programa deve montar a palavra de 16 bits com a ordem certa dos 2 bytes.
+- Pendente: versão do PLCSIM Advanced do usuário.
