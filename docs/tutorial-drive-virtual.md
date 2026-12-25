@@ -1,6 +1,6 @@
 # Tutorial — Drive virtual MOONS (etapa 1)
 
-Status: **Em revisão** (produzido em 25/12/2026, ainda sem validação do usuário). Escopo desta etapa: **só a lógica de um drive, testes automáticos e uma tela de estados**. Sem PLC, sem PLCSIM Advanced, sem mexer no TIA nem no projeto `AMR`.
+Status: **Validado pelo usuário em 25/12/2026** (comportamento e telas). Valores de status e parâmetros seguem como típicos/estimados até conferir com o manual MOONS e o AMR real. Escopo desta etapa: **só a lógica de um drive, testes automáticos e uma tela de estados**. Sem PLC, sem PLCSIM Advanced, sem mexer no TIA nem no projeto `AMR`.
 
 ## 1. Objetivo
 Um programa que **se comporta como um drive MOONS visto pelo PLC**. O programa do TIA manda o comando; o drive virtual responde com status, velocidade e posição, sem drive físico. Começamos só por **tração** (TL1/TL3) e **direção** (TL2/TL4); a elevação (TL5 a TL8) fica para depois.
