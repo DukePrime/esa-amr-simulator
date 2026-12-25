@@ -54,6 +54,7 @@ function buildConfigFields() {
     row.className = 'f';
     const lab = document.createElement('span');
     lab.textContent = `${f.label} (${f.unit})`;
+    if (f.help) lab.append(makeHelp(f.help));
     const inp = document.createElement('input');
     inp.type = 'number';
     inp.value = drive.config[f.key];
@@ -61,6 +62,45 @@ function buildConfigFields() {
     row.append(lab, inp);
     box.append(row);
   }
+}
+
+function makeHelp(text) {
+  const h = document.createElement('span');
+  h.className = 'help'; h.tabIndex = 0; h.setAttribute('role', 'button');
+  h.setAttribute('aria-label', 'Ajuda: ' + text); h.dataset.tip = text; h.textContent = '?';
+  return h;
+}
+
+// Ícones de ajuda: elementos com data-help ganham um "?" com explicação.
+function setupHelp() {
+  for (const el of document.querySelectorAll('[data-help]')) {
+    const icon = makeHelp(el.dataset.help);
+    if (el.tagName === 'LABEL') {
+      const wrap = document.createElement('span');
+      const first = el.firstChild;
+      if (first && first.nodeType === 3) { first.replaceWith(wrap); wrap.append(first, icon); }
+      else el.prepend(wrap, icon);
+    } else if (el.tagName === 'SPAN' && el.parentElement.classList.contains('kv')) el.append(icon);
+    else el.append(icon);
+  }
+  const tip = $('tip');
+  let current = null;
+  const show = (icon) => {
+    current = icon; tip.textContent = icon.dataset.tip; tip.hidden = false;
+    const r = icon.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    let y = r.bottom + 8; if (y + h > window.innerHeight - 8) y = r.top - h - 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  };
+  const hide = () => { current = null; tip.hidden = true; };
+  document.addEventListener('mouseover', (e) => { const i = e.target.closest?.('.help[data-tip]'); if (i) show(i); else if (current) hide(); });
+  document.addEventListener('focusin', (e) => { const i = e.target.closest?.('.help[data-tip]'); if (i) show(i); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('click', (e) => {
+    const i = e.target.closest?.('.help[data-tip]');
+    if (i) { e.preventDefault(); e.stopPropagation(); show(i); } else hide();
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
 }
 
 function init() {
@@ -71,14 +111,17 @@ function init() {
     const o = document.createElement('option'); o.value = v; o.textContent = `${v} · ${label}`; $('mode').append(o);
   }
   const cmds = [
-    [Cmd.SHUTDOWN, 'Pronto para ligar'], [Cmd.SWITCH_ON, 'Ligar'],
-    [Cmd.ENABLE_OPERATION, 'Habilitar operação'], [Cmd.QUICK_STOP, 'Parada rápida'],
-    [Cmd.DISABLE_VOLTAGE, 'Cortar tensão'], [Cmd.FAULT_RESET, 'Reset de falha'],
+    [Cmd.SHUTDOWN, 'Pronto para ligar', 'Shutdown: sai de Ligação bloqueada para Pronto para ligar. Primeiro passo da partida.'],
+    [Cmd.SWITCH_ON, 'Ligar', 'Switch on: de Pronto para Ligado. Potência ligada, eixo ainda sem obedecer.'],
+    [Cmd.ENABLE_OPERATION, 'Habilitar operação', 'Enable operation: de Ligado para Operação habilitada. Só agora o eixo obedece velocidade e posição.'],
+    [Cmd.QUICK_STOP, 'Parada rápida', 'Freia o eixo com a rampa de parada rápida e termina em Ligação bloqueada.'],
+    [Cmd.DISABLE_VOLTAGE, 'Cortar tensão', 'Disable voltage: corta a tensão e o eixo para por inércia, devagar.'],
+    [Cmd.FAULT_RESET, 'Reset de falha', 'Só funciona na borda de subida do bit 7 e com o drive em falha. Depois refaça a partida.'],
   ];
-  for (const [v, label] of cmds) {
+  for (const [v, label, help] of cmds) {
     const b = document.createElement('button');
     const c = document.createElement('code'); c.textContent = v.toString(16).toUpperCase().padStart(4, '0');
-    b.append(c, label);
+    b.append(c, label, makeHelp(help));
     b.addEventListener('click', () => setCw(v));
     $('cmds').append(b);
   }
@@ -106,6 +149,7 @@ function init() {
   toggle('fNoEn', FaultKind.WONT_ENABLE);
   $('fClear').addEventListener('click', () => drive.clearConditions());
 
+  setupHelp();
   newDrive('traction');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
   render();

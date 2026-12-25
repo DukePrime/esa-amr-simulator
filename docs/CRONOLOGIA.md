@@ -28,6 +28,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 24/12/2026 20:24 | **Respostas do usuário às 5 perguntas:** licença já existe; drives estão no projeto elétrico; AMR segue fio embutido no piso; plano B do CAN sem decisão; sem data para a primeira versão | `docs/00-objetivos-revisados.md` (fim) | Validado (declaração do usuário) |
 | 24/12/2026 20:40 | **Mapa dos 8 drives MOONS lido no PDF elétrico:** TL1/TL3 tração, TL2/TL4 direção, TL5 a TL8 elevação; 3 redes CANopen; Götting na rede 1 | `docs/03-drives-moons-eds.md` (rótulo "Tração" em MA4 a MA6 na p.48 contradiz o modelo; adotado elevação) | Em revisão |
 | 25/12/2026 14:40 | **Drive virtual MOONS, etapa 1** (usuário: "começar só com tração e direção"): lógica CiA 402, 32 testes automáticos, tela simples, prints e tutorial | `src/drive/`, `tests/`, `ui/`, `dist/drive-virtual.html`, `docs/tutorial-drive-virtual.md`; sem PLC e sem tocar no TIA; valores de status típicos do CiA 402 (não do manual MOONS) e parâmetros estimados | Em revisão (aguarda teste do usuário) |
+| 25/12/2026 14:55 | Drive virtual: tela publicada como artefato privado e **ícones de ajuda (?)** em todos os campos, botões e painéis (pedido do usuário) | `ui/`, `dist/drive-virtual.html`, tutorial atualizado com link e prints novos; 32 testes passando | Em revisão |
 
 ## Estado em 24/12/2026
 

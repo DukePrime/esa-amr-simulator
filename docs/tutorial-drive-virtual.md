@@ -31,6 +31,8 @@ npm start           # tela em http://localhost:8080/ui/
 npm run build       # regenera dist/drive-virtual.html
 ```
 
+**Ícones de ajuda:** cada campo, botão e painel tem um ícone **?** azul. Passe o mouse (ou toque) para ver o que o item significa, o objeto CANopen correspondente e quando usar. Esc fecha.
+
 ### Passo a passo na tela
 1. Escolha o drive (**Tração** ou **Direção**). O nó CANopen só muda os COB-IDs mostrados.
 2. Clique **Partida automática**, ou envie na mão `0006`, `0007`, `000F` (botões da coluna 1). O estado vai a *Operação habilitada*.

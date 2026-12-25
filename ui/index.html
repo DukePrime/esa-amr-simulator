@@ -11,59 +11,61 @@
 <header>
   <div class="brand">
     <h1>ESA · Drive virtual MOONS</h1>
-    <p>Comporta-se como um drive CANopen (CiA 402) visto pelo PLC. <span class="pill warn">Etapa 1: sem PLC, sem PLCSIM</span></p>
+    <p>Comporta-se como um drive CANopen (CiA 402) visto pelo PLC. <span class="pill warn" data-help="Nesta etapa só existe o drive e esta tela. Você faz o papel do PLC. A ligação com o PLCSIM Advanced vem na etapa 3.">Etapa 1: sem PLC, sem PLCSIM</span></p>
   </div>
   <div class="toolbar">
-    <label>Drive
+    <label data-help="Tração (TL1/TL3) usa modo velocidade. Direção (TL2/TL4) usa modo posição. Trocar reinicia o drive.">Drive
       <select id="preset"></select>
     </label>
-    <label>Nó CANopen
+    <label data-help="Endereço do drive na rede CANopen (1 a 127). Só muda os COB-IDs mostrados nos bytes de rede.">Nó CANopen
       <input id="nodeId" type="number" min="1" max="127" value="1">
     </label>
-    <label>Velocidade da simulação
+    <label data-help="Acelera o tempo da simulação para você não esperar as rampas.">Velocidade da simulação
       <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
     </label>
-    <button id="reset" class="ghost">Reiniciar drive</button>
+    <button id="reset" class="ghost" data-help="Volta o drive ao estado inicial (posição zero, sem falhas).">Reiniciar drive</button>
   </div>
 </header>
 
 <main>
   <section class="card" id="plc">
-    <h2>1 · Comando do PLC <small>o que o programa do TIA enviaria</small></h2>
+    <h2 data-help="Aqui você faz o papel do PLC: são as ordens que o seu programa no TIA escreveria nos endereços do drive.">1 · Comando do PLC <small>o que o programa do TIA enviaria</small></h2>
     <div class="row">
-      <label>Controlword (6040), hex
+      <label data-help="Palavra de comando (objeto 6040): cada bit é uma ordem ao drive. A sequência 0006, 0007, 000F liga e habilita. Digite em hexadecimal e clique Enviar.">Controlword (6040), hex
         <input id="cw" value="0000" maxlength="4" spellcheck="false">
       </label>
       <button id="sendCw">Enviar</button>
     </div>
     <div class="buttons" id="cmds"></div>
-    <button id="autostart" class="primary">Partida automática (0006 → 0007 → 000F)</button>
+    <button id="autostart" class="primary" data-help="Envia 0006, 0007 e 000F, um a cada 0,4 s, como faria o programa do PLC.">Partida automática (0006 → 0007 → 000F)</button>
     <div class="row">
-      <label>Modo de operação (6060)
+      <label data-help="Objeto 6060. 3 = velocidade (tração). 1 = posição (direção). O drive confirma o modo aceito no objeto 6061.">Modo de operação (6060)
         <select id="mode"></select>
       </label>
     </div>
-    <label class="slider">Velocidade desejada (60FF) <output id="tvOut">0 rpm</output>
+    <label class="slider" data-help="Objeto 60FF: velocidade pedida pelo PLC, em rpm. Só vale no modo 3 e com operação habilitada. Fica limitada à velocidade máxima.">Velocidade desejada (60FF) <output id="tvOut">0 rpm</output>
       <input id="tv" type="range" min="-3000" max="3000" step="10" value="0">
     </label>
-    <label class="slider">Posição desejada (607A) <output id="tpOut">0 cnt</output>
+    <label class="slider" data-help="Objeto 607A: posição pedida pelo PLC, em contagens do encoder. Só vale no modo 1 e com operação habilitada. Fica limitada aos limites de curso.">Posição desejada (607A) <output id="tpOut">0 cnt</output>
       <input id="tp" type="range" min="-50000" max="50000" step="500" value="0">
     </label>
-    <div class="hint">Na tração use o modo velocidade; na direção, o modo posição.</div>
+    <div class="hint">Dica: passe o mouse ou toque nos ícones <span class="help" aria-hidden="true">?</span> para ver a explicação. Na tração use o modo velocidade; na direção, o modo posição.</div>
   </section>
 
   <section class="card" id="drive">
-    <h2>2 · Resposta do drive <small>o que o PLC lê</small></h2>
-    <div class="state" id="state"><span id="stateName">—</span><span id="online" class="pill ok">na rede</span></div>
+    <h2 data-help="O que o PLC lê de volta do drive (TPDOs): status, velocidade, posição e erro.">2 · Resposta do drive <small>o que o PLC lê</small></h2>
+    <div class="state" id="state"><span id="stateName" data-help="Estado da máquina CiA 402. Caminho normal: Ligação bloqueada, Pronto para ligar, Ligado, Operação habilitada. Só em Operação habilitada o eixo se move.">—</span><span id="online" class="pill ok" data-help="Na rede = o drive responde. Sem resposta = drive fora da rede: o PLC não recebe nada e o drive ignora comandos novos.">na rede</span></div>
     <div class="grid">
-      <div class="kv"><span>Statusword (6041)</span><b id="sw" class="mono">0x0000</b></div>
-      <div class="kv"><span>Velocidade real (606C)</span><b id="vel" class="mono">0 rpm</b></div>
-      <div class="kv"><span>Posição real (6064)</span><b id="pos" class="mono">0 cnt</b></div>
-      <div class="kv"><span>Código de erro (603F)</span><b id="err" class="mono">0x0000</b></div>
-      <div class="kv"><span>Modo exibido (6061)</span><b id="modeD" class="mono">—</b></div>
-      <div class="kv"><span>Alvo atingido (bit 10)</span><b id="reached">não</b></div>
+      <div class="kv"><span data-help="Objeto 6041: resposta do drive em 16 bits. Compare no PLC com máscara 16#006F, não com igualdade, porque o bit 10 muda.">Statusword (6041)</span><b id="sw" class="mono">0x0000</b></div>
+      <div class="kv"><span data-help="Objeto 606C: velocidade real do eixo, em rpm. Sobe em rampa até a velocidade desejada.">Velocidade real (606C)</span><b id="vel" class="mono">0 rpm</b></div>
+      <div class="kv"><span data-help="Objeto 6064: posição real em contagens do encoder. Na tração só acumula; na direção chega ao alvo.">Posição real (6064)</span><b id="pos" class="mono">0 cnt</b></div>
+      <div class="kv"><span data-help="Objeto 603F: 0 = sem erro. FF01 é um código didático da falha injetada, não um código da MOONS.">Código de erro (603F)</span><b id="err" class="mono">0x0000</b></div>
+      <div class="kv"><span data-help="Objeto 6061: modo que o drive aceitou. Se não bater com o pedido (6060), o modo não é suportado.">Modo exibido (6061)</span><b id="modeD" class="mono">—</b></div>
+      <div class="kv"><span data-help="Bit 10 da statusword. Velocidade: real igual à desejada. Posição: eixo parado no alvo.">Alvo atingido (bit 10)</span><b id="reached">não</b></div>
     </div>
+    <div class="subhead" data-help="b0 pronto para ligar, b1 ligado, b2 operação habilitada, b3 falha, b4 tensão presente, b5 parada rápida (1 = normal), b6 ligação bloqueada, b9 remoto, b10 alvo atingido, b12 setpoint reconhecido (modo posição).">Bits da statusword (verde = 1)</div>
     <div class="bits" id="bits"></div>
+    <div class="subhead" data-help="É o que trafegaria no CAN. COB-ID é o endereço da mensagem (base + nó). O byte menos significativo vai primeiro: controlword 000F e velocidade 1500 viram 0F 00 DC 05 00 00.">Bytes na rede</div>
     <div class="bytes">
       <div><span>PLC → drive</span> <code id="rpdo"></code></div>
       <div><span>drive → PLC</span> <code id="tpdo"></code></div>
@@ -71,16 +73,16 @@
   </section>
 
   <section class="card" id="faults">
-    <h2>3 · Falhas para a aula</h2>
-    <button id="fDrive" class="danger">Drive em falha</button>
-    <button id="fNoResp" class="danger">Sem resposta na rede</button>
-    <button id="fNoEn" class="danger">Drive não habilita</button>
-    <button id="fClear" class="ghost">Remover condições de rede/habilitação</button>
+    <h2 data-help="Criam problemas para o aluno diagnosticar no programa do PLC.">3 · Falhas para a aula</h2>
+    <button id="fDrive" data-help="Coloca o drive em Falha (603F = FF01) e o eixo freia. Saia enviando 0080 e refaça a partida." class="danger">Drive em falha</button>
+    <button id="fNoResp" data-help="Simula drive fora da rede (cabo, nó desligado): os TPDOs somem e comandos novos são ignorados. O eixo segue o último alvo." class="danger">Sem resposta na rede</button>
+    <button id="fNoEn" data-help="O drive aceita 0006 e 0007, mas não passa de Ligado para Operação habilitada. No PLC o status fica em 0233." class="danger">Drive não habilita</button>
+    <button id="fClear" data-help="Remove &quot;sem resposta&quot; e &quot;não habilita&quot;. A falha do drive só sai com o reset 0080." class="ghost">Remover condições de rede/habilitação</button>
     <div class="hint">A falha do drive só sai com o reset: envie 0080 (borda de subida do bit 7).</div>
   </section>
 
   <section class="card wide" id="charts">
-    <h2>Gráficos <small>últimos 12 s</small></h2>
+    <h2 data-help="Linha cheia = valor real do drive. Linha tracejada = valor desejado pelo PLC. Mostra os últimos 12 s.">Gráficos <small>últimos 12 s</small></h2>
     <div class="charts">
       <figure><canvas id="cVel" width="560" height="170"></canvas><figcaption>Velocidade: real (azul) e desejada (tracejado), em rpm</figcaption></figure>
       <figure><canvas id="cPos" width="560" height="170"></canvas><figcaption>Posição: real (verde) e desejada (tracejado), em contagens</figcaption></figure>
@@ -88,17 +90,18 @@
   </section>
 
   <section class="card" id="cfg">
-    <h2>Parâmetros <span class="pill warn">ESTIMADOS</span></h2>
+    <h2 data-help="Parâmetros do modelo. ESTIMADOS: ainda não vêm do manual da MOONS nem do AMR real. Mudanças valem na hora.">Parâmetros <span class="pill warn">ESTIMADOS</span></h2>
     <p class="hint">Rampas e limites ainda não vêm do AMR real. Edite aqui, ou em <code>src/drive/config.js</code>.</p>
     <div id="cfgFields"></div>
   </section>
 
   <section class="card" id="logCard">
-    <h2>Registro de eventos</h2>
+    <h2 data-help="Cada mudança de estado do drive, com o tempo de simulação em segundos.">Registro de eventos</h2>
     <ol id="log"></ol>
   </section>
 </main>
 <footer>ESA · material didático. Valores de statusword são típicos do CiA 402 e ainda não foram conferidos com o manual da MOONS.</footer>
+<div id="tip" role="tooltip" hidden></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

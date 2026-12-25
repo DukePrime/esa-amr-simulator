@@ -46,3 +46,10 @@ figcaption{color:var(--mut);font-size:12px;margin-top:4px}
 #log li b{color:var(--txt);font-weight:500}
 footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 @media(max-width:1000px){main{grid-template-columns:1fr}.charts{grid-template-columns:1fr}}
+
+.help{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;border-radius:50%;background:#243146;border:1px solid #3b4d66;color:var(--blue);font:700 11px/1 "Segoe UI",sans-serif;cursor:help;vertical-align:middle;flex:none}
+.help:hover,.help:focus{background:var(--blue);color:#06121f;outline:none}
+.subhead{margin-top:10px;font-size:11px;color:var(--mut)}
+.subhead+.bits,.subhead+.bytes{margin-top:4px}
+#tip{position:fixed;z-index:50;max-width:300px;padding:9px 11px;border-radius:8px;background:#0b1118;border:1px solid var(--blue);color:var(--txt);font-size:12.5px;line-height:1.4;box-shadow:0 6px 20px #0008;pointer-events:none;font-weight:400}
+#tip[hidden]{display:none}

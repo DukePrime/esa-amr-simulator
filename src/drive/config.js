@@ -17,15 +17,15 @@ export const ESTIMATED_NOTE =
 
 /** Campos editáveis na tela, com rótulo e unidade. */
 export const CONFIG_FIELDS = Object.freeze([
-  { key: 'maxVelocity', label: 'Velocidade máxima', unit: 'rpm' },
-  { key: 'accel', label: 'Aceleração', unit: 'rpm/s' },
-  { key: 'decel', label: 'Desaceleração', unit: 'rpm/s' },
-  { key: 'quickStopDecel', label: 'Parada rápida / falha', unit: 'rpm/s' },
-  { key: 'coastDecel', label: 'Parada por inércia (sem habilitar)', unit: 'rpm/s' },
-  { key: 'profileVelocity', label: 'Velocidade do perfil (modo posição)', unit: 'rpm' },
-  { key: 'countsPerRev', label: 'Contagens por volta', unit: 'cnt' },
-  { key: 'positionMin', label: 'Limite de posição mínimo', unit: 'cnt' },
-  { key: 'positionMax', label: 'Limite de posição máximo', unit: 'cnt' },
+  { key: 'maxVelocity', label: 'Velocidade máxima', unit: 'rpm', help: 'Teto de velocidade. Pedidos acima disso são cortados.' },
+  { key: 'accel', label: 'Aceleração', unit: 'rpm/s', help: 'Quanto a velocidade sobe por segundo ao acelerar. Menor = rampa mais lenta.' },
+  { key: 'decel', label: 'Desaceleração', unit: 'rpm/s', help: 'Quanto a velocidade cai por segundo ao frear em operação.' },
+  { key: 'quickStopDecel', label: 'Parada rápida / falha', unit: 'rpm/s', help: 'Rampa de freio da parada rápida (0002) e da falha. Costuma ser mais forte que a normal.' },
+  { key: 'coastDecel', label: 'Parada por inércia (sem habilitar)', unit: 'rpm/s', help: 'Quando o drive não está habilitado, o eixo para por inércia, bem devagar.' },
+  { key: 'profileVelocity', label: 'Velocidade do perfil (modo posição)', unit: 'rpm', help: 'No modo posição, a velocidade de cruzeiro entre sair e chegar ao alvo.' },
+  { key: 'countsPerRev', label: 'Contagens por volta', unit: 'cnt', help: 'Quantas contagens do encoder valem uma volta do motor. Liga rpm a contagens.' },
+  { key: 'positionMin', label: 'Limite de posição mínimo', unit: 'cnt', help: 'Menor posição aceita. Na direção representa o fim de curso.' },
+  { key: 'positionMax', label: 'Limite de posição máximo', unit: 'cnt', help: 'Maior posição aceita. Na direção representa o fim de curso.' },
 ]);
 
 const common = {

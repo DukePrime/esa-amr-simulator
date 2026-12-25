@@ -54,65 +54,74 @@ figcaption{color:var(--mut);font-size:12px;margin-top:4px}
 #log li b{color:var(--txt);font-weight:500}
 footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 @media(max-width:1000px){main{grid-template-columns:1fr}.charts{grid-template-columns:1fr}}
+
+.help{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;border-radius:50%;background:#243146;border:1px solid #3b4d66;color:var(--blue);font:700 11px/1 "Segoe UI",sans-serif;cursor:help;vertical-align:middle;flex:none}
+.help:hover,.help:focus{background:var(--blue);color:#06121f;outline:none}
+.subhead{margin-top:10px;font-size:11px;color:var(--mut)}
+.subhead+.bits,.subhead+.bytes{margin-top:4px}
+#tip{position:fixed;z-index:50;max-width:300px;padding:9px 11px;border-radius:8px;background:#0b1118;border:1px solid var(--blue);color:var(--txt);font-size:12.5px;line-height:1.4;box-shadow:0 6px 20px #0008;pointer-events:none;font-weight:400}
+#tip[hidden]{display:none}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <h1>ESA · Drive virtual MOONS</h1>
-    <p>Comporta-se como um drive CANopen (CiA 402) visto pelo PLC. <span class="pill warn">Etapa 1: sem PLC, sem PLCSIM</span></p>
+    <p>Comporta-se como um drive CANopen (CiA 402) visto pelo PLC. <span class="pill warn" data-help="Nesta etapa só existe o drive e esta tela. Você faz o papel do PLC. A ligação com o PLCSIM Advanced vem na etapa 3.">Etapa 1: sem PLC, sem PLCSIM</span></p>
   </div>
   <div class="toolbar">
-    <label>Drive
+    <label data-help="Tração (TL1/TL3) usa modo velocidade. Direção (TL2/TL4) usa modo posição. Trocar reinicia o drive.">Drive
       <select id="preset"></select>
     </label>
-    <label>Nó CANopen
+    <label data-help="Endereço do drive na rede CANopen (1 a 127). Só muda os COB-IDs mostrados nos bytes de rede.">Nó CANopen
       <input id="nodeId" type="number" min="1" max="127" value="1">
     </label>
-    <label>Velocidade da simulação
+    <label data-help="Acelera o tempo da simulação para você não esperar as rampas.">Velocidade da simulação
       <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
     </label>
-    <button id="reset" class="ghost">Reiniciar drive</button>
+    <button id="reset" class="ghost" data-help="Volta o drive ao estado inicial (posição zero, sem falhas).">Reiniciar drive</button>
   </div>
 </header>
 
 <main>
   <section class="card" id="plc">
-    <h2>1 · Comando do PLC <small>o que o programa do TIA enviaria</small></h2>
+    <h2 data-help="Aqui você faz o papel do PLC: são as ordens que o seu programa no TIA escreveria nos endereços do drive.">1 · Comando do PLC <small>o que o programa do TIA enviaria</small></h2>
     <div class="row">
-      <label>Controlword (6040), hex
+      <label data-help="Palavra de comando (objeto 6040): cada bit é uma ordem ao drive. A sequência 0006, 0007, 000F liga e habilita. Digite em hexadecimal e clique Enviar.">Controlword (6040), hex
         <input id="cw" value="0000" maxlength="4" spellcheck="false">
       </label>
       <button id="sendCw">Enviar</button>
     </div>
     <div class="buttons" id="cmds"></div>
-    <button id="autostart" class="primary">Partida automática (0006 → 0007 → 000F)</button>
+    <button id="autostart" class="primary" data-help="Envia 0006, 0007 e 000F, um a cada 0,4 s, como faria o programa do PLC.">Partida automática (0006 → 0007 → 000F)</button>
     <div class="row">
-      <label>Modo de operação (6060)
+      <label data-help="Objeto 6060. 3 = velocidade (tração). 1 = posição (direção). O drive confirma o modo aceito no objeto 6061.">Modo de operação (6060)
         <select id="mode"></select>
       </label>
     </div>
-    <label class="slider">Velocidade desejada (60FF) <output id="tvOut">0 rpm</output>
+    <label class="slider" data-help="Objeto 60FF: velocidade pedida pelo PLC, em rpm. Só vale no modo 3 e com operação habilitada. Fica limitada à velocidade máxima.">Velocidade desejada (60FF) <output id="tvOut">0 rpm</output>
       <input id="tv" type="range" min="-3000" max="3000" step="10" value="0">
     </label>
-    <label class="slider">Posição desejada (607A) <output id="tpOut">0 cnt</output>
+    <label class="slider" data-help="Objeto 607A: posição pedida pelo PLC, em contagens do encoder. Só vale no modo 1 e com operação habilitada. Fica limitada aos limites de curso.">Posição desejada (607A) <output id="tpOut">0 cnt</output>
       <input id="tp" type="range" min="-50000" max="50000" step="500" value="0">
     </label>
-    <div class="hint">Na tração use o modo velocidade; na direção, o modo posição.</div>
+    <div class="hint">Dica: passe o mouse ou toque nos ícones <span class="help" aria-hidden="true">?</span> para ver a explicação. Na tração use o modo velocidade; na direção, o modo posição.</div>
   </section>
 
   <section class="card" id="drive">
-    <h2>2 · Resposta do drive <small>o que o PLC lê</small></h2>
-    <div class="state" id="state"><span id="stateName">—</span><span id="online" class="pill ok">na rede</span></div>
+    <h2 data-help="O que o PLC lê de volta do drive (TPDOs): status, velocidade, posição e erro.">2 · Resposta do drive <small>o que o PLC lê</small></h2>
+    <div class="state" id="state"><span id="stateName" data-help="Estado da máquina CiA 402. Caminho normal: Ligação bloqueada, Pronto para ligar, Ligado, Operação habilitada. Só em Operação habilitada o eixo se move.">—</span><span id="online" class="pill ok" data-help="Na rede = o drive responde. Sem resposta = drive fora da rede: o PLC não recebe nada e o drive ignora comandos novos.">na rede</span></div>
     <div class="grid">
-      <div class="kv"><span>Statusword (6041)</span><b id="sw" class="mono">0x0000</b></div>
-      <div class="kv"><span>Velocidade real (606C)</span><b id="vel" class="mono">0 rpm</b></div>
-      <div class="kv"><span>Posição real (6064)</span><b id="pos" class="mono">0 cnt</b></div>
-      <div class="kv"><span>Código de erro (603F)</span><b id="err" class="mono">0x0000</b></div>
-      <div class="kv"><span>Modo exibido (6061)</span><b id="modeD" class="mono">—</b></div>
-      <div class="kv"><span>Alvo atingido (bit 10)</span><b id="reached">não</b></div>
+      <div class="kv"><span data-help="Objeto 6041: resposta do drive em 16 bits. Compare no PLC com máscara 16#006F, não com igualdade, porque o bit 10 muda.">Statusword (6041)</span><b id="sw" class="mono">0x0000</b></div>
+      <div class="kv"><span data-help="Objeto 606C: velocidade real do eixo, em rpm. Sobe em rampa até a velocidade desejada.">Velocidade real (606C)</span><b id="vel" class="mono">0 rpm</b></div>
+      <div class="kv"><span data-help="Objeto 6064: posição real em contagens do encoder. Na tração só acumula; na direção chega ao alvo.">Posição real (6064)</span><b id="pos" class="mono">0 cnt</b></div>
+      <div class="kv"><span data-help="Objeto 603F: 0 = sem erro. FF01 é um código didático da falha injetada, não um código da MOONS.">Código de erro (603F)</span><b id="err" class="mono">0x0000</b></div>
+      <div class="kv"><span data-help="Objeto 6061: modo que o drive aceitou. Se não bater com o pedido (6060), o modo não é suportado.">Modo exibido (6061)</span><b id="modeD" class="mono">—</b></div>
+      <div class="kv"><span data-help="Bit 10 da statusword. Velocidade: real igual à desejada. Posição: eixo parado no alvo.">Alvo atingido (bit 10)</span><b id="reached">não</b></div>
     </div>
+    <div class="subhead" data-help="b0 pronto para ligar, b1 ligado, b2 operação habilitada, b3 falha, b4 tensão presente, b5 parada rápida (1 = normal), b6 ligação bloqueada, b9 remoto, b10 alvo atingido, b12 setpoint reconhecido (modo posição).">Bits da statusword (verde = 1)</div>
     <div class="bits" id="bits"></div>
+    <div class="subhead" data-help="É o que trafegaria no CAN. COB-ID é o endereço da mensagem (base + nó). O byte menos significativo vai primeiro: controlword 000F e velocidade 1500 viram 0F 00 DC 05 00 00.">Bytes na rede</div>
     <div class="bytes">
       <div><span>PLC → drive</span> <code id="rpdo"></code></div>
       <div><span>drive → PLC</span> <code id="tpdo"></code></div>
@@ -120,16 +129,16 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
   </section>
 
   <section class="card" id="faults">
-    <h2>3 · Falhas para a aula</h2>
-    <button id="fDrive" class="danger">Drive em falha</button>
-    <button id="fNoResp" class="danger">Sem resposta na rede</button>
-    <button id="fNoEn" class="danger">Drive não habilita</button>
-    <button id="fClear" class="ghost">Remover condições de rede/habilitação</button>
+    <h2 data-help="Criam problemas para o aluno diagnosticar no programa do PLC.">3 · Falhas para a aula</h2>
+    <button id="fDrive" data-help="Coloca o drive em Falha (603F = FF01) e o eixo freia. Saia enviando 0080 e refaça a partida." class="danger">Drive em falha</button>
+    <button id="fNoResp" data-help="Simula drive fora da rede (cabo, nó desligado): os TPDOs somem e comandos novos são ignorados. O eixo segue o último alvo." class="danger">Sem resposta na rede</button>
+    <button id="fNoEn" data-help="O drive aceita 0006 e 0007, mas não passa de Ligado para Operação habilitada. No PLC o status fica em 0233." class="danger">Drive não habilita</button>
+    <button id="fClear" data-help="Remove &quot;sem resposta&quot; e &quot;não habilita&quot;. A falha do drive só sai com o reset 0080." class="ghost">Remover condições de rede/habilitação</button>
     <div class="hint">A falha do drive só sai com o reset: envie 0080 (borda de subida do bit 7).</div>
   </section>
 
   <section class="card wide" id="charts">
-    <h2>Gráficos <small>últimos 12 s</small></h2>
+    <h2 data-help="Linha cheia = valor real do drive. Linha tracejada = valor desejado pelo PLC. Mostra os últimos 12 s.">Gráficos <small>últimos 12 s</small></h2>
     <div class="charts">
       <figure><canvas id="cVel" width="560" height="170"></canvas><figcaption>Velocidade: real (azul) e desejada (tracejado), em rpm</figcaption></figure>
       <figure><canvas id="cPos" width="560" height="170"></canvas><figcaption>Posição: real (verde) e desejada (tracejado), em contagens</figcaption></figure>
@@ -137,17 +146,18 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
   </section>
 
   <section class="card" id="cfg">
-    <h2>Parâmetros <span class="pill warn">ESTIMADOS</span></h2>
+    <h2 data-help="Parâmetros do modelo. ESTIMADOS: ainda não vêm do manual da MOONS nem do AMR real. Mudanças valem na hora.">Parâmetros <span class="pill warn">ESTIMADOS</span></h2>
     <p class="hint">Rampas e limites ainda não vêm do AMR real. Edite aqui, ou em <code>src/drive/config.js</code>.</p>
     <div id="cfgFields"></div>
   </section>
 
   <section class="card" id="logCard">
-    <h2>Registro de eventos</h2>
+    <h2 data-help="Cada mudança de estado do drive, com o tempo de simulação em segundos.">Registro de eventos</h2>
     <ol id="log"></ol>
   </section>
 </main>
 <footer>ESA · material didático. Valores de statusword são típicos do CiA 402 e ainda não foram conferidos com o manual da MOONS.</footer>
+<div id="tip" role="tooltip" hidden></div>
 <script>
 (() => {
 // Constantes e máquina de estados CiA 402 (DSP402) de um drive CANopen.
@@ -295,15 +305,15 @@ const ESTIMATED_NOTE =
 
 /** Campos editáveis na tela, com rótulo e unidade. */
 const CONFIG_FIELDS = Object.freeze([
-  { key: 'maxVelocity', label: 'Velocidade máxima', unit: 'rpm' },
-  { key: 'accel', label: 'Aceleração', unit: 'rpm/s' },
-  { key: 'decel', label: 'Desaceleração', unit: 'rpm/s' },
-  { key: 'quickStopDecel', label: 'Parada rápida / falha', unit: 'rpm/s' },
-  { key: 'coastDecel', label: 'Parada por inércia (sem habilitar)', unit: 'rpm/s' },
-  { key: 'profileVelocity', label: 'Velocidade do perfil (modo posição)', unit: 'rpm' },
-  { key: 'countsPerRev', label: 'Contagens por volta', unit: 'cnt' },
-  { key: 'positionMin', label: 'Limite de posição mínimo', unit: 'cnt' },
-  { key: 'positionMax', label: 'Limite de posição máximo', unit: 'cnt' },
+  { key: 'maxVelocity', label: 'Velocidade máxima', unit: 'rpm', help: 'Teto de velocidade. Pedidos acima disso são cortados.' },
+  { key: 'accel', label: 'Aceleração', unit: 'rpm/s', help: 'Quanto a velocidade sobe por segundo ao acelerar. Menor = rampa mais lenta.' },
+  { key: 'decel', label: 'Desaceleração', unit: 'rpm/s', help: 'Quanto a velocidade cai por segundo ao frear em operação.' },
+  { key: 'quickStopDecel', label: 'Parada rápida / falha', unit: 'rpm/s', help: 'Rampa de freio da parada rápida (0002) e da falha. Costuma ser mais forte que a normal.' },
+  { key: 'coastDecel', label: 'Parada por inércia (sem habilitar)', unit: 'rpm/s', help: 'Quando o drive não está habilitado, o eixo para por inércia, bem devagar.' },
+  { key: 'profileVelocity', label: 'Velocidade do perfil (modo posição)', unit: 'rpm', help: 'No modo posição, a velocidade de cruzeiro entre sair e chegar ao alvo.' },
+  { key: 'countsPerRev', label: 'Contagens por volta', unit: 'cnt', help: 'Quantas contagens do encoder valem uma volta do motor. Liga rpm a contagens.' },
+  { key: 'positionMin', label: 'Limite de posição mínimo', unit: 'cnt', help: 'Menor posição aceita. Na direção representa o fim de curso.' },
+  { key: 'positionMax', label: 'Limite de posição máximo', unit: 'cnt', help: 'Maior posição aceita. Na direção representa o fim de curso.' },
 ]);
 
 const common = {
@@ -730,6 +740,7 @@ function buildConfigFields() {
     row.className = 'f';
     const lab = document.createElement('span');
     lab.textContent = `${f.label} (${f.unit})`;
+    if (f.help) lab.append(makeHelp(f.help));
     const inp = document.createElement('input');
     inp.type = 'number';
     inp.value = drive.config[f.key];
@@ -737,6 +748,45 @@ function buildConfigFields() {
     row.append(lab, inp);
     box.append(row);
   }
+}
+
+function makeHelp(text) {
+  const h = document.createElement('span');
+  h.className = 'help'; h.tabIndex = 0; h.setAttribute('role', 'button');
+  h.setAttribute('aria-label', 'Ajuda: ' + text); h.dataset.tip = text; h.textContent = '?';
+  return h;
+}
+
+// Ícones de ajuda: elementos com data-help ganham um "?" com explicação.
+function setupHelp() {
+  for (const el of document.querySelectorAll('[data-help]')) {
+    const icon = makeHelp(el.dataset.help);
+    if (el.tagName === 'LABEL') {
+      const wrap = document.createElement('span');
+      const first = el.firstChild;
+      if (first && first.nodeType === 3) { first.replaceWith(wrap); wrap.append(first, icon); }
+      else el.prepend(wrap, icon);
+    } else if (el.tagName === 'SPAN' && el.parentElement.classList.contains('kv')) el.append(icon);
+    else el.append(icon);
+  }
+  const tip = $('tip');
+  let current = null;
+  const show = (icon) => {
+    current = icon; tip.textContent = icon.dataset.tip; tip.hidden = false;
+    const r = icon.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    let y = r.bottom + 8; if (y + h > window.innerHeight - 8) y = r.top - h - 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  };
+  const hide = () => { current = null; tip.hidden = true; };
+  document.addEventListener('mouseover', (e) => { const i = e.target.closest?.('.help[data-tip]'); if (i) show(i); else if (current) hide(); });
+  document.addEventListener('focusin', (e) => { const i = e.target.closest?.('.help[data-tip]'); if (i) show(i); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('click', (e) => {
+    const i = e.target.closest?.('.help[data-tip]');
+    if (i) { e.preventDefault(); e.stopPropagation(); show(i); } else hide();
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
 }
 
 function init() {
@@ -747,14 +797,17 @@ function init() {
     const o = document.createElement('option'); o.value = v; o.textContent = `${v} · ${label}`; $('mode').append(o);
   }
   const cmds = [
-    [Cmd.SHUTDOWN, 'Pronto para ligar'], [Cmd.SWITCH_ON, 'Ligar'],
-    [Cmd.ENABLE_OPERATION, 'Habilitar operação'], [Cmd.QUICK_STOP, 'Parada rápida'],
-    [Cmd.DISABLE_VOLTAGE, 'Cortar tensão'], [Cmd.FAULT_RESET, 'Reset de falha'],
+    [Cmd.SHUTDOWN, 'Pronto para ligar', 'Shutdown: sai de Ligação bloqueada para Pronto para ligar. Primeiro passo da partida.'],
+    [Cmd.SWITCH_ON, 'Ligar', 'Switch on: de Pronto para Ligado. Potência ligada, eixo ainda sem obedecer.'],
+    [Cmd.ENABLE_OPERATION, 'Habilitar operação', 'Enable operation: de Ligado para Operação habilitada. Só agora o eixo obedece velocidade e posição.'],
+    [Cmd.QUICK_STOP, 'Parada rápida', 'Freia o eixo com a rampa de parada rápida e termina em Ligação bloqueada.'],
+    [Cmd.DISABLE_VOLTAGE, 'Cortar tensão', 'Disable voltage: corta a tensão e o eixo para por inércia, devagar.'],
+    [Cmd.FAULT_RESET, 'Reset de falha', 'Só funciona na borda de subida do bit 7 e com o drive em falha. Depois refaça a partida.'],
   ];
-  for (const [v, label] of cmds) {
+  for (const [v, label, help] of cmds) {
     const b = document.createElement('button');
     const c = document.createElement('code'); c.textContent = v.toString(16).toUpperCase().padStart(4, '0');
-    b.append(c, label);
+    b.append(c, label, makeHelp(help));
     b.addEventListener('click', () => setCw(v));
     $('cmds').append(b);
   }
@@ -782,6 +835,7 @@ function init() {
   toggle('fNoEn', FaultKind.WONT_ENABLE);
   $('fClear').addEventListener('click', () => drive.clearConditions());
 
+  setupHelp();
   newDrive('traction');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
   render();
