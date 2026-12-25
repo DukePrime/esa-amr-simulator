@@ -124,7 +124,7 @@ try {
           $lastPost = Get-Date
           if (-not $linked) { $linked = $true; Write-Host "  Página conectada." -ForegroundColor Green }
           Send-Json $ctx 200 @{ qb = @([int]$qb1, [int]$qb2); ib = @(($sw -band 0xFF), (($sw -shr 8) -band 0xFF)); plc = "$($inst.OperatingState)"; instance = $inst.Name } $origin
-          $line = ("PLC->drive cw={0:X4} (QB1={1:X2} QB2={2:X2})   drive->PLC sw={3:X4} (IB1={4:X2} IB2={5:X2}){6}" -f (($qb2 -shl 8) -bor $qb1), $qb1, $qb2, $sw, ($sw -band 0xFF), (($sw -shr 8) -band 0xFF), $(if ($null -eq $msg.sw) { '  [drive sem resposta]' } else { '' }))
+          $line = ("PLC->drive cw={0:X4} (QB1={1:X2} QB2={2:X2})   drive->PLC sw={3:X4} (IB1={4:X2} IB2={5:X2}){6}" -f (([int]$qb2 -shl 8) -bor [int]$qb1), $qb1, $qb2, $sw, ($sw -band 0xFF), (($sw -shr 8) -band 0xFF), $(if ($null -eq $msg.sw) { '  [drive sem resposta]' } else { '' }))
           if ($line -ne $lastLine) { $lastLine = $line; Write-Host ("  {0}  {1}" -f (Get-Date -Format 'HH:mm:ss'), $line) }
         }
         else { Send-Json $ctx 404 @{ error = 'não existe' } $origin }
