@@ -159,4 +159,4 @@ Nesta etapa o TIA **não foi acessado**, então não há prints dele (todos os p
 
 ## 9. Próximas etapas
 2. ~~Os quatro drives (TL1 a TL4) juntos.~~ **Feita em 25/12/2026** (em revisão, ver acima).
-3. Ligação com o PLC pelo PLCSIM Advanced (V7.0 Upd1 instalado; o PLCSIM V20 Upd2 não serve para isso).
+3. Ligação com o PLC pelo PLCSIM Advanced (V8.0 Upd1 instalado; o PLCSIM V20 Upd2 não serve para isso).

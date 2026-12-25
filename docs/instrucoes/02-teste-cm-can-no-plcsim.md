@@ -11,7 +11,7 @@ Saber se um módulo ET 200SP CM CAN (6ES7137-6EA00-0BA0) aparece e se comporta n
 3. Adicionar à direita da CPU um módulo **CM CAN** (6ES7137-6EA00-0BA0).
 4. Compilar o hardware e o software. Anotar erros e avisos.
 5. Iniciar a simulação (**PLCSIM V20**), carregar e colocar em RUN. Anotar mensagens como "cannot be simulated" ou "not compiled for the selected device".
-6. Repetir com **PLCSIM Advanced V7.0** (criar a instância virtual, carregar, RUN).
+6. Repetir com **PLCSIM Advanced (V8.0 Upd1 no PC; corrigido em 25/12/2026)** (criar a instância virtual, carregar, RUN).
 7. Com o PLC em RUN, abrir a tabela de observação nos endereços de I/O do CM CAN e anotar se os endereços existem e se mudam.
 8. (Opcional) Importar o bloco de configuração `ET200SPCM_CANConfig_Selettra_2026-12-24.scl`, chamar com um DB de configuração e verificar se o `WRREC` termina com `DONE`.
 
@@ -31,7 +31,7 @@ Para cada passo: ok ou erro, texto da mensagem, versão do PLCSIM usada e data. 
 - Catálogo: o Open Controller de hardware fica em `PC systems > SIMATIC S7 Open Controller > ET 200SP Open Controller > CPU 1515SP PC F`; usado `6ES7 677-2SBx2-0xB0`, V20.8.
 - O CM CAN (`6ES7 137-6EA00-0BA0`, V1.2) só encaixou no slot de rack `1002` (rótulo "2"); os slots 2–32 são do PC e recusam o módulo.
 - Compilação de hardware: 1 erro ("The operating mode has not yet been determined") + 4 avisos (download completo, nível de proteção, sub-rede). O erro indica que o modo de operação do CM CAN ainda precisa ser configurado.
-- Próximo: definir o modo do CM CAN, compilar software, iniciar no PLCSIM V20 e no PLCSIM Advanced V7.0 e registrar o resultado.
+- Próximo: definir o modo do CM CAN, compilar software, iniciar no PLCSIM V20 e no PLCSIM Advanced (V8.0 Upd1 no PC; corrigido em 25/12/2026) e registrar o resultado.
 
 ### Atualização 24/12/2026 14:48
 
