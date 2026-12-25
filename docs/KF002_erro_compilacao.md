@@ -16,4 +16,7 @@ Avisos (não bloqueiam): download completo necessário; COB ID sem PDO de recep�
 4. NÃO usar "Protect this project" (irreversível; o -KF001 compila sem isso).
 
 ## Status
-Compilação de 13:09:22 (anterior à senha). Próximo passo: definir a senha e recompilar; aguardando confirmação do usuário no TIA Portal.
+- VALIDADO (13:15:56): senha dos dados confidenciais definida; os 2 erros originais sumiram.
+- Resta 1 erro: Software PLC_2 > Users and roles: "At least one user must have the following runtime right: Full a..." (cortado). Os 3 avisos seguem iguais.
+- Caminhos (ainda não testados; a Siemens não confirmou a mensagem em busca rápida): (a) desativar o controle de acesso da CPU só neste projeto de teste (recomendado); (b) criar em Security settings > Users and roles um usuário com papel que tenha o direito de runtime "Full access" no Software PLC_2.
+- Próximo passo: aplicar um caminho, recompilar e confirmar.
