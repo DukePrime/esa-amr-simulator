@@ -51,3 +51,14 @@ Critério: "carregou" = download OK + Software PLC_2 em RUN. "Simula" = o CANope
 5. Registrar print de cada passo.
 Aprovado: Manager Operational, sem erro no buffer e valores de PDO respondendo. Reprovado/inconclusivo: módulo só aparece sem falha mas sem tráfego; aí o simulador pode não emular o hardware CAN e o teste fica restrito à lógica.
 Aviso conhecido: "This COB ID is not assigned to a valid receive PDO" (COB ID sem PDO de recepção válido) deve ser revisto se não houver tráfego.
+
+## Resultado do diagnóstico online do -KF002.70 (16:43)
+- Online & diagnostics: "Module exists. OK", sem mensagens em Standard diagnostics; Local modules verde. Marcas laranja em Safety Administration e no nível da CPU (causa não verificada).
+- LIMITE: isso prova só que o PLC simulado aceita o módulo. NÃO prova comunicação CANopen simulada (não há drive e nada é acusado).
+
+## Próximo teste: simular o drive pelos endereços de I/O
+1. No TIA, Device configuration > -KF002.70 > Properties > I/O addresses / PDO mapping: anotar endereços de entrada (TPDO do drive, p.ex. statusword) e saída (RPDO, p.ex. controlword).
+2. No PLCSIM (tabela SIM): escrever a statusword nos endereços de entrada; no TIA, observar numa watch table se o programa lê o mesmo valor.
+3. Fazer o PLC escrever a controlword; ver o valor nas saídas na tabela SIM do PLCSIM.
+4. Critério: valor escrito aparece no outro lado nos dois sentidos. Se sim, o ESA pode fazer o papel dos drives por esses endereços.
+Pendente: confirmar na documentação Siemens (CANopen V20 / PLCSIM Advanced) o suporte de simulação do módulo. Busca rápida não confirmou; não assumir.
