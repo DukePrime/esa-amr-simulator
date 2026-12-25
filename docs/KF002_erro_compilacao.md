@@ -67,3 +67,10 @@ Pendente: confirmar na documentação Siemens (CANopen V20 / PLCSIM Advanced) o 
 Entradas %IB0..%IB15, saídas %QB0..%QB15, atualização automática. Print não mostra onde ficam status/controle. Teste planejado em %IW14/%QW14 (fim da faixa) NÃO é o mapeamento confirmado do drive.
 Documentação consultada (CANopen DOC V20, 109479771): trata de S7-1200 com CM CANopen e não descreve a divisão dos bytes nem PLCSIM. Única pista aplicável: a aba "Process Image" (CANopen Manager) mostra para quais endereços os PDOs são enviados. Usar essa aba para achar os bytes certos. Suporte de PLCSIM/PLCSIM Advanced ao módulo: sem confirmação.
 Pendente: script de API do PLCSIM Advanced, só se for esse o simulador (aguardando resposta do usuário).
+
+## Verificação no PC (16:5x)
+- Simulador: PLCSIM V20 (não Advanced). Em execução: plcsim.exe, S7PLCSIMV20, VplcHost64. Ethernet 5 = "Siemens PLCSIM Virtual Ethernet Adapter" (192.168.73.100/24). Software PLC_2 é controlador de software virtual, não CLP físico. Ressalva: ping e S7 (porta 102) a 192.168.73.1 falham a partir do PC; a confirmação válida é a do TIA online/PLCSIM.
+- Watch table "Teste_CAN" criada vazia no Software PLC_2, só offline; Openness não adiciona linhas (%IW14/%QW14 devem ser adicionadas na interface). Projeto não salvo (TIA online bloqueia Save): tabela só em memória até Ctrl+S/desconectar.
+- Módulo -KF002.70: Input 0 tamanho 128 / Output 0 tamanho 128 (coerente com %IB0-15/%QB0-15).
+- Nada escrito em %IW14/%QW14; sem download.
+- Passo 4 pendente: listas Transmit/Receive PDO do CANopen Manager (print necessário).
