@@ -103,6 +103,15 @@
     <div class="hint">Comandos só valem com os drives em <b>Operação habilitada</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção e distância entre eixos são <b>estimados</b>.</div>
   </section>
 
+  <section class="card wide" id="view3d">
+    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. Modelo simplificado feito de formas básicas, inspirado em um conjunto roda + motor de tração + motor de direção; não é o CAD real do AMR nem o GLB.">5 · Vista 3D <small>modelo simplificado · arraste para girar, roda do mouse aproxima</small></h2>
+    <div class="v3row">
+      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso (traseiras passivas, módulo na frente)</figcaption></figure>
+      <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo de tração e direção: a engrenagem gira com a direção (TL2) e a roda rola com a tração (TL1)</figcaption></figure>
+    </div>
+    <div class="hint" id="v3msg">Comandos pelo quadro 4. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
+  </section>
+
   <section class="card wide" id="charts">
     <h2 data-help="Linha cheia = valor real do drive. Linha tracejada = valor desejado pelo PLC. Mostra os últimos 12 s.">Gráficos <small>últimos 12 s</small></h2>
     <div class="charts">
@@ -124,6 +133,7 @@
 </main>
 <footer>ESA · material didático. Valores de statusword são típicos do CiA 402 e ainda não foram conferidos com o manual da MOONS.</footer>
 <div id="tip" role="tooltip" hidden></div>
+<script src="../vendor/three.min.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

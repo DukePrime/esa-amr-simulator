@@ -58,3 +58,10 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 .vctl button{display:block;width:100%;margin-bottom:8px;text-align:left}
 .vctl button.primary{text-align:center}
 @media(max-width:1000px){.vrow{grid-template-columns:1fr}}
+
+.v3row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cv3{position:relative;height:420px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0e141b}
+.cv3 canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
+.cv3 .ov{cursor:grab}
+@media(max-width:1000px){.v3row{grid-template-columns:1fr}}
+.cv3 canvas.ov{background:transparent}

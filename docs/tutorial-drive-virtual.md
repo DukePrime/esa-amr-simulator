@@ -53,6 +53,15 @@ Como usar: clique **Partida dos dois drives**, mova **Velocidade da tração** (
 
 **É um desenho simplificado**, não o 3D real. Os modelos 3D reais já existem na pasta do projeto (drives MOONS em `esa-entrada/moons/*.glb` e o AMR completo em `SL250905 ... Durr.glb`, de 67 MB); usá-los fica para uma etapa 3D, extraindo só o conjunto de roda, tração e direção. Medidas **estimadas** do módulo: roda de 0,2 m, redução 10:1, ±50000 cnt = ±90° na direção, 1,2 m entre eixos (editáveis em *Parâmetros*).
 
+### Vista 3D (quadro 5)
+Duas vistas 3D, animadas pelos mesmos drives (arraste para girar a câmera, roda do mouse aproxima):
+- **Chassi em transparente** (estilo raio-X) andando no piso, com duas rodas traseiras passivas e o módulo na frente, mais o rastro.
+- **Módulo de tração e direção**, com rótulos: motor de direção (TL2), engrenagem de direção, sensor de ângulo da roda, fim de curso do ângulo, motor de tração (TL1) e roda. A engrenagem grande gira com o ângulo de direção, o pinhão e o sensor giram junto, e a roda rola com a velocidade real. Os rótulos dos motores ficam verdes em Operação habilitada, vermelhos em falha e cinza fora disso.
+
+![Vista 3D](img/07-vista-3d.png)
+
+**É um modelo simplificado**, feito de formas básicas a partir de uma imagem de referência do tipo de conjunto (roda + motor de tração + motor de direção com engrenagem, sensor de ângulo e fim de curso). Não é o CAD do AMR nem o GLB, e o arranjo dos componentes não foi confirmado no projeto mecânico. Usa three.js (licença MIT, em `vendor/`), embutido no arquivo único; funciona sem internet. Sem WebGL, a tela avisa e as vistas 2D continuam.
+
 ### Tração em rampa
 Aceleração estimada de 1500 rpm/s: com alvo de 1500 rpm, a velocidade real sobe em linha reta (azul) atrás do alvo (tracejado).
 
@@ -122,6 +131,8 @@ src/drive/virtual-drive.js  o drive: setControl(), step(dt), outputs, falhas
 src/drive/config.js         parâmetros estimados (tração e direção)
 src/drive/pdo.js            bytes dos PDOs (ponte para a etapa 3)
 src/amr/drive-module.js     módulo: drive de tração + drive de direção + cinemática da roda
+vendor/three.min.js         three.js r149 (MIT) para as vistas 3D
+ui/view3d.js                modelo 3D simplificado do módulo e do chassi
 ui/                         tela; dist/ = arquivo único para duplo clique
 tests/                      40 testes (node --test)
 scripts/                    build, servidor e geração dos prints

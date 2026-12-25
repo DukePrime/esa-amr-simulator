@@ -3,6 +3,7 @@ import { FaultKind } from '../src/drive/virtual-drive.js';
 import { PRESETS, CONFIG_FIELDS } from '../src/drive/config.js';
 import { DriveModule, FIELDS_MODULE } from '../src/amr/drive-module.js';
 import { drawWheel, drawFloor } from './vehicle-view.js';
+import { createModuleView, createChassisView } from './view3d.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
 import { cobId, encodeRpdo, buildTpdos } from '../src/drive/pdo.js';
 
@@ -15,6 +16,8 @@ const HISTORY_S = 12;
 let amr; // módulo: tração + direção
 let drive; // drive selecionado na tela
 let trail = [];
+let view3 = null; // vistas 3D (null se o navegador não tiver WebGL)
+const appStateColor = (st) => (st === 'OPERATION_ENABLED' ? '#3ddc84' : st === 'FAULT' ? '#ff5c5c' : st === 'QUICK_STOP_ACTIVE' ? '#f5b942' : '#8fa1b5');
 let lastTrail = 0;
 let speed = 1;
 let paused = false;
@@ -198,6 +201,13 @@ function init() {
     next();
   });
 
+  try {
+    if (typeof THREE === 'undefined') throw new Error('three.js não carregou');
+    view3 = { chassis: createChassisView($('g3c'), $('g3co')), module: createModuleView($('g3m'), $('g3mo')) };
+  } catch (e) {
+    $('v3msg').textContent = 'Vista 3D indisponível neste navegador (WebGL): ' + e.message + '. As vistas 2D continuam funcionando.';
+  }
+
   setupHelp();
   selectDrive('traction');
   setInterval(() => { if (!paused) advance(0.02 * speed); render(); }, 20);
@@ -225,6 +235,12 @@ function renderVehicle() {
     tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual,
   });
   drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, angleDeg: amr.steerAngleDeg, cfg: amr.config, trail });
+  if (view3) {
+    try {
+      view3.chassis.render({ pose: amr.pose, angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, cfg: amr.config, trail });
+      view3.module.render({ angleDeg: amr.steerAngleDeg, rollRad: amr.rollAngle, colors: { traction: appStateColor(tr.state), steering: appStateColor(st.state) } });
+    } catch (e) { view3 = null; $('v3msg').textContent = 'Vista 3D desativada por erro: ' + e.message; }
+  }
   $('qvOut').textContent = `${$('qv').value} rpm`;
   $('qaOut').textContent = `${$('qa').value}°`;
   $('vInfo').textContent = `Roda: ${amr.steerAngleDeg.toFixed(1)}° · ${amr.wheelSpeedMps.toFixed(2)} m/s`;

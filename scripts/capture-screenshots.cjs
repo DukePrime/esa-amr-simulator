@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const out = (n) => path.join(root, 'docs/img', n);
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -59,8 +59,9 @@ const out = (n) => path.join(root, 'docs/img', n);
   await adv(0.1);
   await page.evaluate(() => { const a = window.esa.amr; for (const cw of [6, 7, 15]) { a.traction.setControl({ controlWord: cw }); a.steering.setControl({ controlWord: cw }); window.esa.advance(0.1); } });
   await page.evaluate(() => { window.esa.setSlider('qv', 600); window.esa.setSlider('qa', 30); });
-  await adv(8);
+  await adv(6);
   await page.locator('#vehicle').screenshot({ path: out('06-modulo-curva.png') });
+  await page.locator('#view3d').screenshot({ path: out('07-vista-3d.png') });
   await page.evaluate(() => window.esa.setSlider('qa', 0));
   await adv(3);
 
