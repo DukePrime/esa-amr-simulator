@@ -29,6 +29,11 @@ try {
   Write-Host "Instância $($inst.Name): $($inst.OperatingState)"
   if ("$($inst.OperatingState)" -ne 'Run') { throw 'A CPU não está em RUN.' }
 
+  # A API só lê variáveis por nome depois de atualizar a lista de tags da instância (erro -47 NotUpToDate).
+  # UpdateTagList só LÊ a lista de símbolos do programa carregado; não muda o estado da CPU.
+  try { $inst.UpdateTagList() } catch { $inst.UpdateTagList([Siemens.Simatic.Simulation.Runtime.ETagListDetails]::IOMDB, $true) }
+  Write-Host 'Lista de tags atualizada.'
+
   # Nome simbólico das variáveis; tenta com aspas (formato TIA) e sem
   function Tag($n) { '"DB_Partida_TL1".' + $n }
   function Rd-Int($n) { try { return [int]$inst.ReadInt16((Tag $n)) } catch { return [int]$inst.ReadInt16('DB_Partida_TL1.' + $n) } }
