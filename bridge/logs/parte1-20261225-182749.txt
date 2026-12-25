@@ -56,3 +56,5 @@ SerializationVersion: 1.1.0.1
 [6] Eco contÃ­nuo: %QB1/%QB2 (PLC -> mÃ³dulo) copiados para %IB1/%IB2. Ctrl+C para parar.
   Para ver mudar, altere %QB1/%QB2 no PLC (tabela de observaÃ§Ã£o no TIA).
   18:27:50  QB1=00 QB2=00  ->  IB1=00 IB2=00  eco OK
+  18:31:13  QB1=01 QB2=00  ->  IB1=01 IB2=00  eco OK
+  18:31:44  QB1=00 QB2=00  ->  IB1=00 IB2=00  eco OK
