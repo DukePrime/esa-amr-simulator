@@ -14,4 +14,4 @@
 4. Sem a ponte: abrir `drive-virtual.html` e clicar em **Carregar modelo (.glb)** no quadro 5, escolhendo `amr-leve.glb`.
 5. Conferir: marcar **Corpo transparente (ver rodas e direção)**. A roda motriz aparece em azul e a roda em laranja. Com ângulo positivo o módulo gira para a esquerda; com velocidade, a marca amarela da roda gira. Também dá para arrastar a câmera e olhar por baixo.
 
-**Teste registrado (26/12/2026):** primeira versão no PC com `AMR_Test`: modelo carregado, 4 drives em operação, 29,8° e 100 rpm. Versão corrigida: conferida só em render local (direção ±30° e roda certas), `npm test` 60 passam; falta instalar no PC e o usuário confirmar.
+**Teste registrado (26/12/2026):** primeira versão no PC com `AMR_Test`: modelo carregado, 4 drives em operação, 29,8° e 100 rpm. Versão corrigida: instalada no PC, carrega e fica transparente; direção ±30° e roda conferidas só em render local. Falta conferir o movimento no PC e a confirmação do usuário. `npm test`: 60 passam.
