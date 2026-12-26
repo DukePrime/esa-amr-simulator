@@ -154,14 +154,14 @@ export function createModuleView(canvas, overlay) {
     ['sensor', () => 'BS: encoder de direção', 'right', 0.27, 'neutral'], ['tractionMotor', () => 'MA: motor de tração', 'right', 0.75, 'traction'],
   ];
   const slotsReais = [
-    ['bgE', () => 'BG: fim de curso esquerdo', 'left', 0.1, 'neutral'], ['motorDir', () => 'Motor de direção', 'left', 0.62, 'steering'],
-    ['wheel', () => 'Roda de tração', 'left', 0.9, 'neutral'], ['bgD', () => 'BG: fim de curso direito', 'right', 0.1, 'neutral'],
+    ['bgD', () => 'BG: fim de curso direito', 'left', 0.1, 'neutral'], ['motorDir', () => 'Motor de direção', 'left', 0.62, 'steering'],
+    ['wheel', () => 'Roda de tração', 'left', 0.9, 'neutral'], ['bgE', () => 'BG: fim de curso esquerdo', 'right', 0.1, 'neutral'],
     ['gear', () => 'Engrenagem de direção', 'right', 0.25, 'neutral'], ['bs', () => 'BS: encoder de direção', 'right', 0.55, 'neutral'],
     ['ma', () => 'MA: motor de tração, encoder interno', 'right', 0.9, 'traction'],
   ];
   // pontos no referencial do conjunto real, em metros (lidos do CAD motor.glb). Motor de direção: posição marcada pelo usuário.
-  // Esquerdo/direito dos fins de curso: como aparecem no desenho de referência (visto do lado do motor de tração).
-  const pontosReais = { gear: [0.11, 0.265, 0], motorDir: [-0.095, 0.15, -0.125], bs: [-0.095, 0.185, 0.12], wheel: [0.03, 0.012, 0.03], bgE: [-0.023, 0.21, -0.087], bgD: [0.023, 0.21, -0.087], ma: [0, 0.1, 0.2] };
+  // Esquerdo/direito dos fins de curso: definidos pelo usuário (26/12/2026).
+  const pontosReais = { gear: [0.11, 0.265, 0], motorDir: [-0.095, 0.15, -0.125], bs: [-0.095, 0.185, 0.12], wheel: [0.03, 0.012, 0.03], bgE: [0.023, 0.21, -0.087], bgD: [-0.023, 0.21, -0.087], ma: [0, 0.1, 0.2] };
   let real = null; // conjunto real (nó ESA_Motor do modelo leve), quando carregado
   const qz = new THREE.Quaternion(), eixoZ = new THREE.Vector3(0, 0, 1);
   return {

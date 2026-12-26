@@ -24,5 +24,5 @@ Depois do `prepara-glb.mjs`, rodar `node scripts/prepara-motor.mjs "<motor.glb>"
 Legenda informada pelo usuário: **BG** fins de curso direito e esquerdo; **BS** encoder de direção (não é acoplado ao motor); **MA** motor de tração, com encoder interno. A posição do **motor de direção** foi marcada pelo usuário na tela (conjunto do pinhão oposto ao do BS).
 
 - Confirmado pelo CAD e pelas imagens de referência: a forma do conjunto.
-- Hipótese: BS no conjunto do outro pinhão (por eliminação e pelo desenho de referência); qual fim de curso é o esquerdo e qual o direito (usado o desenho de referência, visto do lado do motor de tração).
+- Hipótese: BS no conjunto do outro pinhão (por eliminação e pelo desenho de referência); os lados esquerdo e direito dos fins de curso são os indicados pelo usuário (inverso do que se vê na vista inicial).
 - Decisão de projeto: cores ilustrativas; o conjunto inteiro gira com a direção (no AMR real parte do topo pode ser fixa no chassi); o anel de envelope de giro do CAD foi removido.
