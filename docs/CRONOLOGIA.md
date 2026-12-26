@@ -50,6 +50,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 (Brasília) | **Segundo print (Heartbeat do M1, -KF001.70):** intervalo 100 ms, receptor Manager (Node ID 1), monitoração 250 ms. Registrado em `docs/06-dados-reais-amr-can.md` (4c) | `docs/img/17-tia-amr-kf001-70-m1-heartbeat.png` | Em revisão |
 | 26/12/2026 (Brasília) | **Terceiro print (nó M2, -KF001.70):** mesmo EDS Moons, Node ID 3, Loose configuration. Registrado em `docs/06-dados-reais-amr-can.md` (4d) | `docs/img/18-tia-amr-kf001-70-m2-node.png` | Em revisão |
 | 26/12/2026 (Brasília) | **Quarto print (nó M3, -KF001.70):** mesmo EDS Moons, Node ID 4, Loose configuration. Registrado em `docs/06-dados-reais-amr-can.md` (4e) | `docs/img/19-tia-amr-kf001-70-m3-node.png` | Em revisão |
+| 26/12/2026 (Brasília) | **Quinto print (nó M4, -KF001.70):** Node ID 5. Node IDs do módulo: Manager 1, M1 2, M2 3, M3 4, M4 5. Registrado em `docs/06-dados-reais-amr-can.md` (4f). Faltam baud rate e PDOs | `docs/img/20-tia-amr-kf001-70-m4-node.png` | Em revisão |
 
 ## Estado em 24/12/2026
 

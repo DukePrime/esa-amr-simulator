@@ -72,10 +72,18 @@ Lido no print (**C**, fonte: print do usuário): M2 usa o mesmo EDS "MDB CANopen
 
 Lido no print (**C**, fonte: print do usuário): M3 usa o mesmo EDS (Moons "MDB CANopen Drive"); **Node ID 4**; "mandatory" e "No NMT / Layer 2 slave" desmarcados; "Loose configuration" marcado. Até aqui: Manager = 1, M1 = 2, M2 = 3, M3 = 4 (M4 pendente; 5 é **H**).
 
+## 4f. Print do TIA — nó M4 (-KF001.70), 26/12/2026
+
+![M4 no -KF001.70](img/20-tia-amr-kf001-70-m4-node.png)
+
+Lido no print (**C**, fonte: print do usuário): M4 usa o mesmo EDS (Moons "MDB CANopen Drive"); **Node ID 5**; "mandatory" e "No NMT / Layer 2 slave" desmarcados; "Loose configuration" marcado.
+
+**Resumo dos Node IDs do -KF001.70 (C, prints 4b–4f):** Manager = 1, M1 = 2, M2 = 3, M3 = 4, M4 = 5. Os quatro nós usam o mesmo EDS. Ainda **H** (não confirmado): M1–M4 = TL1–TL4.
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
 1. Baud rate da rede CAN de cada módulo (.70, .71).
-2. Node ID de cada drive (TL1–TL8), do Götting BG20, dos encoders BS1–BS6 e da bateria.
+2. Node ID de TL5–TL8 (-KF001.71), do Götting BG20, dos encoders BS1–BS6 e da bateria (M1–M4 do -KF001.70 já lidos: 2, 3, 4, 5).
 3. COB-IDs/mapeamento dos PDOs (RPDO/TPDO) de cada nó, e o EDS usado.
 4. Heartbeat/Node guarding e tempos de ciclo.
 5. Confirmar se 1024 é bits (128 bytes) ou bytes.
