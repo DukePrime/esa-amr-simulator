@@ -128,6 +128,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 18:31 (Brasília) | Roda ampliada no estilo transparente e ícone "Caranguejo" | Pedido do usuário: módulo de direção do CAD visto de cima, girando com o drive; ícones renomeados para Caranguejo, Curva e Livre. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 18:35 (Brasília) | Ícones pelo movimento e vista superior no quadro da roda | Pedido do usuário: ícones mostram o que o veículo faz (lado, curva, rodas independentes); o módulo ampliado deu lugar à vista superior do AMR com as duas rodas. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 18:44 (Brasília) | Vista superior do quadro da roda com a frente para cima | Pedido do usuário. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
+| 26/12/2026 18:55 (Brasília) | Merge do PR 10 | Usuário: "ok faça um merge". Movimento pela lógica original e novo painel na `main` | Validado |
 
 ## Estado em 24/12/2026
 
