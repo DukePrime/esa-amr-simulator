@@ -15,3 +15,14 @@
 5. Conferir: marcar **Corpo transparente (ver rodas e direção)**, logo abaixo do título do quadro 5. A roda motriz aparece em azul e a roda em laranja. Com ângulo positivo o módulo gira para a esquerda; com velocidade, a marca amarela da roda gira. Também dá para arrastar a câmera e olhar por baixo.
 
 **Teste registrado (26/12/2026):** primeira versão no PC com `AMR_Test`: modelo carregado, 4 drives em operação, 29,8° e 100 rpm. Versão corrigida no PC (26/12, `AMR_Test`): direção ±30° e 100 rpm, módulo gira com o ângulo e a marca da roda muda entre prints. Sentido conferido no PC: ângulo positivo vira a roda para a esquerda. Paralamas fixos: uma comparação de prints indica que sim; falta o usuário confirmar a olho. `npm test`: 60 passam.
+
+## Conjunto de tração e direção (quadro do módulo)
+
+Fonte: `D:\! Selettra IA\ESA\09_Simulacao_3D\Modelos_3D\motor.glb` (CAD do TZ08-D15S04-FS).
+Depois do `prepara-glb.mjs`, rodar `node scripts/prepara-motor.mjs "<motor.glb>"`, que acrescenta o nó `ESA_Motor` ao `amr-leve.glb`.
+
+Legenda informada pelo usuário: **BG** fins de curso direito e esquerdo; **BS** encoder de direção (não é acoplado ao motor); **MA** motor de tração, com encoder interno. A posição do **motor de direção** foi marcada pelo usuário na tela (conjunto do pinhão oposto ao do BS).
+
+- Confirmado pelo CAD e pelas imagens de referência: a forma do conjunto.
+- Hipótese: BS no conjunto do outro pinhão (por eliminação e pelo desenho de referência); os lados esquerdo e direito dos fins de curso são os indicados pelo usuário; a vista inicial é a do lado dos sensores, em que o esquerdo aparece à esquerda.
+- Decisão de projeto: cores ilustrativas; o conjunto inteiro gira com a direção (no AMR real parte do topo pode ser fixa no chassi); o anel de envelope de giro do CAD foi removido.

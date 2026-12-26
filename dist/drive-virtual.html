@@ -212,7 +212,7 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
   </section>
 
   <section class="card wide" id="view3d">
-    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
+    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado. Com o arquivo carregado, o quadro do módulo mostra o CAD do conjunto de tração e direção; as cores são ilustrativas.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
     <label class="hint" style="display:inline-block;cursor:pointer;font-weight:bold"><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label>
     <div class="v3row">
       <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima</figcaption></figure>
@@ -1463,6 +1463,30 @@ const label = (ctx, x, y, text, color, side) => {
   return { edgeX: side === 'left' ? bx + w : bx, y };
 };
 
+/** Escolhe lado e altura das legendas pela posição das peças na tela, sem as linhas se cruzarem.
+ *  itens: [{ ax, ay, w }] (ponto na peça e largura da caixa). Devolve cópias com side e y. */
+function posicionarLegendas(itens, W, H, margem) {
+  const porX = [...itens].sort((a, b) => a.ax - b.ax);
+  const meio = Math.ceil(porX.length / 2);
+  const out = [];
+  for (const [side, lista] of [['left', porX.slice(0, meio)], ['right', porX.slice(meio)]]) {
+    lista.sort((a, b) => a.ay - b.ay);
+    const col = lista.map((it, i) => ({ ...it, side, y: H * (lista.length > 1 ? 0.1 + (0.8 * i) / (lista.length - 1) : 0.5) }));
+    const x = (l) => (side === 'left' ? margem + l.w : W - margem - l.w);
+    const giro = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+    const cruzam = (a, b) => giro(x(a), a.y, a.ax, a.ay, x(b), b.y) * giro(x(a), a.y, a.ax, a.ay, b.ax, b.ay) < 0
+      && giro(x(b), b.y, b.ax, b.ay, x(a), a.y) * giro(x(b), b.y, b.ax, b.ay, a.ax, a.ay) < 0;
+    for (let volta = 0, mudou = true; mudou && volta < 20; volta++) { // troca as alturas de cada par que se cruza
+      mudou = false;
+      for (let i = 0; i < col.length; i++) for (let j = i + 1; j < col.length; j++) {
+        if (cruzam(col[i], col[j])) { [col[i].y, col[j].y] = [col[j].y, col[i].y]; mudou = true; }
+      }
+    }
+    out.push(...col);
+  }
+  return out;
+}
+
 /** Vista de perto do módulo, com rótulos como no desenho de referência. */
 function createModuleView(canvas, overlay) {
   const orbit = { az: 2.45, el: 0.33, dist: 1.6, min: 0.7, max: 3.5 };
@@ -1472,30 +1496,61 @@ function createModuleView(canvas, overlay) {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(0.75, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x232c38, roughness: 1 }));
   floor.position.y = -0.002; v.scene.add(floor);
   const ctx = overlay.getContext('2d');
-  const tmp = new THREE.Vector3();
-  const slots = [
-    ['gear', () => 'Engrenagem de direção', 'left', 0.12, 'neutral'], ['steerMotor', (n) => `Motor de direção (${n.steering})`, 'left', 0.45, 'steering'],
-    ['wheel', () => 'Roda de tração', 'left', 0.85, 'neutral'], ['limit', () => 'Fim de curso do ângulo', 'right', 0.1, 'neutral'],
-    ['sensor', () => 'Sensor de ângulo da roda', 'right', 0.27, 'neutral'], ['tractionMotor', (n) => `Motor de tração (${n.traction})`, 'right', 0.75, 'traction'],
+  const tmp = new THREE.Vector3(), eixoY = new THREE.Vector3(0, 1, 0);
+  // [ponto, texto, drive que dá a cor]; o lado e a altura de cada legenda saem da posição da peça na tela. BG, BS e MA seguem a legenda do conjunto real.
+  const slotsSimples = [
+    ['gear', () => 'Engrenagem de direção', 'neutral'], ['steerMotor', () => 'Motor de direção', 'steering'],
+    ['wheel', () => 'Roda de tração', 'neutral'], ['limit', () => 'BG: fins de curso direito e esquerdo', 'neutral'],
+    ['sensor', () => 'BS: encoder de direção', 'neutral'], ['tractionMotor', () => 'MA: motor de tração', 'traction'],
   ];
+  const slotsReais = [
+    ['bgE', () => 'BG: fim de curso esquerdo', 'neutral'], ['motorDir', () => 'Motor de direção', 'steering'],
+    ['wheel', () => 'Roda de tração', 'neutral'], ['bgD', () => 'BG: fim de curso direito', 'neutral'],
+    ['gear', () => 'Engrenagem de direção', 'neutral'], ['bs', () => 'BS: encoder de direção', 'neutral'],
+    ['ma', () => 'MA: motor de tração, encoder interno', 'traction'],
+  ];
+  // pontos no referencial do conjunto real, em metros (lidos do CAD motor.glb). Motor de direção: posição marcada pelo usuário.
+  // Esquerdo/direito dos fins de curso: definidos pelo usuário (26/12/2026), na vista inicial (câmera do lado dos pinos).
+  const pontosReais = { gear: [0.11, 0.265, 0], motorDir: [-0.095, 0.15, -0.125], bs: [-0.095, 0.185, 0.12], wheel: [0.03, 0.012, 0.03], bgE: [0.023, 0.21, -0.087], bgD: [-0.023, 0.21, -0.087], ma: [0, 0.1, 0.2] };
+  let real = null; // conjunto real (nó ESA_Motor do modelo leve), quando carregado
+  const qz = new THREE.Quaternion(), eixoZ = new THREE.Vector3(0, 0, 1);
   return {
+    /** Troca o desenho simplificado pelo conjunto real (nó ESA_Motor, em mm). */
+    usarModelo(grupo) {
+      if (real) v.scene.remove(real.root);
+      grupo.scale.setScalar(0.001);
+      v.scene.add(grupo); mod.root.visible = false;
+      const luz = new THREE.DirectionalLight(0xffffff, 0.6); luz.position.set(-1, 2, -3); v.scene.add(luz); // ilumina o lado dos fins de curso
+      const roda = grupo.getObjectByName('ESA_Motor_Roda');
+      if (roda) { const marca = new THREE.Mesh(new THREE.BoxGeometry(45, 14, 64), mat(C.dark)); marca.position.set(72, 0, 0); roda.add(marca); }
+      real = { root: grupo, roda, q0: roda && roda.quaternion.clone() };
+      Object.assign(orbit, { az: 3.0, el: 0.14, dist: 1.0, min: 0.45, max: 3 });
+    },
     render({ angleDeg, rollRad, colors, names }) {
       v.resize();
       mod.update(angleDeg, rollRad);
-      v.place(new THREE.Vector3(0, 0.2, 0));
+      if (real) {
+        real.root.rotation.y = (angleDeg * Math.PI) / 180;
+        if (real.roda) real.roda.quaternion.copy(real.q0).multiply(qz.setFromAxisAngle(eixoZ, -rollRad));
+        real.root.updateMatrixWorld();
+      }
+      v.place(new THREE.Vector3(0, real ? 0.14 : 0.2, 0));
       v.renderer.render(v.scene, v.camera);
       const W = overlay.width, H = overlay.height;
       ctx.clearRect(0, 0, W, H);
-      for (const [key, textFn, side, fy, who] of slots) {
+      const dpr = devicePixelRatio, margem = 10 * dpr;
+      ctx.font = `${12 * dpr}px "Segoe UI",sans-serif`; // mesma fonte de label(), para medir a largura
+      const itens = (real ? slotsReais : slotsSimples).map(([key, textFn, who]) => {
         const text = textFn(names);
-        const p = mod.rig.localToWorld(tmp.set(...mod.anchors[key])).project(v.camera);
-        const ax = ((p.x + 1) / 2) * W, ay = ((1 - p.y) / 2) * H;
-        const color = who === 'neutral' ? '#7fdcff' : colors[who];
-        const lx = side === 'left' ? 10 * devicePixelRatio : W - 10 * devicePixelRatio;
-        const l = label(ctx, lx, fy * H, text, color, side);
-        ctx.strokeStyle = color; ctx.lineWidth = 1.5 * devicePixelRatio;
-        ctx.beginPath(); ctx.moveTo(l.edgeX, l.y); ctx.lineTo(ax, ay); ctx.stroke();
-        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(ax, ay, 3.5 * devicePixelRatio, 0, 7); ctx.fill();
+        if (real) tmp.set(...pontosReais[key]).applyAxisAngle(eixoY, real.root.rotation.y); else mod.rig.localToWorld(tmp.set(...mod.anchors[key]));
+        const p = tmp.project(v.camera);
+        return { text, color: who === 'neutral' ? '#7fdcff' : colors[who], ax: ((p.x + 1) / 2) * W, ay: ((1 - p.y) / 2) * H, w: ctx.measureText(text).width + 14 * dpr };
+      });
+      for (const l of posicionarLegendas(itens, W, H, margem)) {
+        const borda = label(ctx, l.side === 'left' ? margem : W - margem, l.y, l.text, l.color, l.side);
+        ctx.strokeStyle = l.color; ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath(); ctx.moveTo(borda.edgeX, borda.y); ctx.lineTo(l.ax, l.ay); ctx.stroke();
+        ctx.fillStyle = l.color; ctx.beginPath(); ctx.arc(l.ax, l.ay, 3.5 * dpr, 0, 7); ctx.fill();
       }
     },
   };
@@ -1691,7 +1746,10 @@ function setupModeloReal() {
   const msg = $('v3modeloMsg');
   const aplicar = (buf, origem) => {
     try {
-      const ok = view3.chassis.usarModelo(lerGlb(buf));
+      const grupo = lerGlb(buf);
+      const motor = grupo.getObjectByName('ESA_Motor'); // conjunto em detalhe: vai para o quadro do módulo, não para o chassi
+      if (motor) { motor.removeFromParent(); view3.module.usarModelo(motor); }
+      const ok = view3.chassis.usarModelo(grupo);
       view3.chassis.raioX($('v3raiox').checked);
       msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Frente = lado da chapa frontal do CAD; marca amarela na roda é só para ver a rolagem.` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
     } catch (e) { msg.textContent = 'não foi possível ler o arquivo: ' + e.message; }
