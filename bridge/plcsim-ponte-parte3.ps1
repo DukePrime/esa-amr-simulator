@@ -57,13 +57,22 @@ function Read-Outputs() {
 
 # ---- Painel de operação do SIMULADOR (v4c): lê/escreve comandos na DB_Drives_Real (só AMR_Test). O PLC continua no comando. ----
 function PTag($d, $n, $q) { $nm = if ($d -gt 0) { "TL${d}_$n" } else { $n }; if ($q) { '"DB_Drives_Real".' + $nm } else { 'DB_Drives_Real.' + $nm } }
+# Depois de reiniciar o PC ou baixar o programa, a lista de tags da instância fica vazia (erro NotUpToDate).
+# UpdateTagList só LÊ os símbolos do programa carregado; não muda o estado da CPU.
+function Update-Tags { try { $inst.UpdateTagList() } catch { $inst.UpdateTagList([Siemens.Simatic.Simulation.Runtime.ETagListDetails]::IOMDB, $true) } }
 function PRd($kind, $d, $n) {
+  try { return PRd1 $kind $d $n } catch { if ("$_" -notmatch 'NotUpToDate|DoesNotExist') { throw }; Update-Tags; return PRd1 $kind $d $n }
+}
+function PRd1($kind, $d, $n) {
   foreach ($q in @($false, $true)) {
     try { switch ($kind) { 'i16' { return [int]$inst.ReadInt16((PTag $d $n $q)) } 'i32' { return [int]$inst.ReadInt32((PTag $d $n $q)) } 'f' { return [double]$inst.ReadFloat((PTag $d $n $q)) } 'b' { return [bool]$inst.ReadBool((PTag $d $n $q)) } } } catch { $err = $_ }
   }
   throw $err
 }
 function PWr($kind, $d, $n, $v) {
+  try { PWr1 $kind $d $n $v } catch { if ("$_" -notmatch 'NotUpToDate|DoesNotExist') { throw }; Update-Tags; PWr1 $kind $d $n $v }
+}
+function PWr1($kind, $d, $n, $v) {
   foreach ($q in @($false, $true)) {
     try { switch ($kind) { 'i16' { $inst.WriteInt16((PTag $d $n $q), [int16]$v) } 'f' { $inst.WriteFloat((PTag $d $n $q), [single]$v) } 'b' { $inst.WriteBool((PTag $d $n $q), [bool]$v) } }; return } catch { $err = $_ }
   }
