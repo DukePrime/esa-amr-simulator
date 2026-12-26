@@ -98,3 +98,11 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 #painel .num input{width:4.6em;padding:4px}
 #painel .pnbtns button:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:1000px){#painel{grid-column:auto}}
+
+/* direção dos módulos em ícones e valores com − / + */
+.campo-modo,.qcampo{color:var(--mut);font-size:12px;margin:8px 0}
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.vctl .modos button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:6px 2px;text-align:center;font-size:11px}
+.vctl .modos button.ativo{border-color:var(--acc,#4ea1ff);color:var(--acc,#4ea1ff);box-shadow:inset 0 0 0 1px var(--acc,#4ea1ff)}
+.qcampo .num{display:flex;margin-top:3px;color:var(--txt)}
+.vctl .qcampo .num button{display:block;width:auto;min-width:34px;margin:0;text-align:center}

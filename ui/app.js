@@ -46,12 +46,22 @@ function ticker(ms, fn) {
   setInterval(fn, ms);
 }
 
+// Os ícones de modo e os botões − / + seguem o estado (valor e bloqueio) dos campos que eles comandam.
+function espelharAtalhos() {
+  for (const b of document.querySelectorAll('button[data-q]')) b.disabled = $(b.dataset.q).disabled;
+  for (const b of document.querySelectorAll('button[data-modo]')) {
+    const ativo = b.dataset.modo === $('steerMode').value;
+    b.disabled = $('steerMode').disabled; b.classList.toggle('ativo', ativo); b.setAttribute('aria-pressed', ativo);
+  }
+}
+
 // Com a página ligada ao PLC, quem manda nos drives é o PLC: os atalhos locais seriam sobrescritos a cada troca.
 function travarAtalhos(travado) {
   const independente = $('steerMode').value === 'independent';
   for (const id of ['qv', 'qa', 'steerMode', 'centerWheel', 'stopWheel', 'autostart', 'startBoth']) if ($(id)) $(id).disabled = travado;
   for (const id of ['qv2', 'qa2']) $(id).disabled = travado || !independente;
   $('travaAviso').hidden = !travado;
+  espelharAtalhos();
 }
 
 function renderLink() {
@@ -363,10 +373,23 @@ function init() {
       m.steering.setControl({ modeOfOperation: 1, targetPosition: Math.round(Number($(aId).value) * deg) });
     }
   };
-  for (const id of ['qv', 'qa', 'qv2', 'qa2']) $(id).addEventListener('input', applyQuick);
+  const ajustarAtalho = (c) => { c.value = Math.round(Math.max(Number(c.min), Math.min(Number(c.max), Number(c.value) || 0))); };
+  for (const id of ['qv', 'qa', 'qv2', 'qa2']) $(id).addEventListener('change', () => { ajustarAtalho($(id)); applyQuick(); });
+  for (const b of document.querySelectorAll('button[data-q]')) {
+    b.addEventListener('click', () => {
+      const c = $(b.dataset.q);
+      c.value = Number(c.value) + Number(b.dataset.dir) * Number(c.dataset.passo);
+      ajustarAtalho(c); applyQuick();
+    });
+  }
+  for (const b of document.querySelectorAll('button[data-modo]')) {
+    b.addEventListener('click', () => { $('steerMode').value = b.dataset.modo; $('steerMode').dispatchEvent(new Event('change')); });
+  }
+  espelharAtalhos();
   $('steerMode').addEventListener('change', () => {
     const ind = $('steerMode').value === 'independent';
     $('qv2').disabled = !ind; $('qa2').disabled = !ind;
+    espelharAtalhos();
     applyQuick();
   });
   $('centerWheel').addEventListener('click', () => { for (const id of ['qa', 'qa2']) $(id).value = 0; applyQuick(); });
@@ -445,10 +468,6 @@ function renderVehicle() {
       if (agora - ultimoAvisoCusto > 1000) { ultimoAvisoCusto = agora; $('v3custo').textContent = `Desenho 3D: ${custo3d.toFixed(0)} ms por quadro.`; }
     } catch (e) { view3 = null; $('v3msg').textContent = 'Vista 3D desativada por erro: ' + e.message; }
   }
-  $('qvOut').textContent = `${$('qv').value} rpm`;
-  $('qaOut').textContent = `${$('qa').value}°`;
-  $('qv2Out').textContent = `${$('qv2').value} rpm`;
-  $('qa2Out').textContent = `${$('qa2').value}°`;
   $('vInfo').textContent = `Módulo 1: ${mods[0].angleDeg.toFixed(1)}° · ${amr.wheelSpeedMps(0).toFixed(2)} m/s\nMódulo 2: ${mods[1].angleDeg.toFixed(1)}° · ${amr.wheelSpeedMps(1).toFixed(2)} m/s\nArraste: ${amr.slip.toFixed(2)} m/s`;
 }
 

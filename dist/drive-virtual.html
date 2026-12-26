@@ -106,6 +106,14 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 #painel .num input{width:4.6em;padding:4px}
 #painel .pnbtns button:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:1000px){#painel{grid-column:auto}}
+
+/* direção dos módulos em ícones e valores com − / + */
+.campo-modo,.qcampo{color:var(--mut);font-size:12px;margin:8px 0}
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.vctl .modos button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:6px 2px;text-align:center;font-size:11px}
+.vctl .modos button.ativo{border-color:var(--acc,#4ea1ff);color:var(--acc,#4ea1ff);box-shadow:inset 0 0 0 1px var(--acc,#4ea1ff)}
+.qcampo .num{display:flex;margin-top:3px;color:var(--txt)}
+.vctl .qcampo .num button{display:block;width:auto;min-width:34px;margin:0;text-align:center}
 </style>
 </head>
 <body>
@@ -233,22 +241,27 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
     <div class="vrow">
       <div class="vctl">
         <button id="startBoth" class="primary" data-help="Envia 0006, 0007 e 000F aos QUATRO drives (TL1 a TL4), um passo a cada 0,4 s.">Partida dos quatro drives</button>
-        <label data-help="Como o módulo 2 acompanha o módulo 1. Paralelo: mesmo ângulo, o veículo anda de lado (caranguejo). Oposto: ângulos contrários, o veículo gira em curva fechada. Independente: você comanda cada módulo.">Direção dos módulos
-          <select id="steerMode"><option value="parallel">Paralelo (caranguejo)</option><option value="opposite">Oposto (curva fechada)</option><option value="independent">Independente</option></select>
-        </label>
+        <div class="campo-modo" data-help="Como o módulo 2 acompanha o módulo 1. Paralelo: mesmo ângulo, o veículo anda de lado (caranguejo). Oposto: ângulos contrários, o veículo gira em curva fechada. Independente: você comanda cada módulo.">Direção dos módulos
+          <div class="modos">
+            <button type="button" class="modo" data-modo="parallel" title="Paralelo (caranguejo)" aria-label="Paralelo (caranguejo)"><svg viewBox="0 0 44 56" width="38" height="48" aria-hidden="true"><rect x="8" y="3" width="28" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><g transform="translate(22 16) rotate(40)"><rect x="-4" y="-8" width="8" height="16" rx="2" fill="currentColor"/></g><g transform="translate(22 40) rotate(40)"><rect x="-4" y="-8" width="8" height="16" rx="2" fill="currentColor"/></g></svg><span>Paralelo</span></button>
+            <button type="button" class="modo" data-modo="opposite" title="Oposto (curva fechada)" aria-label="Oposto (curva fechada)"><svg viewBox="0 0 44 56" width="38" height="48" aria-hidden="true"><rect x="8" y="3" width="28" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><g transform="translate(22 16) rotate(40)"><rect x="-4" y="-8" width="8" height="16" rx="2" fill="currentColor"/></g><g transform="translate(22 40) rotate(-40)"><rect x="-4" y="-8" width="8" height="16" rx="2" fill="currentColor"/></g></svg><span>Oposto</span></button>
+            <button type="button" class="modo" data-modo="independent" title="Independente" aria-label="Independente"><svg viewBox="0 0 44 56" width="38" height="48" aria-hidden="true"><rect x="8" y="3" width="28" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><g transform="translate(22 16) rotate(0)"><rect x="-4" y="-8" width="8" height="16" rx="2" fill="currentColor"/></g><g transform="translate(22 40) rotate(55)"><rect x="-4" y="-8" width="8" height="16" rx="2" fill="currentColor"/></g><path d="M40 22v12m-3-9l3-3 3 3m-6 6l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Livre</span></button>
+          </div>
+          <select id="steerMode" hidden><option value="parallel">Paralelo (caranguejo)</option><option value="opposite">Oposto (curva fechada)</option><option value="independent">Independente</option></select>
+        </div>
         <div class="hint" id="travaAviso" hidden><b>Ligado ao PLC: estes controles estão bloqueados.</b> Use o <a href="#painel">Painel de operação</a>.</div>
-        <label class="slider" data-help="Atalho que escreve a velocidade desejada (60FF) no drive de TRAÇÃO do módulo 1 (TL1), em rpm do motor. Fora do modo independente, o módulo 2 (TL3) recebe o mesmo valor.">Velocidade · módulo 1 (TL1) <output id="qvOut">0 rpm</output>
-          <input id="qv" type="range" min="-1500" max="1500" step="10" value="0">
-        </label>
-        <label class="slider" data-help="Atalho que escreve a posição desejada (607A) no drive de DIREÇÃO do módulo 1 (TL2). O ângulo vira contagens pela relação estimada. Positivo = esquerda.">Ângulo · módulo 1 (TL2) <output id="qaOut">0°</output>
-          <input id="qa" type="range" min="-90" max="90" step="1" value="0">
-        </label>
-        <label class="slider" data-help="Velocidade desejada do módulo 2 (TL3). Só editável no modo independente; nos outros modos segue o módulo 1.">Velocidade · módulo 2 (TL3) <output id="qv2Out">0 rpm</output>
-          <input id="qv2" type="range" min="-1500" max="1500" step="10" value="0" disabled>
-        </label>
-        <label class="slider" data-help="Ângulo desejado do módulo 2 (TL4). Só editável no modo independente; paralelo copia o módulo 1 e oposto inverte o sinal.">Ângulo · módulo 2 (TL4) <output id="qa2Out">0°</output>
-          <input id="qa2" type="range" min="-90" max="90" step="1" value="0" disabled>
-        </label>
+        <div class="qcampo" data-help="Atalho que escreve a velocidade desejada (60FF) no drive de TRAÇÃO do módulo 1 (TL1), em rpm do motor. Fora do modo independente, o módulo 2 (TL3) recebe o mesmo valor.">Velocidade · módulo 1 (TL1)
+          <span class="num"><button type="button" data-q="qv" data-dir="-1" aria-label="diminuir">−</button><input id="qv" type="number" min="-1500" max="1500" step="any" data-passo="50" value="0"><button type="button" data-q="qv" data-dir="1" aria-label="aumentar">+</button> rpm</span>
+        </div>
+        <div class="qcampo" data-help="Atalho que escreve a posição desejada (607A) no drive de DIREÇÃO do módulo 1 (TL2). O ângulo vira contagens pela relação estimada. Positivo = esquerda.">Ângulo · módulo 1 (TL2)
+          <span class="num"><button type="button" data-q="qa" data-dir="-1" aria-label="diminuir">−</button><input id="qa" type="number" min="-90" max="90" step="any" data-passo="5" value="0"><button type="button" data-q="qa" data-dir="1" aria-label="aumentar">+</button> °</span>
+        </div>
+        <div class="qcampo" data-help="Velocidade desejada do módulo 2 (TL3). Só editável no modo independente; nos outros modos segue o módulo 1.">Velocidade · módulo 2 (TL3)
+          <span class="num"><button type="button" data-q="qv2" data-dir="-1" aria-label="diminuir" disabled>−</button><input id="qv2" type="number" min="-1500" max="1500" step="any" data-passo="50" value="0" disabled><button type="button" data-q="qv2" data-dir="1" aria-label="aumentar" disabled>+</button> rpm</span>
+        </div>
+        <div class="qcampo" data-help="Ângulo desejado do módulo 2 (TL4). Só editável no modo independente; paralelo copia o módulo 1 e oposto inverte o sinal.">Ângulo · módulo 2 (TL4)
+          <span class="num"><button type="button" data-q="qa2" data-dir="-1" aria-label="diminuir" disabled>−</button><input id="qa2" type="number" min="-90" max="90" step="any" data-passo="5" value="0" disabled><button type="button" data-q="qa2" data-dir="1" aria-label="aumentar" disabled>+</button> °</span>
+        </div>
         <button id="centerWheel" data-help="Volta as direções para 0° (rodas retas).">Centralizar direções</button>
         <button id="stopWheel" data-help="Zera a velocidade desejada das trações. O veículo freia pelas rampas.">Parar tração</button>
         <button id="resetPose" class="ghost" data-help="Leva o veículo de volta à origem do piso e apaga o rastro. Não mexe nos drives.">Voltar à origem</button>
@@ -1755,12 +1768,22 @@ function ticker(ms, fn) {
   setInterval(fn, ms);
 }
 
+// Os ícones de modo e os botões − / + seguem o estado (valor e bloqueio) dos campos que eles comandam.
+function espelharAtalhos() {
+  for (const b of document.querySelectorAll('button[data-q]')) b.disabled = $(b.dataset.q).disabled;
+  for (const b of document.querySelectorAll('button[data-modo]')) {
+    const ativo = b.dataset.modo === $('steerMode').value;
+    b.disabled = $('steerMode').disabled; b.classList.toggle('ativo', ativo); b.setAttribute('aria-pressed', ativo);
+  }
+}
+
 // Com a página ligada ao PLC, quem manda nos drives é o PLC: os atalhos locais seriam sobrescritos a cada troca.
 function travarAtalhos(travado) {
   const independente = $('steerMode').value === 'independent';
   for (const id of ['qv', 'qa', 'steerMode', 'centerWheel', 'stopWheel', 'autostart', 'startBoth']) if ($(id)) $(id).disabled = travado;
   for (const id of ['qv2', 'qa2']) $(id).disabled = travado || !independente;
   $('travaAviso').hidden = !travado;
+  espelharAtalhos();
 }
 
 function renderLink() {
@@ -2072,10 +2095,23 @@ function init() {
       m.steering.setControl({ modeOfOperation: 1, targetPosition: Math.round(Number($(aId).value) * deg) });
     }
   };
-  for (const id of ['qv', 'qa', 'qv2', 'qa2']) $(id).addEventListener('input', applyQuick);
+  const ajustarAtalho = (c) => { c.value = Math.round(Math.max(Number(c.min), Math.min(Number(c.max), Number(c.value) || 0))); };
+  for (const id of ['qv', 'qa', 'qv2', 'qa2']) $(id).addEventListener('change', () => { ajustarAtalho($(id)); applyQuick(); });
+  for (const b of document.querySelectorAll('button[data-q]')) {
+    b.addEventListener('click', () => {
+      const c = $(b.dataset.q);
+      c.value = Number(c.value) + Number(b.dataset.dir) * Number(c.dataset.passo);
+      ajustarAtalho(c); applyQuick();
+    });
+  }
+  for (const b of document.querySelectorAll('button[data-modo]')) {
+    b.addEventListener('click', () => { $('steerMode').value = b.dataset.modo; $('steerMode').dispatchEvent(new Event('change')); });
+  }
+  espelharAtalhos();
   $('steerMode').addEventListener('change', () => {
     const ind = $('steerMode').value === 'independent';
     $('qv2').disabled = !ind; $('qa2').disabled = !ind;
+    espelharAtalhos();
     applyQuick();
   });
   $('centerWheel').addEventListener('click', () => { for (const id of ['qa', 'qa2']) $(id).value = 0; applyQuick(); });
@@ -2154,10 +2190,6 @@ function renderVehicle() {
       if (agora - ultimoAvisoCusto > 1000) { ultimoAvisoCusto = agora; $('v3custo').textContent = `Desenho 3D: ${custo3d.toFixed(0)} ms por quadro.`; }
     } catch (e) { view3 = null; $('v3msg').textContent = 'Vista 3D desativada por erro: ' + e.message; }
   }
-  $('qvOut').textContent = `${$('qv').value} rpm`;
-  $('qaOut').textContent = `${$('qa').value}°`;
-  $('qv2Out').textContent = `${$('qv2').value} rpm`;
-  $('qa2Out').textContent = `${$('qa2').value}°`;
   $('vInfo').textContent = `Módulo 1: ${mods[0].angleDeg.toFixed(1)}° · ${amr.wheelSpeedMps(0).toFixed(2)} m/s\nMódulo 2: ${mods[1].angleDeg.toFixed(1)}° · ${amr.wheelSpeedMps(1).toFixed(2)} m/s\nArraste: ${amr.slip.toFixed(2)} m/s`;
 }
 

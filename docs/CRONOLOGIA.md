@@ -123,6 +123,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 17:53 (Brasília) | Painel mais estreito, ao lado das falhas | Pedido do usuário: botões em pares e painel menor para "3 · Falhas para a aula" caber na mesma linha. Conferido em 1100, 1366 e 1920 px no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 17:58 (Brasília) | "Ligação com o PLC" como quadro 1 | Pedido do usuário: trocou de lugar com "Comando do PLC", que ficou sem número. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 18:01 (Brasília) | Títulos dos quadros sem numeração | Pedido do usuário. `npm test` 62/62 | Em revisão |
+| 26/12/2026 18:06 (Brasília) | Direção dos módulos em ícones e valores com − / + | Pedido do usuário: a lista virou três ícones (paralelo, oposto, livre) e as quatro barras viraram campos com botões (50 rpm, 5°). Testado no navegador de teste sem PLC; `npm test` 62/62 | Em revisão |
 
 ## Estado em 24/12/2026
 
