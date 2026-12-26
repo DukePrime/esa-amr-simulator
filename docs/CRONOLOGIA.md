@@ -124,6 +124,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 17:58 (Brasília) | "Ligação com o PLC" como quadro 1 | Pedido do usuário: trocou de lugar com "Comando do PLC", que ficou sem número. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 18:01 (Brasília) | Títulos dos quadros sem numeração | Pedido do usuário. `npm test` 62/62 | Em revisão |
 | 26/12/2026 18:06 (Brasília) | Direção dos módulos em ícones e valores com − / + | Pedido do usuário: a lista virou três ícones (paralelo, oposto, livre) e as quatro barras viraram campos com botões (50 rpm, 5°). Testado no navegador de teste sem PLC; `npm test` 62/62 | Em revisão |
+| 26/12/2026 18:16 (Brasília) | Piso 2D com vista superior transparente do AMR e zoom | Pedido do usuário. Imagem gerada do CAD reduzido (`scripts/gera-vista-superior.mjs`), rodas desenhadas por cima conforme os drives, botões − e +. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 
 ## Estado em 24/12/2026
 

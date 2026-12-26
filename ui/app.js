@@ -30,6 +30,7 @@ let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
 let tlsDoPlc = null; // último estado dos drives lido do PLC (null = sem PLC)
+let zoomPiso = 100; // px por metro no piso 2D
 let mexendoNoPainel = new Set(); // controles do painel sendo arrastados ou com comando a caminho
 let ultimo3d = 0, custo3d = 0, ultimoAvisoCusto = 0; // ritmo do desenho 3D
 const link = new PlcLink();
@@ -394,6 +395,8 @@ function init() {
   });
   $('centerWheel').addEventListener('click', () => { for (const id of ['qa', 'qa2']) $(id).value = 0; applyQuick(); });
   $('stopWheel').addEventListener('click', () => { for (const id of ['qv', 'qv2']) $(id).value = 0; applyQuick(); });
+  $('zoomMais').addEventListener('click', () => { zoomPiso = Math.min(280, zoomPiso * 1.25); });
+  $('zoomMenos').addEventListener('click', () => { zoomPiso = Math.max(35, zoomPiso / 1.25); });
   $('resetPose').addEventListener('click', () => { amr.resetPose(); trail = []; });
   $('startBoth').addEventListener('click', () => {
     clearTimeout(autoTimer);
@@ -452,7 +455,7 @@ function renderVehicle() {
     tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual, names,
   });
   const mods = amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), rollRad: m.rollAngle }));
-  drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip });
+  drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip, pxPorMetro: zoomPiso });
   const geral = statusGeral(tlsDoPlc, amr.modules.flatMap((m) => [m.traction.state, m.steering.state]));
   $('v3status').textContent = geral.texto;
   $('v3status').className = geral.nivel;

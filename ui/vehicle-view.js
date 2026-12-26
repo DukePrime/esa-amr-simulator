@@ -1,6 +1,11 @@
 // Desenhos 2D (vista de cima) do módulo de tração e direção. DESENHO SIMPLIFICADO:
 // não é o modelo 3D real do AMR nem do drive MOONS.
 
+import { AMR_TOPO } from './amr-topo.js';
+
+// vista superior transparente, gerada do CAD (scripts/gera-vista-superior.mjs)
+const amrTopo = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: AMR_TOPO.src });
+
 const COLORS = { bg: '#0e141b', grid: '#1d2836', body: '#243146', line: '#8fa1b5', wheel: '#33455f', tread: '#52688a', blue: '#4da3ff', green: '#3ddc84', red: '#ff5c5c', amber: '#f5b942' };
 const stateColor = (s) => (s === 'OPERATION_ENABLED' ? COLORS.green : s === 'FAULT' ? COLORS.red : s === 'QUICK_STOP_ACTIVE' ? COLORS.amber : COLORS.line);
 
@@ -63,11 +68,11 @@ export function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tr
 }
 
 /** Piso: o AMR com dois módulos anda conforme os quatro drives. `pose` é o centro do corpo. */
-export function drawFloor(ctx, { pose, modules, cfg, trail, slip }) {
+export function drawFloor(ctx, { pose, modules, cfg, trail, slip, pxPorMetro = 100 }) {
   const { width: W, height: H } = ctx.canvas;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
-  const S = 70; // px por metro
+  const S = pxPorMetro;
   const half = cfg.moduleSpacingM / 2;
   const cxw = pose.x, cyw = pose.y;
   const X = (x) => W / 2 + (x - cxw) * S, Y = (y) => H / 2 - (y - cyw) * S;
@@ -83,16 +88,27 @@ export function drawFloor(ctx, { pose, modules, cfg, trail, slip }) {
   }
 
   ctx.save(); ctx.translate(X(cxw), Y(cyw)); ctx.rotate(-pose.theta);
-  const L = cfg.bodyLengthM * S, B = cfg.bodyWidthM * S;
-  ctx.fillStyle = COLORS.body; ctx.strokeStyle = COLORS.line; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(-L / 2, -B / 2, L, B, 8); ctx.fill(); ctx.stroke();
+  if (amrTopo && amrTopo.complete && amrTopo.naturalWidth) {
+    const { wM, hM, cxM, cyM } = AMR_TOPO;
+    ctx.drawImage(amrTopo, (cxM - wM / 2) * S, (-cyM - hM / 2) * S, wM * S, hM * S);
+  } else {
+    const L = cfg.bodyLengthM * S, B = cfg.bodyWidthM * S;
+    ctx.fillStyle = COLORS.body; ctx.strokeStyle = COLORS.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-L / 2, -B / 2, L, B, 8); ctx.fill(); ctx.stroke();
+  }
+  // rodas em movimento por cima do desenho: posição e ângulo vêm dos drives de direção
+  const comp = cfg.wheelDiameterM * S, larg = 0.075 * S;
   modules.forEach((m, i) => {
-    ctx.save(); ctx.translate((i === 0 ? half : -half) * S, 0); ctx.rotate(-(m.angleDeg * Math.PI) / 180);
-    ctx.fillStyle = i === 0 ? COLORS.blue : '#b78bff'; ctx.fillRect(-cfg.wheelDiameterM * S / 2, -4, cfg.wheelDiameterM * S, 8);
+    const x = (i === 0 ? half : -half) * S, cor = i === 0 ? COLORS.blue : '#b78bff';
+    ctx.save(); ctx.translate(x, 0);
+    ctx.strokeStyle = cor; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, comp * 0.72, 0, 7); ctx.stroke();
+    ctx.rotate(-(m.angleDeg * Math.PI) / 180);
+    ctx.fillStyle = cor; ctx.beginPath(); ctx.roundRect(-comp / 2, -larg / 2, comp, larg, larg / 3); ctx.fill();
     ctx.restore();
-    ctx.fillStyle = '#e6edf5'; ctx.font = '11px "Segoe UI",sans-serif'; ctx.fillText(String(i + 1), (i === 0 ? half : -half) * S - 3, -12);
+    ctx.fillStyle = '#e6edf5'; ctx.font = 'bold 12px "Segoe UI",sans-serif'; ctx.fillText(String(i + 1), x - 3, -comp * 0.72 - 5);
   });
-  ctx.fillStyle = COLORS.green; ctx.beginPath(); ctx.moveTo(L / 2 - 4, 0); ctx.lineTo(L / 2 - 16, -6); ctx.lineTo(L / 2 - 16, 6); ctx.closePath(); ctx.fill();
+  const frente = (AMR_TOPO.cxM + AMR_TOPO.wM / 2) * S;
+  ctx.fillStyle = COLORS.green; ctx.beginPath(); ctx.moveTo(frente + 14, 0); ctx.lineTo(frente + 2, -7); ctx.lineTo(frente + 2, 7); ctx.closePath(); ctx.fill();
   ctx.restore();
 
   ctx.fillStyle = '#8fa1b5'; ctx.font = '11px "Segoe UI",sans-serif';
