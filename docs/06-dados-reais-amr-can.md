@@ -94,11 +94,41 @@ Lido no print (**C**, fonte: print do usuário): Node ID **1**; taxa de transmis
 
 Lido no print (**C**, fonte: print do usuário): o M1 (Node ID 2) tem 4 PDOs de transmissão (drive → PLC): PDO-001 COB-ID **182**, PDO-002 **282**, PDO-003 **382**, PDO-004 **482** (hex). Isso confere com o padrão 0x180/0x280/0x380/0x480 + Node ID 2 (**H**: são os TPDO1–4 do EDS; o que cada um carrega ainda não aparece no print, só a visão geral dirá). Os RPDOs (PLC → drive) ainda não foram lidos.
 
+## 4i. PDOs do M1 e M2 (-KF001.70) — leitura na CÓPIA, 26/12/2026 21:07–21:10
+
+Fonte: telas do TIA na janela da cópia (`Projetos_TIA\AMR_copia_leitura\AMR`, título conferido), só visualização (Openness: `IsModified = false`). Prints: `docs/img/23` a `30`.
+
+**M1 (Node ID 2), Transmit PDOs (drive → PLC)** — C
+
+| PDO | COB-ID | Ativo | Transmissão | Objetos mapeados | Bytes |
+|---|---|---|---|---|---|
+| TPDO1 | 0x182 | sim | síncrono cíclico, a cada 1 SYNC | 6041 statusword (U16), 606C velocidade calculada (I32) | 6 |
+| TPDO2 | 0x282 | sim | evento (app-specific), event timer 0, inhibit 200 × 100 µs (= 20 ms) | 603F código de erro (U16), 6078 corrente (I16), 2019.01 temperatura do drive (U16) | 6 |
+| TPDO3 | 0x382 | não | síncrono cíclico, 1 SYNC | — | — |
+| TPDO4 | 0x482 | não | síncrono cíclico, 1 SYNC | — | — |
+
+**M1 (Node ID 2), Receive PDOs (PLC → drive)** — C
+
+| PDO | COB-ID | Ativo | Transmissão | Objetos mapeados | Bytes |
+|---|---|---|---|---|---|
+| RPDO1 | 0x202 | sim | síncrono cíclico, a cada 1 SYNC | 6040 controlword (U16), 60FF velocidade alvo (I32) | 6 |
+| RPDO2 | 0x302 | sim | síncrono acíclico (próximo SYNC ao mudar o valor) | 6060 modo de operação (I8) e um segundo 6060 (preenchimento, I8) | 2 |
+| RPDO3 | 0x402 | sim | síncrono acíclico | 6083 aceleração de perfil (U32), 6084 desaceleração de perfil (U32) | 8 |
+| RPDO4 | 0x502 | não | evento (fabricante) | — | — |
+
+Total: 16 bytes de saída e 12 de entrada, exatamente o que a UDT `udtMoonsBLDV` mostra (seção 3). **Isso confirma o layout por drive.**
+
+**M2 (Node ID 3):** visão geral dos TPDOs e RPDOs com o mesmo padrão: 0x183 (síncrono, 1 SYNC) e 0x283 (evento, inhibit 200) ativos; 0x203, 0x303, 0x403 ativos; 0x383, 0x483, 0x503 inativos. **M3 e M4:** conteúdo dos PDOs não aberto (mesmo EDS; **H**: iguais).
+
+**Endereços do módulo:** entradas e saídas de 1999 a 2126 = **128 bytes** (print 30). Fecha a dúvida da seção 5, item 5: 1024 é em bits.
+
+**Ainda não visto:** SYNC (COB-ID e período do CM CAN), ENC1/ENC2 (encoders) e M3/M4 em detalhe. O -KF001.71 não foi aberto.
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
 1. Baud rate do módulo .71 (o .70 é 1000 kbit/s, ver 4g).
 2. Node ID de TL5–TL8 (-KF001.71), do Götting BG20, dos encoders BS1–BS6 e da bateria (M1–M4 do -KF001.70 já lidos: 2, 3, 4, 5).
-3. COB-IDs/mapeamento dos PDOs (RPDO/TPDO) de cada nó, e o EDS usado.
+3. PDOs dos nós M3, M4, ENC1/ENC2 e do módulo .71 (M1 e M2 do .70 lidos, ver 4i); período do SYNC.
 4. Heartbeat/Node guarding e tempos de ciclo.
-5. Confirmar se 1024 é bits (128 bytes) ou bytes.
+5. (Resolvido) 1024 = bits = 128 bytes (1999–2126).
 6. Modo de operação (6060) usado em cada drive (lógica nos blocos FB14/FB5).

@@ -53,6 +53,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 (Brasília) | **Quinto print (nó M4, -KF001.70):** Node ID 5. Node IDs do módulo: Manager 1, M1 2, M2 3, M3 4, M4 5. Registrado em `docs/06-dados-reais-amr-can.md` (4f). Faltam baud rate e PDOs | `docs/img/20-tia-amr-kf001-70-m4-node.png` | Em revisão |
 | 26/12/2026 (Brasília) | **Sexto print (CANopen Manager > General, -KF001.70):** 1000 kbit/s, SDO timeout 2000 ms, BootUp 30 s, startup checks desmarcados. Registrado em `docs/06-dados-reais-amr-can.md` (4g). Falta só PDOs do M1 | `docs/img/21-tia-amr-kf001-70-manager-general.png` | Em revisão |
 | 26/12/2026 (Brasília) | **Sétimo print (M1 > Transmit PDO definition):** COB-IDs 182, 282, 382, 482. Registrado em `docs/06-dados-reais-amr-can.md` (4h). Faltam conteúdo dos PDOs e RPDOs | `docs/img/22-tia-amr-kf001-70-m1-tpdo-list.png` | Em revisão |
+| 26/12/2026 21:07–21:10 (Brasília) | **PDOs do M1 e M2 lidos na cópia do AMR (TIA, só visualização):** TPDO 182/282, RPDO 202/302/402 com objetos mapeados (6040+60FF, 6060, 6083+6084 / 6041+606C, 603F+6078+2019.01); confirma 16 B de saída e 12 B de entrada por drive; faixa do módulo 1999–2126 (128 bytes). Registrado em `docs/06-dados-reais-amr-can.md` (4i). Uma janela do original esteve à frente; não foi tocada | `docs/img/23` a `30` | Em revisão |
 
 ## Estado em 24/12/2026
 
