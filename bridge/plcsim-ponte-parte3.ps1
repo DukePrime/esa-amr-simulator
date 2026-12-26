@@ -195,6 +195,18 @@ try {
             $ctx.Response.Close()
           } else { Send-Json $ctx 404 @{ error = 'drive-virtual.html não está na pasta da ponte' } $origin }
         }
+        elseif ($path -eq '/modelo/amr-leve.glb' -and $ctx.Request.HttpMethod -eq 'GET') {
+          # Modelo 3D leve do AMR (opcional): arquivo amr-leve.glb na mesma pasta da ponte.
+          $glbFile = Join-Path $PSScriptRoot 'amr-leve.glb'
+          if (Test-Path $glbFile) {
+            $bytes = [System.IO.File]::ReadAllBytes($glbFile)
+            $ctx.Response.StatusCode = 200
+            $ctx.Response.ContentType = 'model/gltf-binary'
+            $ctx.Response.ContentLength64 = $bytes.Length
+            $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+            $ctx.Response.Close()
+          } else { Send-Json $ctx 404 @{ error = 'amr-leve.glb não está na pasta da ponte' } $origin }
+        }
         elseif ($path -eq '/status' -and $ctx.Request.HttpMethod -eq 'GET') {
           Send-Json $ctx 200 @{ ok = $true; instance = $inst.Name; plc = "$($inst.OperatingState)" } $origin
         }

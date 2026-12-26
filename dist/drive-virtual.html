@@ -216,6 +216,7 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
       <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso, com os dois módulos</figcaption></figure>
       <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
     </div>
+    <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label></div>
     <div class="hint" id="v3msg">Comandos pelo quadro 4. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
   </section>
 
@@ -1255,6 +1256,71 @@ function drawFloor(ctx, { pose, modules, cfg, trail, slip }) {
   if (slip > 0.05) { ctx.fillStyle = COLORS.amber; ctx.fillText(`arraste das rodas: ${slip.toFixed(2)} m/s (as rodas discordam)`, 10, 32); }
 }
 
+// Leitor mínimo de GLB para o modelo leve do AMR (ui/modelo/amr-leve.glb, gerado por scripts/prepara-glb.mjs).
+// Só entende o que esse arquivo contém: nós (matriz ou TRS), malhas com POSITION + índices e cor base do material.
+// Não é um GLTFLoader completo. Usa a variável global THREE (vendor/three.min.js).
+
+const TIPOS_GLB = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+const NCOMP_GLB = { SCALAR: 1, VEC3: 3 };
+
+/** Converte o ArrayBuffer de um GLB em um THREE.Group (unidades do CAD: mm). */
+function lerGlb(buffer) {
+  const dv = new DataView(buffer);
+  if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('arquivo não é um GLB');
+  let off = 12, json = null, bin = null;
+  while (off < buffer.byteLength) {
+    const len = dv.getUint32(off, true), tipo = dv.getUint32(off + 4, true);
+    const dados = buffer.slice(off + 8, off + 8 + len);
+    if (tipo === 0x4e4f534a) json = JSON.parse(new TextDecoder().decode(dados));
+    else if (tipo === 0x004e4942) bin = dados;
+    off += 8 + len;
+  }
+  if (!json || !bin) throw new Error('GLB sem JSON ou sem dados');
+  const acessor = (i) => {
+    const a = json.accessors[i], bv = json.bufferViews[a.bufferView];
+    const T = TIPOS_GLB[a.componentType], n = a.count * NCOMP_GLB[a.type];
+    return new T(bin.slice((bv.byteOffset || 0) + (a.byteOffset || 0), (bv.byteOffset || 0) + (a.byteOffset || 0) + n * T.BYTES_PER_ELEMENT));
+  };
+  const materiais = (json.materials || []).map((m) => {
+    const p = m.pbrMetallicRoughness || {}, c = p.baseColorFactor || [0.7, 0.7, 0.75, 1];
+    return new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c[0], c[1], c[2]), metalness: Math.min(p.metallicFactor ?? 0.3, 0.5), roughness: Math.max(p.roughnessFactor ?? 0.6, 0.35),
+      flatShading: true, side: THREE.DoubleSide, transparent: c[3] < 1, opacity: c[3],
+    });
+  });
+  const padrao = new THREE.MeshStandardMaterial({ color: 0x9aa7b5, roughness: 0.6, metalness: 0.3, flatShading: true, side: THREE.DoubleSide });
+  const malhas = json.meshes.map((m) => m.primitives.map((p) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(acessor(p.attributes.POSITION), 3));
+    if (p.indices !== undefined) g.setIndex(new THREE.BufferAttribute(acessor(p.indices), 1));
+    return { g, m: p.material !== undefined ? materiais[p.material] : padrao };
+  }));
+  const construir = (i) => {
+    const nd = json.nodes[i], o = new THREE.Object3D();
+    o.name = nd.name || '';
+    if (nd.matrix) new THREE.Matrix4().fromArray(nd.matrix).decompose(o.position, o.quaternion, o.scale);
+    else {
+      if (nd.translation) o.position.fromArray(nd.translation);
+      if (nd.rotation) o.quaternion.fromArray(nd.rotation);
+      if (nd.scale) o.scale.fromArray(nd.scale);
+    }
+    if (nd.mesh !== undefined) for (const { g, m } of malhas[nd.mesh]) o.add(new THREE.Mesh(g, m));
+    for (const c of nd.children || []) o.add(construir(c));
+    return o;
+  };
+  const grupo = new THREE.Group();
+  for (const i of json.scenes[json.scene || 0].nodes) grupo.add(construir(i));
+  return grupo;
+}
+
+/** Tenta baixar o modelo leve (servido pela ponte ou pelo servidor local). Devolve ArrayBuffer ou null. */
+async function baixarModeloLeve() {
+  for (const url of ['/modelo/amr-leve.glb', 'modelo/amr-leve.glb']) {
+    try { const r = await fetch(url); if (r.ok) return await r.arrayBuffer(); } catch { /* tenta a próxima */ }
+  }
+  return null;
+}
+
 // Vistas 3D (three.js) do módulo de tração e direção e do chassi. MODELO SIMPLIFICADO feito de
 // formas básicas, inspirado no conjunto roda + motor de tração + motor/engrenagem de direção.
 // Não é o CAD real do AMR nem do conjunto MOONS. Usa a variável global THREE (vendor/three.min.js).
@@ -1440,6 +1506,7 @@ function createChassisView(canvas, overlay) {
   let cfgKey = '';
   let mods = [];
   const body = new THREE.Group(); vehicle.add(body);
+  let real = null; // modelo real (CAD leve), quando carregado
   const line = (w, h, d, x, y, z, color = C.cyan) => {
     const g = new THREE.BoxGeometry(w, h, d);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.07, depthWrite: false }));
@@ -1462,7 +1529,19 @@ function createChassisView(canvas, overlay) {
   trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXP * 3), 3));
   const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x3b8bff })); trailLine.frustumCulled = false; v.scene.add(trailLine);
   const tmpC = new THREE.Vector3();
+  const qz = new THREE.Quaternion(), eixoZ = new THREE.Vector3(0, 0, 1);
   return {
+    /** Troca o chassi de caixas pelo modelo real (grupo lido de amr-leve.glb, em mm). Frente = +X do CAD (hipótese). */
+    usarModelo(grupo) {
+      if (real) vehicle.remove(real.root);
+      grupo.scale.setScalar(0.001);
+      const root = new THREE.Group(); root.add(grupo); vehicle.add(root);
+      const pega = (n) => grupo.getObjectByName(n);
+      real = { root, dir: [pega('ESA_Direcao_Frente'), pega('ESA_Direcao_Tras')], roda: [pega('ESA_Roda_Frente'), pega('ESA_Roda_Tras')] };
+      real.rodaQ0 = real.roda.map((r) => r && r.quaternion.clone());
+      body.visible = false; orbit.dist = 4.8; orbit.min = 1.5; orbit.max = 14; orbit.el = 0.35;
+      return real.dir.every(Boolean) && real.roda.every(Boolean);
+    },
     render({ pose, modules, cfg, trail }) {
       const key = [cfg.moduleSpacingM, cfg.bodyLengthM, cfg.bodyWidthM].join();
       if (key !== cfgKey) { cfgKey = key; rebuild(cfg); }
@@ -1470,6 +1549,10 @@ function createChassisView(canvas, overlay) {
       const cx = pose.x, cy = pose.y; // centro do corpo (mundo da simulação)
       vehicle.position.set(cx, 0, -cy); vehicle.rotation.y = pose.theta;
       mods.forEach((m, i) => m.update(modules[i].angleDeg, modules[i].rollRad));
+      if (real) {
+        real.dir.forEach((g, i) => { if (g) g.rotation.y = (modules[i].angleDeg * Math.PI) / 180; });
+        real.roda.forEach((r, i) => { if (r) { r.quaternion.copy(real.rodaQ0[i]).multiply(qz.setFromAxisAngle(eixoZ, -modules[i].rollRad)); } });
+      }
       grid.position.set(Math.round(cx), 0, Math.round(-cy));
       const n = Math.min(trail.length, MAXP); const arr = trailGeo.attributes.position.array;
       for (let i = 0; i < n; i++) { const p = trail[trail.length - n + i]; arr[i * 3] = p.x; arr[i * 3 + 1] = 0.005; arr[i * 3 + 2] = -p.y; }
@@ -1481,6 +1564,7 @@ function createChassisView(canvas, overlay) {
 }
 
 // Tela simples do drive virtual (etapa 1). Só mostra estados e envia comandos manuais.
+
 
 
 
@@ -1559,6 +1643,26 @@ async function painelCmd(acao, extra) {
   const r = await link.comando(acao, extra);
   $('pnMsg').textContent = r.msg || (r.ok ? 'Feito.' : 'Não foi possível.');
 }
+/** Carrega o modelo real (amr-leve.glb) na vista do chassi: automático (ponte/servidor) ou pelo botão. */
+function setupModeloReal() {
+  const msg = $('v3modeloMsg');
+  const aplicar = (buf, origem) => {
+    try {
+      const ok = view3.chassis.usarModelo(lerGlb(buf));
+      msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Rodas e direção animadas por hipótese de agrupamento; frente = +X do CAD (a confirmar).` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
+    } catch (e) { msg.textContent = 'não foi possível ler o arquivo: ' + e.message; }
+  };
+  if (!view3) { msg.textContent = 'indisponível sem WebGL.'; return; }
+  baixarModeloLeve().then((buf) => {
+    if (buf) aplicar(buf, 'servido pela ponte');
+    else msg.textContent = 'não encontrado automaticamente (abra pela ponte com amr-leve.glb na pasta, ou use o botão). Vista com modelo simplificado de caixas.';
+  });
+  $('glbFile').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.arrayBuffer().then((b) => aplicar(b, f.name));
+  });
+}
+
 function setupPainel() {
   $('pnLigar').addEventListener('click', () => painelCmd('ligar'));
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
@@ -1778,6 +1882,7 @@ function init() {
     $('v3msg').textContent = 'Vista 3D indisponível neste navegador (WebGL): ' + e.message + '. As vistas 2D continuam funcionando.';
   }
 
+  setupModeloReal();
   setupHelp();
   setupPainel();
   selectDrive('TL1');

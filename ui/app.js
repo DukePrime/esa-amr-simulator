@@ -4,6 +4,7 @@ import { CONFIG_FIELDS } from '../src/drive/config.js';
 import { Amr, FIELDS_AMR } from '../src/amr/amr.js';
 import { drawWheel, drawFloor } from './vehicle-view.js';
 import { createModuleView, createChassisView } from './view3d.js';
+import { lerGlb, baixarModeloLeve } from './modelo-glb.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
 import { cobId, encodeRpdo, buildTpdos } from '../src/drive/pdo.js';
 import { PlcLink } from '../src/bridge/plc-link.js';
@@ -77,6 +78,26 @@ async function painelCmd(acao, extra) {
   const r = await link.comando(acao, extra);
   $('pnMsg').textContent = r.msg || (r.ok ? 'Feito.' : 'Não foi possível.');
 }
+/** Carrega o modelo real (amr-leve.glb) na vista do chassi: automático (ponte/servidor) ou pelo botão. */
+function setupModeloReal() {
+  const msg = $('v3modeloMsg');
+  const aplicar = (buf, origem) => {
+    try {
+      const ok = view3.chassis.usarModelo(lerGlb(buf));
+      msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Rodas e direção animadas por hipótese de agrupamento; frente = +X do CAD (a confirmar).` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
+    } catch (e) { msg.textContent = 'não foi possível ler o arquivo: ' + e.message; }
+  };
+  if (!view3) { msg.textContent = 'indisponível sem WebGL.'; return; }
+  baixarModeloLeve().then((buf) => {
+    if (buf) aplicar(buf, 'servido pela ponte');
+    else msg.textContent = 'não encontrado automaticamente (abra pela ponte com amr-leve.glb na pasta, ou use o botão). Vista com modelo simplificado de caixas.';
+  });
+  $('glbFile').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.arrayBuffer().then((b) => aplicar(b, f.name));
+  });
+}
+
 function setupPainel() {
   $('pnLigar').addEventListener('click', () => painelCmd('ligar'));
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
@@ -296,6 +317,7 @@ function init() {
     $('v3msg').textContent = 'Vista 3D indisponível neste navegador (WebGL): ' + e.message + '. As vistas 2D continuam funcionando.';
   }
 
+  setupModeloReal();
   setupHelp();
   setupPainel();
   selectDrive('TL1');
