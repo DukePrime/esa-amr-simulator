@@ -54,6 +54,12 @@ Lido no print (**C**, fonte: print do usuário): nós do -KF001.70 = M1, M2, M3,
 
 Observações: (1) o Node ID real de M1 é **2**; os IDs 1–4 do nosso mapa eram provisórios e **não** servem como valor do AMR. (2) A relação M1–M4 ↔ TL1–TL4 continua **H** (ordem dos endereços); não aparece no print. (3) Baud rate (aba General do CANopen Manager), Node ID de M2–M4 e PDOs do M1 ainda pendentes.
 
+## 4c. Print do TIA — Heartbeat do M1 (-KF001.70), 26/12/2026
+
+![Heartbeat do M1](img/17-tia-amr-kf001-70-m1-heartbeat.png)
+
+Lido no print (**C**, fonte: print do usuário): M1 envia heartbeat a cada **100 ms** ("Transmit interval"); receptor **Manager, Node ID 1**, tempo de monitoração **250 ms**. Logo o gerenciador (módulo CM CAN) é o nó 1, e M1 é o nó 2. Para o drive virtual: emitir heartbeat a 100 ms é **H** de comportamento a simular (didático), ainda não implementado.
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
 1. Baud rate da rede CAN de cada módulo (.70, .71).
