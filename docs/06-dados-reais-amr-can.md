@@ -4,6 +4,8 @@ Origem: projeto TIA `AMR` (V20), lido **somente leitura** em uma **cópia** (`04
 
 Legenda: **C** = confirmado no projeto (com a fonte), **H** = hipótese, **P** = pendente (o Openness não expõe; precisa de print do TIA).
 
+> **Correção de fonte (26/12/2026):** os prints das seções 4b–4h foram enviados pelo usuário e, pelo título da janela, vieram do projeto **original** `AMR` (visualização apenas), não da cópia `AMR_copia_leitura`. Os valores valem para o projeto AMR real; a cópia é idêntica na origem (tamanho e arquivos conferidos), mas a leitura por tela na cópia ainda não foi feita.
+
 ## 1. Módulos CM CAN (-KF001 = CPU 1515SP PC, `-100KE1.1`)
 
 | Módulo | Itens | Endereço base (bytes) | Tamanho informado | Status | Fonte |
