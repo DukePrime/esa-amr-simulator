@@ -37,3 +37,10 @@ Estimados (não lidos no AMR): `PulsosPorVolta` = 10000 (no DB e em `countsPerRe
 - Abra **uma única página** conectada à ponte: duas páginas (duas abas ou navegadores) têm drives virtuais separados e o PLC recebe statusword alternado.
 - Para religar depois de uma queda, passe por `Parar` (Estado 0) e então `Iniciar`: o programa mantém Estado 40 mesmo se o drive voltar a 0250. Melhoria pendente.
 - Statusword 0250 = partida bloqueada (Switch on disabled); 0231 = pronto para ligar; 0637 = operação habilitada com alvo atingido.
+
+## v2 do programa (preparada em 26/12/2026, ainda não baixada)
+
+- Mudança: em Estado 40, se o statusword deixar de ser operação habilitada (máscara 006F = 0027), vai a **Erro 4 / Estado 90** (comando 0000, velocidade 0). Não religa sozinho: exige `ReconhecerFalha` (cw 0080) e depois uma **nova borda** de `Iniciar` (campo `TLn_IniciarAnt`). Vale também para os erros 1 (tempo) e 3 (sem resposta), que antes se limpavam sozinhos.
+- Download: "Hardware and software (only changes)" ou só software; a DB muda (campo novo), então os valores atuais dos comandos voltam ao inicial.
+- Depois: fechar a ponte, rodar `EXECUTAR-parte3.bat` (versão com página única) e abrir **uma só** página em http://127.0.0.1:8402/.
+- Testes a fazer: Ligar; fechar a página (esperado Erro 3/Estado 90); reabrir, `Reiniciar` e `Ligar`; derrubar o drive virtual (falha injetada na página) e conferir Erro 2 ou 4.
