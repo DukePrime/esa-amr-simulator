@@ -178,6 +178,6 @@ Fonte: exportação em texto da cópia de leitura `AMR_copia_leitura` (`TMP\expo
 | `drivingGearRatio` | **44.57** | idem | Confirmado o número; sentido motor:roda = hipótese |
 | `steeringGearRatio` | **140.0** | idem | Confirmado (offline) |
 | `Lift/Spindles/Default/PositionControl/GearRation` | **24.0** | — | Confirmado (offline) |
-| Período do SYNC / 1006 | **sem valor** | não está em `canOpenSlaves`, `BootingController` nem `Parameters`; o CANopen Manager não é exposto pelo Openness | Pendente: ler nas propriedades do CANopen Manager no TIA (aba SYNC) |
+| Período do SYNC (CANopen Manager `-KF001.70`) | **10000 µs (10 ms)**, remetente Manager (ID 1), faixa permitida 1000..10000000 µs | print do usuário das propriedades do CM CAN, CANopen Manager > General > SYNC (26/12/2026, `docs/img/tia-kf001-70-sync-10000us.png`); não está no projeto exportado | Confirmado (tela do TIA; valor configurado offline; o campo aparecia selecionado, sem indício de alteração) |
 
 Consequências para o simulador (decisão de projeto): `countsPerRev` = 10000 deixa de ser estimado; `tractionGearRatio` passa de 10 (estimado) para **44,57**; a rampa de 50000 pulsos/s² do programa de teste do CLP **continua estimada** e diverge do AMR (30000000 em unidades do drive: não comparável sem saber a unidade; não alterada). `Calibration.xml` só tem `SpeedCalibration` e `CalibrationACTIVE`, sem valor.
