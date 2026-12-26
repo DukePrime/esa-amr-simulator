@@ -199,5 +199,21 @@ Fonte: telas do TIA Portal na cópia de leitura `AMR_copia_leitura` (somente vis
 | M1, M2, M3, M4 | Node IDs **2, 3, 4, 5**; EDS "MDB CANopen Drive" (Shanghai AMP & Moons' Automation); loose configuration; EMCY ativo; heartbeat de **200 ms** (M1) e **100 ms** (M2); Manager monitora 250 ms | Confirmado (M3/M4: só Node ID) |
 | ENC1, ENC2, ENC3, ENC4 | Node IDs **6, 7, 8, 9**; fabricante **TZBOT**, produto "TZBOT_Multi" rev. 2.1, EDS versão 1.1; heartbeat 100 ms; Manager monitora 250 ms; loose configuration; EMCY ativo | Confirmado |
 
-Observações: (1) os nós M1–M4 do `.71` repetem os Node IDs 2–5 do `.70`, em outro barramento; qual TL cada um comanda **não** foi confirmado (pendente, não presumir TL5–TL8); (2) o conteúdo dos PDOs de M1–M4 do `.71` não foi aberto, só a visão geral; (3) quem são os encoders (ângulo de direção?) segue **hipótese**: a leitura de `sys - Steer` indica um encoder separado para o ângulo, mas a ligação ENCn ↔ roda não foi vista no projeto.
+Observações: (1) os nós M1–M4 do `.71` repetem os Node IDs 2–5 do `.70`, em outro barramento; a ligação deles aos TL está na seção 4n (DB `Parameters`); (2) o conteúdo dos PDOs de M1–M4 do `.71` não foi aberto, só a visão geral; (3) quem são os encoders (ângulo de direção?) segue **hipótese**: a leitura de `sys - Steer` indica um encoder separado para o ângulo, mas a ligação ENCn ↔ roda não foi vista no projeto.
+
+## 4n. Quem é quem na rede CAN: DB `Parameters` (leitura em 26/12/2026)
+
+Fonte: `Parameters.xml` exportado da cópia `AMR_copia_leitura` (somente leitura), DB global `Parameters`, grupo `CanOpen`, valores iniciais (offline). Liga cada nó CAN a um rótulo elétrico (TLn = drive, BSn = encoder).
+
+| Grupo (`CanOpen/...`) | Nó (Node ID) → rótulo | Obrigatório p/ o grupo |
+|---|---|---|
+| `Powertrain` | 2 → **TL1**, 3 → **TL2**, 4 → **TL3**, 5 → **TL4**, 6 → **BS1**, 7 → **BS2** | sim (todos) |
+| `Lift` | 2 → **TL5**, 3 → **TL6**, 4 → **TL7**, 5 → **TL8**, 6 → **BS2**, 7 → **BS3**, 8 → **BS5**, 9 → **BS6** | sim (todos) |
+
+- **Confirmado (DB):** TL1–TL4 = Node IDs 2–5 do grupo `Powertrain` (reforça a ligação M1–M4 = TL1–TL4); TL5–TL8 e quatro encoders (BS2, BS3, BS5, BS6) no grupo `Lift`; os freios (`BrakerDependent`) valem para TL1–TL8; nenhum nó é `SafetyDependent`.
+- **Inferência (a confirmar):** `Powertrain` = módulo `-KF001.70` (4 drives + 2 encoders) e `Lift` = módulo `-KF001.71` (4 drives + 4 encoders), pois os Node IDs e as quantidades coincidem com a tela do TIA (seções 4g e 4m). O `-KF001.71` seria então o **elevador (Lift)**, com 4 fusos FL/FR/RL/RR, e não tração/direção.
+- **Encoders (confirmado no DB, grupo `Wheels`):** `Wheels/Front/Steer` e `Wheels/Rear/Steer` têm encoder TZBOT: resolução **12 bits** por volta, **16 voltas** no total, escala **−720 a +720**, preset 0, modo centro. Os dois encoders BS1/BS2 do `Powertrain` são provavelmente os da direção (hipótese: o DB não liga BS1/BS2 à roda).
+- **Encoders do Lift (DB):** TZBOT 12 bits, **1200 voltas**, escala −175 a +175, preset 78; curso do fuso 3 a 150; redução do fuso 24.
+- **Drives (DB):** corrente nominal **12** nos drives de direção e **40** nos de tração e do fuso (unidade não exportada, provável A); `InvertDirection` = TRUE nos 4 drives de roda (Front/Rear, Steer/Train) e nos encoders de direção; no Lift: FL e RR invertidos, FR e RL não.
+- **Ainda não visto:** qual dos TL1–TL4 é Front/Rear e Steer/Train. O DB nomeia as rodas (`Wheels/Front|Rear/Steer|Train`) mas não o Node ID; essa ligação está no programa (FB `sys - Wheel`/`CanOpen`) e nos endereços. Também não vistas as UDTs dos nós.
 
