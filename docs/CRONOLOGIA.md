@@ -96,6 +96,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 13:06 (Brasília) | Movimento confirmado pelo usuário no Painel de operação | "agora esta funcionado". Log da ponte: 20, 40 e 0 rpm entre 13:02:52 e 13:03:02 (20 e 40 rpm são lentos demais para perceber), depois 300 rpm às 13:04:06 (50000 pps em TL1/TL3). Ângulo 30° OK. Instalada no PC a página em que os controles acompanham o pedido no PLC (vale após F5) | Validado (usuário: movimento) |
 | 26/12/2026 13:08 (Brasília) | Opção "Corpo transparente" mais visível | O usuário não achava a opção: agora fica logo abaixo do título do quadro 5, é lembrada entre recargas e a legenda não diz mais que o chassi já é transparente. Testado localmente (marca persiste após recarregar) | Em revisão |
 | 26/12/2026 13:08 (Brasília) | Corpo transparente confirmado pelo usuário | "esta correto", depois da explicação de onde marcar a opção. Confirma a transparência na página anterior; a nova posição e a lembrança entre recargas ainda não foram conferidas pelo usuário | Validado (usuário: transparência) |
+| 26/12/2026 13:09 (Brasília) | Merge do PR 7 | Pedido do usuário: "Faça o Merge". Correções da página do drive virtual no `main` | Validado (usuário) |
 
 ## Estado em 24/12/2026
 
