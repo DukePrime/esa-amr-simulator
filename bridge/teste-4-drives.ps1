@@ -1,4 +1,4 @@
-<#
+﻿<#
   ESA - Teste dos 4 drives (DB_Drives_Real / FC_Drives_Real) com a ponte parte 3 e a página conectadas.
   Só liga/desliga as variáveis de COMANDO do DB pela API e LÊ o resto. Não escreve em %QB nem %IB.
   Modos (-Modo): Ligar (Iniciar=1 nos 4, espera Estado 40, VelocidadeRpm=-Rpm para TL1..TL4 alternando sinal não, todos +Rpm),

@@ -1,4 +1,4 @@
-<#
+﻿<#
   ESA - Ponte PLCSIM Advanced, PARTE 3 (mapa real do AMR, 4 drives TL1-TL4 = M1-M4)
 
   COMO FUNCIONA
@@ -112,7 +112,7 @@ function Painel-Cmd($m) {
       $f = [math]::Max(-90, [math]::Min(90, [double]$m.frente)); $t = [math]::Max(-90, [math]::Min(90, [double]$m.tras))
       PWr 'f' 2 'AnguloAlvoGraus' $f; PWr 'f' 4 'AnguloAlvoGraus' $t
       foreach ($d in 2, 4) { PWr 'b' $d 'ControleAngulo' $true }
-      return @{ ok = $true; msg = "Ângulo pedido: frente $f°, trás $t°." }
+      return @{ ok = $true; msg = "Ângulo pedido: frente ${f} graus, trás ${t} graus." }
     }
     default { return @{ ok = $false; msg = "Comando desconhecido: $acao" } }
   }
