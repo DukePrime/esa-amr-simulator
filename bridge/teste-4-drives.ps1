@@ -2,10 +2,11 @@
   ESA - Teste dos 4 drives (DB_Drives_Real / FC_Drives_Real) com a ponte parte 3 e a página conectadas.
   Só liga/desliga as variáveis de COMANDO do DB pela API e LÊ o resto. Não escreve em %QB nem %IB.
   Modos (-Modo): Ligar (Iniciar=1 nos 4, espera Estado 40, VelocidadeRpm=-Rpm para TL1..TL4 alternando sinal não, todos +Rpm),
-                 Verificar (só lê), Parar (VelocidadeRpm=0, Parar=1, Iniciar=0), Reiniciar (zera comandos e pulsa ReconhecerFalha), Zerar (todos os comandos em 0).
+                 Verificar (só lê), Parar (VelocidadeRpm=0, Parar=1, Iniciar=0), Reiniciar (zera comandos e pulsa ReconhecerFalha), Zerar (todos os comandos em 0),
+                 Angulo (v4: com os 4 drives em Estado 40, liga ControleAngulo em TL2 e TL4, pede -AlvoFrente / -AlvoTras graus, espera -Segundos e mostra o ângulo lido do encoder simulado; depois use Zerar).
   Só a instância AMR_Test.
 #>
-param([ValidateSet('Ligar','Verificar','Parar','Reiniciar','Zerar')][string]$Modo = 'Verificar', [int]$Rpm = 300)
+param([ValidateSet('Ligar','Verificar','Parar','Reiniciar','Zerar','Angulo')][string]$Modo = 'Verificar', [int]$Rpm = 300, [double]$AlvoFrente = 30, [double]$AlvoTras = -30, [int]$Segundos = 15)
 $ErrorActionPreference = 'Stop'
 $logDir = Join-Path $PSScriptRoot 'logs'
 if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir | Out-Null }
@@ -24,6 +25,12 @@ try {
   function RdD($d, $n) { $r = $null; try { $r = [int]$inst.ReadInt32((T $d $n $false)) } catch { $r = [int]$inst.ReadInt32((T $d $n $true)) }; return $r }
   function WrB($d, $n, $v) { try { $inst.WriteBool((T $d $n $false), $v) } catch { $inst.WriteBool((T $d $n $true), $v) } }
   function WrI($d, $n, $v) { try { $inst.WriteInt16((T $d $n $false), [int16]$v) } catch { $inst.WriteInt16((T $d $n $true), [int16]$v) } }
+  function RdF($d, $n) { $r = $null; try { $r = [double]$inst.ReadSingle((T $d $n $false)) } catch { $r = [double]$inst.ReadSingle((T $d $n $true)) }; return $r }
+  function WrF($d, $n, $v) { try { $inst.WriteSingle((T $d $n $false), [single]$v) } catch { $inst.WriteSingle((T $d $n $true), [single]$v) } }
+  function ShowAng($t) {
+    Write-Host "--- $t"
+    foreach ($d in 2, 4) { Write-Host ("TL{0}: Estado={1} Erro={2} alvo={3:N2} graus, encoder={4:N2} graus, erro_ang={5:N2}, rpm_cmd={6}, vel_real_pps={7}" -f $d, (RdI $d 'Estado'), (RdI $d 'Erro'), (RdF $d 'AnguloAlvoGraus'), (RdF $d 'AnguloGraus'), (RdF $d 'ErroAnguloGraus'), (RdI $d 'VelocidadeRpm'), (RdD $d 'VelocidadeRealPps')) }
+  }
   function Show($t) {
     Write-Host "--- $t"
     for ($d = 1; $d -le 4; $d++) {
@@ -56,7 +63,15 @@ try {
       for ($d = 1; $d -le 4; $d++) { WrB $d 'ReconhecerFalha' $false }
       Start-Sleep -Milliseconds 500; Show 'depois de reiniciar'
     }
+    'Angulo' {
+      foreach ($d in 2, 4) { WrB $d 'ControleAngulo' $true }
+      WrF 2 'AnguloAlvoGraus' $AlvoFrente; WrF 4 'AnguloAlvoGraus' $AlvoTras
+      ShowAng 'pedido enviado'
+      for ($k = 1; $k -le $Segundos; $k++) { Start-Sleep -Seconds 1; if ($k % 3 -eq 0) { ShowAng ("{0} s" -f $k) } }
+      ShowAng 'final'
+    }
     'Zerar' {
+      foreach ($d in 2, 4) { try { WrB $d 'ControleAngulo' $false; WrF $d 'AnguloAlvoGraus' 0 } catch {} }
       for ($d = 1; $d -le 4; $d++) { WrI $d 'VelocidadeRpm' 0; WrB $d 'Iniciar' $false; WrB $d 'Parar' $false; WrB $d 'ReconhecerFalha' $false }
       Start-Sleep -Seconds 1; Show 'comandos zerados'
     }

@@ -4,8 +4,8 @@
   COMO FUNCIONA
     A página drive-virtual.html (aberta do disco) fala com este script por HTTP em 127.0.0.1:8402.
     A cada ~50 ms:
-      página -> ponte : 48 bytes de entrada (4 drives x 12 B: StatusWord, velocidade, erro, corrente, temperatura)
-      ponte  -> PLC   : escreve %IB1..%IB48
+      página -> ponte : 48 bytes de entrada (4 drives x 12 B: StatusWord, velocidade, erro, corrente, temperatura) + opcional 8 bytes dos encoders de direção simulados (v4)
+      ponte  -> PLC   : escreve %IB1..%IB48 (e %IB49..%IB56 se vierem os encoders)
       PLC    -> ponte : lê %QB1..%QB64 (4 drives x 16 B: ControlWord, velocidade em pulsos/s, modo, cópia do modo, aceleração, desaceleração)
       ponte  -> página: devolve os 64 bytes, que a página aplica aos drives virtuais.
     Endereços no módulo de teste (início 0, byte 0 = Manager): drive i (0..3): Q = 1+16*i, I = 1+12*i.
@@ -17,7 +17,7 @@
 
   SEGURANÇA
     - Escuta SOMENTE em 127.0.0.1; confere chamada local, cabeçalho Host e origem (null ou localhost).
-    - Só trabalha com a instância AMR_Test, só lê %QB1..64 e só escreve %IB1..48 e o contador de vida %IB63 (recurso só do simulador, fora dos bytes dos drives).
+    - Só trabalha com a instância AMR_Test, só lê %QB1..64 e só escreve %IB1..56 (48 dos drives + 8 dos encoders de direção simulados) e o contador de vida %IB63 (recurso só do simulador, fora dos bytes dos drives).
     - Nunca cria, liga, para, coloca em RUN nem remove instâncias.
 
   COMO PARAR: Ctrl+C na janela. A instância continua como estava.
@@ -41,7 +41,7 @@ $listener = $null
 $inst = $null
 
 function Write-Inputs($bytes) {
-  for ($k = 0; $k -lt 48; $k++) { $inst.InputArea.WriteByte([uint32](1 + $k), [byte]($bytes[$k] -band 0xFF)) }
+  for ($k = 0; $k -lt $bytes.Count; $k++) { $inst.InputArea.WriteByte([uint32](1 + $k), [byte]($bytes[$k] -band 0xFF)) }
 }
 $script:hb = 0
 function Write-Heartbeat() {
@@ -54,7 +54,7 @@ function Read-Outputs() {
   for ($k = 0; $k -lt 64; $k++) { $q[$k] = [int]$inst.OutputArea.ReadByte([uint32](1 + $k)) }
   return $q
 }
-$zeros = @(0) * 48
+$zeros = @(0) * 56   # %IB1..56: 48 B dos drives + 8 B dos encoders de direção simulados (v4)
 $script:activeId = $null
 
 function Send-Json($ctx, $status, $obj, $origin) {
@@ -145,7 +145,7 @@ try {
             Send-Json $ctx 409 @{ error = 'outra página já está conectada à ponte; feche-a antes' } $origin; continue
           }
           $script:activeId = $pageId
-          if ($ib.Count -ne 48) { Send-Json $ctx 400 @{ error = 'esperava 48 bytes em i' } $origin; continue }
+          if (($ib.Count -ne 48) -and ($ib.Count -ne 56)) { Send-Json $ctx 400 @{ error = 'esperava 48 ou 56 bytes em i' } $origin; continue }
           Write-Inputs $ib
           $q = @(Read-Outputs | ForEach-Object { [int]$_ })   # vetor simples (evita o JSON {value,Count} do PowerShell 5.1)
           $lastPost = Get-Date
@@ -179,7 +179,7 @@ catch {
   Write-Host "(Envie um print desta janela ou o arquivo: $log)"
 }
 finally {
-  try { if ($inst) { Write-Inputs $zeros; Write-Host "Saindo: %IB1..%IB48 = 00 (sem resposta)." } } catch {}
+  try { if ($inst) { Write-Inputs $zeros; Write-Host "Saindo: %IB1..%IB56 = 00 (sem resposta)." } } catch {}
   try { if ($listener) { $listener.Stop(); $listener.Close() } } catch {}
   try { Stop-Transcript | Out-Null } catch {}
 }

@@ -878,6 +878,11 @@ class Amr {
 // Velocidade em pulsos/s (o PLC do AMR converte rpm → pulsos/s com PulsesPerRevolution, valor NÃO lido);
 // aqui a conversão usa config.countsPerRev do drive virtual (ESTIMADO, 10000).
 // Corrente e temperatura: o drive virtual ainda não simula; vão como 0 (dado não simulado).
+//
+// ENCODERS DE DIREÇÃO SIMULADOS (v4, 26/12/2026; DECISÃO DE PROJETO, só simulador, fora do mapa real dos drives):
+//   %IB49..52 = encoder da direção dianteira (TL2), %IB53..56 = encoder da direção traseira (TL4), cada um 6004 Position Value U32 (CANopen, LSB primeiro).
+//   Real (DB Parameters): TZBOT 12 bits por volta x 16 voltas = 65536 valores para a escala de -720 a +720; aqui o centro (0 graus) = 32768 e
+//   raw = 32768 + graus x 65536 / 1440. O sentido invertido (InvertDirection) e o preset do AMR real NÃO são simulados. Ângulo = graus da roda.
 
 const DRIVES = 4;
 const OUT_BYTES = 16;
@@ -885,6 +890,10 @@ const IN_BYTES = 12;
 const FIRST_BYTE = 1; // byte 0 = Manager
 const Q_TOTAL = DRIVES * OUT_BYTES; // 64
 const I_TOTAL = DRIVES * IN_BYTES; // 48
+const ENC_BYTES = 8; // 2 encoders x 4 B, a partir de %IB49
+const I_EXT_TOTAL = I_TOTAL + ENC_BYTES; // 56
+const ENC_CENTER = 32768;
+const ENC_RANGE_DEG = 1440; // escala -720..+720 (DB Parameters) em 65536 valores
 
 const qOffset = (i) => i * OUT_BYTES; // posição dentro do vetor de 64 B lidos a partir de %QB1
 const iOffset = (i) => i * IN_BYTES;
@@ -932,6 +941,22 @@ function applyOutputs(drive, p) {
   if (p.profileAccel > 0) drive.config.accel = (p.profileAccel * 60) / cpr;
   if (p.profileDecel > 0) drive.config.decel = (p.profileDecel * 60) / cpr;
   return drive.setControl({ controlWord: p.controlWord, modeOfOperation: p.mode, targetVelocity: rpm });
+}
+
+/** Valor bruto (6004, U32) do encoder simulado para um ângulo de roda em graus (limitado à escala). */
+function encoderRaw(angleDeg) {
+  const v = Math.round(ENC_CENTER + (angleDeg * 65536) / ENC_RANGE_DEG);
+  return Math.max(0, Math.min(65535, v));
+}
+
+/** Ângulo em graus a partir do valor bruto do encoder. */
+const encoderAngle = (raw) => ((raw - ENC_CENTER) * ENC_RANGE_DEG) / 65536;
+
+/** 8 B dos encoders simulados: [direção dianteira (TL2), direção traseira (TL4)], graus da roda. */
+function packEncoders(frontDeg, rearDeg) {
+  const b = new Array(ENC_BYTES).fill(0);
+  put32(b, 0, encoderRaw(frontDeg)); put32(b, 4, encoderRaw(rearDeg));
+  return b;
 }
 
 // Ligação página ↔ ponte PLCSIM Advanced (etapa 3, parte 2).
@@ -1012,9 +1037,10 @@ class PlcLink {
   /**
    * Mapa real, 4 drives (TL1–TL4): envia os 12 B de entrada de cada drive e aplica os 16 B de saída
    * que o PLC escreveu. A ponte recebe {i:[48 bytes]} e devolve {q:[64 bytes]} (bytes %QB1..%QB64).
+   * Com `encAngles` = [graus dianteira, graus traseira], manda também 8 B dos encoders de direção simulados (%IB49..56, v4); sem ele, só 48 B.
    * Não lança erro.
    */
-  async exchangeAll(drives) {
+  async exchangeAll(drives, encAngles = null) {
     if (!this.enabled || this.busy) return false;
     this.busy = true;
     const ctrl = new AbortController();
@@ -1022,6 +1048,7 @@ class PlcLink {
     const ib = [];
     try {
       for (let i = 0; i < DRIVES; i++) ib.push(...packInputs(drives[i]));
+      if (encAngles) ib.push(...packEncoders(encAngles[0], encAngles[1]));
       const res = await this.fetchFn(`${this.url}/io4`, {
         method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib, id: this.id }), signal: ctrl.signal,
       });
@@ -1638,7 +1665,7 @@ function init() {
   selectDrive('TL1');
   ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
   $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
-  ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives)); if (link.enabled) syncControls(false); renderLink(); });
+  ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives), [amr.steerAngleDeg(0), amr.steerAngleDeg(1)]); if (link.enabled) syncControls(false); renderLink(); });
   render();
 }
 

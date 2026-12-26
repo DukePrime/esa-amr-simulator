@@ -262,7 +262,7 @@ function init() {
   selectDrive('TL1');
   ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
   $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
-  ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives)); if (link.enabled) syncControls(false); renderLink(); });
+  ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives), [amr.steerAngleDeg(0), amr.steerAngleDeg(1)]); if (link.enabled) syncControls(false); renderLink(); });
   render();
 }
 
