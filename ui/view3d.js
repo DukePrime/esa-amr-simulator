@@ -146,23 +146,49 @@ export function createModuleView(canvas, overlay) {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(0.75, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x232c38, roughness: 1 }));
   floor.position.y = -0.002; v.scene.add(floor);
   const ctx = overlay.getContext('2d');
-  const tmp = new THREE.Vector3();
-  const slots = [
+  const tmp = new THREE.Vector3(), eixoY = new THREE.Vector3(0, 1, 0);
+  // [ponto, texto, lado, altura do rótulo, drive que dá a cor]. BG, BS e MA seguem a legenda do conjunto real.
+  const slotsSimples = [
     ['gear', () => 'Engrenagem de direção', 'left', 0.12, 'neutral'], ['steerMotor', (n) => `Motor de direção (${n.steering})`, 'left', 0.45, 'steering'],
-    ['wheel', () => 'Roda de tração', 'left', 0.85, 'neutral'], ['limit', () => 'Fim de curso do ângulo', 'right', 0.1, 'neutral'],
-    ['sensor', () => 'Sensor de ângulo da roda', 'right', 0.27, 'neutral'], ['tractionMotor', (n) => `Motor de tração (${n.traction})`, 'right', 0.75, 'traction'],
+    ['wheel', () => 'Roda de tração', 'left', 0.85, 'neutral'], ['limit', () => 'BG: fim de curso', 'right', 0.1, 'neutral'],
+    ['sensor', () => 'BS: encoder de direção', 'right', 0.27, 'neutral'], ['tractionMotor', (n) => `MA: motor de tração (${n.traction})`, 'right', 0.75, 'traction'],
   ];
+  const slotsReais = [
+    ['gear', () => 'Engrenagem de direção', 'left', 0.1, 'neutral'], ['bs', (n) => `BS: encoder no motor de direção (${n.steering})`, 'left', 0.42, 'steering'],
+    ['wheel', () => 'Roda de tração', 'left', 0.9, 'neutral'], ['bg1', () => 'BG: fim de curso', 'right', 0.1, 'neutral'],
+    ['bg2', () => 'BG: fim de curso', 'right', 0.25, 'neutral'], ['ma', (n) => `MA: motor de tração (${n.traction}), encoder interno`, 'right', 0.9, 'traction'],
+  ];
+  // pontos no referencial do conjunto real, em metros (lidos do CAD motor.glb)
+  const pontosReais = { gear: [0.11, 0.265, 0], bs: [-0.095, 0.185, 0.12], wheel: [0.03, 0.012, 0.03], bg1: [0.023, 0.21, -0.087], bg2: [-0.023, 0.21, -0.087], ma: [0, 0.1, 0.2] };
+  let real = null; // conjunto real (nó ESA_Motor do modelo leve), quando carregado
+  const qz = new THREE.Quaternion(), eixoZ = new THREE.Vector3(0, 0, 1);
   return {
+    /** Troca o desenho simplificado pelo conjunto real (nó ESA_Motor, em mm). */
+    usarModelo(grupo) {
+      if (real) v.scene.remove(real.root);
+      grupo.scale.setScalar(0.001);
+      v.scene.add(grupo); mod.root.visible = false;
+      const roda = grupo.getObjectByName('ESA_Motor_Roda');
+      if (roda) { const marca = new THREE.Mesh(new THREE.BoxGeometry(45, 14, 64), mat(C.dark)); marca.position.set(72, 0, 0); roda.add(marca); }
+      real = { root: grupo, roda, q0: roda && roda.quaternion.clone() };
+      Object.assign(orbit, { az: 0.35, el: 0.14, dist: 0.95, min: 0.45, max: 3 });
+    },
     render({ angleDeg, rollRad, colors, names }) {
       v.resize();
       mod.update(angleDeg, rollRad);
-      v.place(new THREE.Vector3(0, 0.2, 0));
+      if (real) {
+        real.root.rotation.y = (angleDeg * Math.PI) / 180;
+        if (real.roda) real.roda.quaternion.copy(real.q0).multiply(qz.setFromAxisAngle(eixoZ, -rollRad));
+        real.root.updateMatrixWorld();
+      }
+      v.place(new THREE.Vector3(0, real ? 0.14 : 0.2, 0));
       v.renderer.render(v.scene, v.camera);
       const W = overlay.width, H = overlay.height;
       ctx.clearRect(0, 0, W, H);
-      for (const [key, textFn, side, fy, who] of slots) {
+      for (const [key, textFn, side, fy, who] of real ? slotsReais : slotsSimples) {
         const text = textFn(names);
-        const p = mod.rig.localToWorld(tmp.set(...mod.anchors[key])).project(v.camera);
+        if (real) tmp.set(...pontosReais[key]).applyAxisAngle(eixoY, real.root.rotation.y); else mod.rig.localToWorld(tmp.set(...mod.anchors[key]));
+        const p = tmp.project(v.camera);
         const ax = ((p.x + 1) / 2) * W, ay = ((1 - p.y) / 2) * H;
         const color = who === 'neutral' ? '#7fdcff' : colors[who];
         const lx = side === 'left' ? 10 * devicePixelRatio : W - 10 * devicePixelRatio;

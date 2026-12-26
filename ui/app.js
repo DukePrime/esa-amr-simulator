@@ -102,7 +102,10 @@ function setupModeloReal() {
   const msg = $('v3modeloMsg');
   const aplicar = (buf, origem) => {
     try {
-      const ok = view3.chassis.usarModelo(lerGlb(buf));
+      const grupo = lerGlb(buf);
+      const motor = grupo.getObjectByName('ESA_Motor'); // conjunto em detalhe: vai para o quadro do módulo, não para o chassi
+      if (motor) { motor.removeFromParent(); view3.module.usarModelo(motor); }
+      const ok = view3.chassis.usarModelo(grupo);
       view3.chassis.raioX($('v3raiox').checked);
       msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Frente = lado da chapa frontal do CAD; marca amarela na roda é só para ver a rolagem.` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
     } catch (e) { msg.textContent = 'não foi possível ler o arquivo: ' + e.message; }

@@ -97,6 +97,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 13:08 (Brasília) | Opção "Corpo transparente" mais visível | O usuário não achava a opção: agora fica logo abaixo do título do quadro 5, é lembrada entre recargas e a legenda não diz mais que o chassi já é transparente. Testado localmente (marca persiste após recarregar) | Em revisão |
 | 26/12/2026 13:08 (Brasília) | Corpo transparente confirmado pelo usuário | "esta correto", depois da explicação de onde marcar a opção. Confirma a transparência na página anterior; a nova posição e a lembrança entre recargas ainda não foram conferidas pelo usuário | Validado (usuário: transparência) |
 | 26/12/2026 13:09 (Brasília) | Merge do PR 7 | Pedido do usuário: "Faça o Merge". Correções da página do drive virtual no `main` | Validado (usuário) |
+| 26/12/2026 13:54 (Brasília) | Módulo de tração e direção com o CAD real | O usuário apontou que o desenho do motor estava errado e deu a legenda BG (fins de curso), BS (encoder de direção no motor de direção), MA (motor de tração, encoder interno). O quadro do módulo agora mostra o `motor.glb` (TZ08-D15S04-FS) com esses rótulos; cores ilustrativas. Testado localmente; posição dos rótulos a conferir | Em revisão |
 
 ## Estado em 24/12/2026
 
