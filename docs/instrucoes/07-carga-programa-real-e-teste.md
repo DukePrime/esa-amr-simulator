@@ -25,7 +25,8 @@ Estimados (não lidos no AMR): `PulsosPorVolta` = 10000 (no DB e em `countsPerRe
 
 ## Passos do usuário
 
-1. No TIA (`Teste_CM_CAN`), baixar **uma única vez** o `Software PLC_2` na instância `AMR_Test` (CPU de segurança: o download é feito na interface; senha de segurança, se pedida, é sua). Confirmar RUN.
+0. **Antes:** fechar a janela de qualquer ponte antiga (`EXECUTAR-parte1.bat`/`parte2.bat`); duas pontes na porta 8402 não podem rodar juntas e escreveriam nos mesmos bytes.
+1. No TIA (`Teste_CM_CAN`), baixar **uma única vez** o `Software PLC_2` na instância `AMR_Test` com **"Hardware and software (only changes)"**: a configuração de hardware do CM CAN (instrução 06, endereços Q 1–64 / I 1–48) também mudou e ainda não foi carregada. CPU de segurança: o download é feito na interface; senha de segurança, se pedida, é sua. Confirmar RUN.
 2. Rodar `04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat` e abrir `drive-virtual.html` do disco; "Conectar ao PLC".
 3. No TIA, tabela de observação de `DB_Drives_Real`: para cada drive, `TLn_Iniciar` = 1; esperar `TLn_Estado` = 40; escrever `TLn_VelocidadeRpm` (ex.: 300) e conferir `TLn_VelocidadeRealPps` (300 rpm = 50000 pulsos/s) e a roda girando na página.
 4. Testar `TLn_Parar`, "sem resposta" (fechar a página: erro 3) e `TLn_ReconhecerFalha`.
