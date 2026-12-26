@@ -66,7 +66,7 @@ Com **TL3 em falha** e TL1 andando, o AMR tenta seguir mas as rodas brigam (arra
 
 ![Arraste com TL3 em falha](img/09-arraste-falha-tl3.png)
 
-**É um desenho simplificado**, não o 3D real. Os modelos 3D reais existem na pasta do projeto (drives MOONS em `esa-entrada/moons/*.glb` e o AMR completo em `SL250905 ... Durr.glb`, 67 MB); usá-los fica para uma etapa 3D futura. **Suposições a confirmar no desenho mecânico:** módulo 1 na frente e módulo 2 atrás no eixo longitudinal; nós CANopen provisórios 1 a 4 para TL1 a TL4 (o real vem do projeto TIA). **Estimados:** roda de 0,2 m, redução 10:1, ±50000 cnt = ±90° na direção, 1,2 m entre módulos (editáveis em *Parâmetros*).
+**É um desenho simplificado**, não o 3D real. Os modelos 3D reais existem na pasta do projeto (drives MOONS em `esa-entrada/moons/*.glb` e o AMR completo em `SL250905 ... Durr.glb`, 67 MB); usá-los fica para uma etapa 3D futura. **Suposições a confirmar no desenho mecânico:** módulo 1 na frente e módulo 2 atrás no eixo longitudinal; nós CANopen provisórios 1 a 4 para TL1 a TL4 (o real vem do projeto TIA). **Estimados:** roda de 0,2 m, redução 10:1, direção calculada com dados reais (10000 pulsos × redução 140 ÷ 360 ≈ 3889 cnt/°, ±350000 cnt = ±90°), 1,2 m entre módulos (editáveis em *Parâmetros*).
 
 ### Vista 3D (quadro 5)
 Duas vistas 3D, animadas pelos mesmos drives (arraste para girar a câmera, roda do mouse aproxima):
@@ -135,7 +135,7 @@ Exemplo: controlword `000F` + velocidade 1500 (`0x05DC`) → `0F 00 DC 05 00 00`
 | Velocidade do perfil (posição) | 1000 rpm | 200 rpm |
 | Parada rápida / falha | 5000 rpm/s | 5000 rpm/s |
 | Contagens por volta | 10000 | 10000 |
-| Limite de posição | sem limite | ±50000 cnt |
+| Limite de posição | sem limite | ±350000 cnt (±90° da roda; calculado) |
 
 Unidades do modelo: rpm do eixo do motor e contagens do encoder (as unidades reais dos objetos da MOONS não foram confirmadas). No modo posição o drive parte imediatamente ao receber o alvo; o CiA 402 real exige o pulso no bit 4 (*novo setpoint*), disponível em `positionStartMode: 'newSetpoint'`.
 

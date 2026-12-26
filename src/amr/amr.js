@@ -17,7 +17,7 @@ export const AMR_CONFIG = Object.freeze({
   estimated: true, // geometria do veículo e direção ainda estimadas; tração (diâmetro e redução) vem do AMR real (valor inicial offline)
   wheelDiameterM: 0.2, // AMR real: drivingWheelDiameter = 200.0 (provável mm; unidade não exportada)
   tractionGearRatio: 44.57, // volta do motor : volta da roda; AMR real: drivingGearRatio = 44.57 (Parameters, valor inicial offline; sentido motor:roda assumido)
-  steeringCountsPerDeg: 50000 / 90, // ±50000 cnt = ±90°
+  steeringCountsPerDeg: (10000 * 140) / 360, // ≈3888,9 cnt/°: CALCULADO (não medido) = pulsos/volta 10000 × redução de direção 140 (steeringGearRatio) ÷ 360; contagem = pulsos do motor (hipótese)
   moduleSpacingM: 1.2, // distância entre os centros dos dois módulos
   bodyLengthM: 1.4,
   bodyWidthM: 0.8,
