@@ -7,6 +7,7 @@ import { createModuleView, createChassisView } from './view3d.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
 import { cobId, encodeRpdo, buildTpdos } from '../src/drive/pdo.js';
 import { PlcLink } from '../src/bridge/plc-link.js';
+import { describeDrive, FUNCAO_TL, LIMITES, limitar } from '../src/bridge/painel.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n, w = 4) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(w, '0');
@@ -57,6 +58,41 @@ function renderLink() {
   $('lkQb').textContent = st.connected && st.q && k >= 0 ? `${selectedKey}: ${hx(st.q.slice(k * 16, k * 16 + 16))}` : '—';
   $('lkIb').textContent = st.connected && st.ib && k >= 0 ? `${selectedKey}: ${hx(st.ib.slice(k * 12, k * 12 + 12))}` : '—';
   $('linkMsg').textContent = outra ? 'Outra página (aba ou navegador) já está conectada à ponte. Clique em "Usar esta página" para assumir (a outra é desconectada) ou feche a outra. Só uma página pode comandar os drives virtuais.' : !on && /assumiu/.test(st.error || '') ? 'Outra página assumiu a ponte e esta foi desconectada. Clique em "Usar esta página" para voltar a comandar daqui.' : on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte3.bat e abra esta página do disco.` : 'Mapa real do AMR no módulo de teste: o PLC comanda os 4 drives (TL1–TL4 = M1–M4): controlword, velocidade em pulsos/s, modo e rampas; corrente e temperatura vão como 0 (não simulados).';
+}
+
+function renderPainel(st) {
+  const box = $('pnDrives');
+  if (!st || !st.tl) { box.textContent = ''; return; }
+  box.textContent = '';
+  for (const t of st.tl) {
+    const d = describeDrive(t.estado, t.erro);
+    const div = document.createElement('div'); div.className = 'kv';
+    const a = document.createElement('span'); a.textContent = FUNCAO_TL[t.tl];
+    const b = document.createElement('b'); b.textContent = d.texto;
+    const c = document.createElement('small'); c.textContent = d.acao + (t.angulo !== undefined ? ` Ângulo ${t.angulo}° (pedido ${t.alvo}°).` : ` ${t.rpm} rpm.`);
+    div.append(a, b, document.createElement('br'), c); box.append(div);
+  }
+}
+async function painelCmd(acao, extra) {
+  const r = await link.comando(acao, extra);
+  $('pnMsg').textContent = r.msg || (r.ok ? 'Feito.' : 'Não foi possível.');
+}
+function setupPainel() {
+  $('pnLigar').addEventListener('click', () => painelCmd('ligar'));
+  $('pnParar').addEventListener('click', () => painelCmd('parar'));
+  $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
+  $('pnRpm').addEventListener('input', () => { $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
+  $('pnRpm').addEventListener('change', () => painelCmd('velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));
+  for (const id of ['pnAf', 'pnAt']) {
+    $(id).addEventListener('input', () => { $(id + 'V').textContent = `${$(id).value}°`; });
+    $(id).addEventListener('change', () => painelCmd('angulo', { frente: limitar($('pnAf').value, -LIMITES.anguloMax, LIMITES.anguloMax), tras: limitar($('pnAt').value, -LIMITES.anguloMax, LIMITES.anguloMax) }));
+  }
+  let busy = false;
+  setInterval(async () => {
+    if (busy || !link.enabled || !link.state.connected) { if (!link.enabled || !link.state.connected) renderPainel(null); return; }
+    busy = true;
+    try { renderPainel(await link.painelStatus()); } finally { busy = false; }
+  }, 600);
 }
 
 function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }
@@ -261,6 +297,7 @@ function init() {
   }
 
   setupHelp();
+  setupPainel();
   selectDrive('TL1');
   ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
   $('takeBtn').addEventListener('click', () => { link.takeOver(); renderLink(); });

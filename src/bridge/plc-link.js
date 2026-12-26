@@ -122,4 +122,27 @@ export class PlcLink {
       this.busy = false;
     }
   }
+
+  /** Painel de operação: estado dos 4 drives lido do DB do PLC pela ponte. Não lança erro (devolve null). */
+  async painelStatus() {
+    if (!this.enabled) return null;
+    try {
+      const res = await this.fetchFn(`${this.url}/painel`, { method: 'GET' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch { return null; }
+  }
+
+  /** Painel de operação: manda um comando (ligar, parar, reconhecer, velocidade, angulo). Devolve {ok, msg}. */
+  async comando(acao, extra = {}) {
+    if (!this.enabled) return { ok: false, msg: 'Conecte a página ao PLC primeiro.' };
+    try {
+      const res = await this.fetchFn(`${this.url}/cmd`, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: this.id, acao, ...extra }),
+      });
+      if (res.status === 409) return { ok: false, msg: 'Outra página está conectada à ponte.' };
+      const j = await res.json();
+      return res.ok ? { ok: j.ok !== false, msg: j.msg || '' } : { ok: false, msg: j.error || `ponte respondeu ${res.status}` };
+    } catch (e) { return { ok: false, msg: String(e.message || e) }; }
+  }
 }

@@ -27,3 +27,6 @@ Esperado: a direção leva alguns segundos (200 rpm de motor ≈ 8,6°/s da roda
 ## Observações
 1. O script usava `ReadSingle`/`WriteSingle`, que a API do PLCSIM Advanced não tem; o certo é `ReadFloat`/`WriteFloat` (corrigido).
 2. O modo `Ligar` põe 300 rpm também em TL2/TL4 e gira a direção; rode `Zerar` ou ponha a velocidade da direção em 0 antes do modo `Angulo` para partir de 0°.
+
+## Painel de operação (IHM do simulador, não do AMR real) — Em revisão
+Na página do drive virtual, seção "Painel de operação": **Ligar** (liga os 4 drives sem girar a direção), **Parar**, **Reconhecer falha**, velocidade de tração (TL1/TL3, ±300 rpm) e ângulo das direções (TL2/TL4, ±90°). Abaixo, o estado de cada drive em português com o que fazer ("Parado: clique em Ligar", "Bloqueado por erro 4: Reconhecer falha e depois Ligar"). Os botões escrevem comandos na `DB_Drives_Real` pela ponte (`/cmd`); o programa do PLC continua no comando e não precisa de download novo. Usa os arquivos novos `drive-virtual.html` e `plcsim-ponte-parte3.ps1` (reinicie a ponte). Se a página mostrar "outra página conectada", use "Usar esta página".

@@ -54,6 +54,69 @@ function Read-Outputs() {
   for ($k = 0; $k -lt 64; $k++) { $q[$k] = [int]$inst.OutputArea.ReadByte([uint32](1 + $k)) }
   return $q
 }
+
+# ---- Painel de operação do SIMULADOR (v4c): lê/escreve comandos na DB_Drives_Real (só AMR_Test). O PLC continua no comando. ----
+function PTag($d, $n, $q) { $nm = if ($d -gt 0) { "TL${d}_$n" } else { $n }; if ($q) { '"DB_Drives_Real".' + $nm } else { 'DB_Drives_Real.' + $nm } }
+function PRd($kind, $d, $n) {
+  foreach ($q in @($false, $true)) {
+    try { switch ($kind) { 'i16' { return [int]$inst.ReadInt16((PTag $d $n $q)) } 'i32' { return [int]$inst.ReadInt32((PTag $d $n $q)) } 'f' { return [double]$inst.ReadFloat((PTag $d $n $q)) } 'b' { return [bool]$inst.ReadBool((PTag $d $n $q)) } } } catch { $err = $_ }
+  }
+  throw $err
+}
+function PWr($kind, $d, $n, $v) {
+  foreach ($q in @($false, $true)) {
+    try { switch ($kind) { 'i16' { $inst.WriteInt16((PTag $d $n $q), [int16]$v) } 'f' { $inst.WriteFloat((PTag $d $n $q), [single]$v) } 'b' { $inst.WriteBool((PTag $d $n $q), [bool]$v) } }; return } catch { $err = $_ }
+  }
+  throw $err
+}
+function SleepHb($ms) { $t = 0; while ($t -lt $ms) { Start-Sleep -Milliseconds 50; Write-Heartbeat; $t += 50 } }
+function Painel-Status() {
+  $tl = @()
+  foreach ($d in 1..4) {
+    $o = [ordered]@{ tl = $d; estado = (PRd 'i16' $d 'Estado'); erro = (PRd 'i16' $d 'Erro'); rpm = (PRd 'i16' $d 'VelocidadeRpm'); velRealPps = (PRd 'i32' $d 'VelocidadeRealPps') }
+    if ($d -eq 2 -or $d -eq 4) { $o.angulo = [math]::Round((PRd 'f' $d 'AnguloGraus'), 2); $o.alvo = [math]::Round((PRd 'f' $d 'AnguloAlvoGraus'), 2); $o.controle = (PRd 'b' $d 'ControleAngulo') }
+    $tl += $o
+  }
+  return @{ tl = $tl; ponteOk = (PRd 'b' 0 'Ponte_Ok') }
+}
+function Painel-Cmd($m) {
+  $acao = [string]$m.acao
+  switch ($acao) {
+    'ligar' {
+      $st = Painel-Status
+      if (@($st.tl | Where-Object { $_.estado -eq 90 }).Count -gt 0) { return @{ ok = $false; msg = 'Há drive bloqueado por erro: clique em Reconhecer falha antes de Ligar.' } }
+      foreach ($d in 1..4) { PWr 'i16' $d 'VelocidadeRpm' 0; PWr 'b' $d 'Parar' $false; PWr 'b' $d 'Iniciar' $false }
+      foreach ($t in $st.tl) { if ($t.tl -eq 2 -or $t.tl -eq 4) { PWr 'f' $t.tl 'AnguloAlvoGraus' $t.angulo; PWr 'b' $t.tl 'ControleAngulo' $true } }   # Ligar não gira a direção: alvo = ângulo atual
+      SleepHb 200
+      foreach ($d in 1..4) { PWr 'b' $d 'Iniciar' $true }   # nova borda de Iniciar
+      return @{ ok = $true; msg = 'Ligando os 4 drives.' }
+    }
+    'parar' {
+      foreach ($d in 1..4) { PWr 'i16' $d 'VelocidadeRpm' 0 }
+      foreach ($d in 2, 4) { PWr 'b' $d 'ControleAngulo' $false }
+      foreach ($d in 1..4) { PWr 'b' $d 'Parar' $true; PWr 'b' $d 'Iniciar' $false }
+      return @{ ok = $true; msg = 'Parando os 4 drives.' }
+    }
+    'reconhecer' {
+      foreach ($d in 1..4) { PWr 'b' $d 'Iniciar' $false; PWr 'b' $d 'Parar' $false; PWr 'b' $d 'ReconhecerFalha' $true }
+      SleepHb 700
+      foreach ($d in 1..4) { PWr 'b' $d 'ReconhecerFalha' $false }
+      return @{ ok = $true; msg = 'Falha reconhecida. Agora clique em Ligar.' }
+    }
+    'velocidade' {
+      $rpm = [int][math]::Max(-300, [math]::Min(300, [double]$m.rpm))
+      foreach ($d in 1, 3) { PWr 'i16' $d 'VelocidadeRpm' $rpm }
+      return @{ ok = $true; msg = "Velocidade de tração: $rpm rpm." }
+    }
+    'angulo' {
+      $f = [math]::Max(-90, [math]::Min(90, [double]$m.frente)); $t = [math]::Max(-90, [math]::Min(90, [double]$m.tras))
+      PWr 'f' 2 'AnguloAlvoGraus' $f; PWr 'f' 4 'AnguloAlvoGraus' $t
+      foreach ($d in 2, 4) { PWr 'b' $d 'ControleAngulo' $true }
+      return @{ ok = $true; msg = "Ângulo pedido: frente $f°, trás $t°." }
+    }
+    default { return @{ ok = $false; msg = "Comando desconhecido: $acao" } }
+  }
+}
 $zeros = @(0) * 56   # %IB1..56: 48 B dos drives + 8 B dos encoders de direção simulados (v4)
 $script:activeId = $null
 
@@ -134,6 +197,16 @@ try {
         }
         elseif ($path -eq '/status' -and $ctx.Request.HttpMethod -eq 'GET') {
           Send-Json $ctx 200 @{ ok = $true; instance = $inst.Name; plc = "$($inst.OperatingState)" } $origin
+        }
+        elseif ($path -eq '/painel' -and $ctx.Request.HttpMethod -eq 'GET') {
+          try { Send-Json $ctx 200 (Painel-Status) $origin } catch { Send-Json $ctx 500 @{ error = "DB sem os campos do painel (programa v4 no PLC?): $($_.Exception.Message)" } $origin }
+        }
+        elseif ($path -eq '/cmd' -and $ctx.Request.HttpMethod -eq 'POST') {
+          $cbody = (New-Object System.IO.StreamReader($ctx.Request.InputStream, [System.Text.Encoding]::UTF8)).ReadToEnd()
+          $cmsg = ConvertFrom-Json $cbody
+          if ($script:activeId -and [string]$cmsg.id -ne $script:activeId) { Send-Json $ctx 409 @{ error = 'comando de página que não é a conectada' } $origin; continue }
+          try { $r = Painel-Cmd $cmsg; Write-Host ("  {0}  Painel: {1} -> {2}" -f (Get-Date -Format 'HH:mm:ss'), $cmsg.acao, $r.msg); Send-Json $ctx 200 $r $origin }
+          catch { Send-Json $ctx 500 @{ ok = $false; error = $_.Exception.Message } $origin }
         }
         elseif ($path -eq '/io4' -and $ctx.Request.HttpMethod -eq 'POST') {
           $body = (New-Object System.IO.StreamReader($ctx.Request.InputStream, [System.Text.Encoding]::UTF8)).ReadToEnd()

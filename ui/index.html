@@ -85,6 +85,22 @@
     <div class="hint" id="linkMsg">Dados do PLC: <b>simulados</b> (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.</div>
   </section>
 
+  <section class="card wide" id="painel">
+    <h2 data-help="Painel para comandar os 4 drives pelo PLC de teste sem abrir o TIA nem rodar script. É uma IHM do SIMULADOR, não do AMR real: os botões escrevem comandos na DB_Drives_Real do PLCSIM e o programa do PLC continua no comando. Precisa da página conectada ao PLC e do programa v4 baixado.">Painel de operação <small>IHM do simulador, não do AMR real</small></h2>
+    <div class="row">
+      <button id="pnLigar" class="primary" data-help="Liga os 4 drives (partida 0006, 0007, 000F). Não gira a direção: o ângulo pedido passa a ser o ângulo atual.">Ligar</button>
+      <button id="pnParar" data-help="Zera as velocidades e desliga os 4 drives (controlword 0000).">Parar</button>
+      <button id="pnReconhecer" class="ghost" data-help="Reconhece a falha (reset 0080) e tira o PLC do estado de erro. Depois, clique em Ligar.">Reconhecer falha</button>
+    </div>
+    <div class="row">
+      <label data-help="Velocidade das duas tração (TL1 e TL3), de −300 a +300 rpm do motor. Só vale com os drives em operação.">Tração (TL1 e TL3) <input id="pnRpm" type="range" min="-300" max="300" step="10" value="0"> <b id="pnRpmV">0 rpm</b></label>
+      <label data-help="Ângulo pedido da roda dianteira (TL2), de −90° a +90°. O PLC leva a roda até lá pelo encoder simulado.">Direção dianteira (TL2) <input id="pnAf" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAfV">0°</b></label>
+      <label data-help="Ângulo pedido da roda traseira (TL4), de −90° a +90°.">Direção traseira (TL4) <input id="pnAt" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAtV">0°</b></label>
+    </div>
+    <div id="pnDrives" class="grid"></div>
+    <div class="hint" id="pnMsg">Conecte a página ao PLC para usar o painel.</div>
+  </section>
+
   <section class="card" id="faults">
     <h2 data-help="Criam problemas para o aluno diagnosticar no programa do PLC.">3 · Falhas para a aula</h2>
     <button id="fDrive" data-help="Coloca o drive em Falha (603F = FF01) e o eixo freia. Saia enviando 0080 e refaça a partida." class="danger">Drive em falha</button>
