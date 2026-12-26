@@ -181,3 +181,19 @@ Fonte: exportação em texto da cópia de leitura `AMR_copia_leitura` (`TMP\expo
 | Período do SYNC (CANopen Manager `-KF001.70`) | **10000 µs (10 ms)**, remetente Manager (ID 1), faixa permitida 1000..10000000 µs | print do usuário das propriedades do CM CAN, CANopen Manager > General > SYNC (26/12/2026, `docs/img/tia-kf001-70-sync-10000us.png`); não está no projeto exportado | Confirmado (tela do TIA; valor configurado offline; o campo aparecia selecionado, sem indício de alteração) |
 
 Consequências para o simulador (decisão de projeto): `countsPerRev` = 10000 deixa de ser estimado; `tractionGearRatio` passa de 10 (estimado) para **44,57**; a rampa de 50000 pulsos/s² do programa de teste do CLP **continua estimada** e diverge do AMR (30000000 em unidades do drive: não comparável sem saber a unidade; não alterada). `Calibration.xml` só tem `SpeedCalibration` e `CalibrationACTIVE`, sem valor.
+
+## 4m. Módulo CM CAN `-KF001.71`: rede, nós e encoders (leitura em 26/12/2026)
+
+Fonte: telas do TIA Portal na cópia de leitura `AMR_copia_leitura` (somente visualização, fechada sem salvar; `IsModified = false`): propriedades de `-KF001.71 [CM CAN]` > CANopen Manager e CANopen node. Valores configurados (offline).
+
+| Item | Valor | Classe |
+|---|---|---|
+| Node ID do Manager / taxa | 1 / **1000 kbit/s** (SDO timeout 2000 ms, BootUp timeout 30 s) | Confirmado |
+| SYNC (remetente Manager) | **10000 µs (10 ms)**, igual ao do `-KF001.70` (print do usuário) | Confirmado |
+| Heartbeat do Manager | transmite a cada 500 ms | Confirmado |
+| Endereços de E/S | entrada **2999..3126** e saída **2999..3126** (128 B cada); a tabela de Transmit OD começa em 3000 (`M1.TPDO1` = 3000..3005) | Confirmado |
+| M1, M2, M3, M4 | Node IDs **2, 3, 4, 5**; EDS "MDB CANopen Drive" (Shanghai AMP & Moons' Automation); loose configuration; EMCY ativo; heartbeat de **200 ms** (M1) e **100 ms** (M2); Manager monitora 250 ms | Confirmado (M3/M4: só Node ID) |
+| ENC1, ENC2, ENC3, ENC4 | Node IDs **6, 7, 8, 9**; fabricante **TZBOT**, produto "TZBOT_Multi" rev. 2.1, EDS versão 1.1; heartbeat 100 ms; Manager monitora 250 ms; loose configuration; EMCY ativo | Confirmado |
+
+Observações: (1) os nós M1–M4 do `.71` repetem os Node IDs 2–5 do `.70`, em outro barramento; qual TL cada um comanda **não** foi confirmado (pendente, não presumir TL5–TL8); (2) PDOs de M1–M4 e dos encoders do `.71` não foram lidos; (3) quem são os encoders (ângulo de direção?) segue **hipótese**: a leitura de `sys - Steer` indica um encoder separado para o ângulo, mas a ligação ENCn ↔ roda não foi vista no projeto.
+
