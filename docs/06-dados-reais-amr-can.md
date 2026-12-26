@@ -242,3 +242,18 @@ Origem: `Wheels/Steering/sys - Steer` (Openness `DescribeBlockLogic`, sem salvar
 - **Confirmado (SteeringControl, Siemens LSimoveC):** a malha de ângulo é **proporcional**: velocidade de direção = `kP` × desvio de ângulo, saturada em `omegaMax`, depois suavizada por rampa (`maxAccelerationWheel`). O ângulo pedido passa por rampa de ângulo e escolhe o caminho mais curto (até 180°, respeitando ângulos proibidos). Sem integral e sem derivada.
 - **Não lido:** valores de `kP`, `omegaMax` e `maxAccelerationWheel` (vêm de parâmetros em tempo de execução, não dos blocos), e a conversão graus → RPM do motor.
 - **Plano (decisão de projeto, não implementado; exige carga do usuário no PLCSIM):** no programa de teste, para TL2 e TL4, (1) manter o drive em modo velocidade 3; (2) simular o encoder de direção (posição em graus integrada pela velocidade, entregue como 6004 em 12 bits/volta, 16 voltas); (3) no PLC, calcular `RPM = kP × (alvo − ângulo)` com limite e rampa; (4) os parâmetros `kP`, `omegaMax` e rampa seriam **estimados** e marcados assim. Mudança no módulo CAN de teste: mais bytes de entrada para os dois encoders (hoje o mapa cobre só os 4 drives).
+
+## 4q. Motor e drive de cada TL no projeto elétrico (confirmação, 26/12/2026)
+
+Origem: PDF `E250905.AGV.001 R1V3`, páginas 99, 101, 103 e 105 do arquivo (folhas 07, 09, 11 e 13 de 22 do bloco de acionamentos) e lista de peças totalizada (p.8 e 9). Leitura só do texto do PDF.
+
+| TL | Função (título da folha) | Drive MOONS | Motor TZBOT | Potência / corrente do motor | Disjuntor | Tag do conjunto | Página |
+|---|---|---|---|---|---|---|---|
+| TL1 | Acionamento motor **tração dianteiro** | MBDV-53SAC (40 A) | TZ08-D15S04-FS | 1500 W, 48 V / 39 A | FC6 (40 A) | -MA1 | 99 |
+| TL2 | Acionamento motor **direção dianteiro** | MBDV-520AC (20 A) | TZ08-D15S04-FS | 400 W, 48 V / 12 A | FC7 (16 A) | -MA1 | 101 |
+| TL3 | Acionamento motor **tração traseiro** | MBDV-53SAC (40 A) | TZ08-D15S04-FS | 1500 W, 48 V / 39 A | FC8 (40 A) | -MA2 | 103 |
+| TL4 | Acionamento motor **direção traseiro** | MBDV-520AC (20 A) | TZ08-D15S04-FS | 400 W, 48 V / 12 A | FC9 (16 A) | -MA2 | 105 |
+
+- **Confirmado (elétrico):** TL1 = tração dianteira, TL2 = direção dianteira, TL3 = tração traseira, TL4 = direção traseira. Isso **confirma pelo elétrico** o mapa que a seção 4n tirou dos alarmes do programa. A lista de peças (p.8–9) dá os drives: MBDV-53SAC (40 A) em TL1, TL3 e TL5 a TL8; MBDV-520AC (20 A) em TL2 e TL4. As correntes de 12 (direção) e 40 (tração) do DB `Parameters` coincidem com 48 V / 12 A e 39 A do motor.
+- **Motor:** o mesmo código **TZ08-D15S04-FS** aparece para tração (1500 W) e para direção (400 W); a lista de peças usa "conjunto" para tração e direção. A diferença está na potência da folha, não no código. As tags -MA1 e -MA2 são os dois **módulos de roda** (dianteiro e traseiro), cada um com um motor de tração e um de direção; os "4 conjuntos" da lista são os 4 motores.
+- **Não confirmado:** a unidade da corrente nominal do DB (provável A) e o significado de cada código do motor TZBOT (sem folha de dados).
