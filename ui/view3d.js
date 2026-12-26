@@ -94,7 +94,7 @@ function orbitable(canvas, state) {
   canvas.addEventListener('pointermove', (e) => {
     if (!drag) return;
     state.az -= (e.clientX - drag.x) * 0.008;
-    state.el = Math.max(0.08, Math.min(1.5, state.el + (e.clientY - drag.y) * 0.006));
+    state.el = Math.max(state.elMin ?? 0.08, Math.min(1.5, state.el + (e.clientY - drag.y) * 0.006));
     drag = { x: e.clientX, y: e.clientY };
   });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); state.dist = Math.max(state.min, Math.min(state.max, state.dist * (1 + Math.sign(e.deltaY) * 0.1))); }, { passive: false });
@@ -183,6 +183,7 @@ export function createChassisView(canvas, overlay) {
   let cfgKey = '';
   let mods = [];
   const body = new THREE.Group(); vehicle.add(body);
+  let real = null; // modelo real (CAD leve), quando carregado
   const line = (w, h, d, x, y, z, color = C.cyan) => {
     const g = new THREE.BoxGeometry(w, h, d);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.07, depthWrite: false }));
@@ -205,7 +206,39 @@ export function createChassisView(canvas, overlay) {
   trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXP * 3), 3));
   const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x3b8bff })); trailLine.frustumCulled = false; v.scene.add(trailLine);
   const tmpC = new THREE.Vector3();
+  const qz = new THREE.Quaternion(), eixoZ = new THREE.Vector3(0, 0, 1);
   return {
+    /** Troca o chassi de caixas pelo modelo real (grupo lido de amr-leve.glb, em mm). Frente = +X do CAD (lado da CHAPA_FRONTAL). */
+    usarModelo(grupo) {
+      if (real) vehicle.remove(real.root);
+      grupo.scale.setScalar(0.001);
+      const root = new THREE.Group(); root.add(grupo); vehicle.add(root);
+      const pega = (n) => grupo.getObjectByName(n);
+      real = { root, dir: [pega('ESA_Direcao_Frente'), pega('ESA_Direcao_Tras')], roda: [pega('ESA_Roda_Frente'), pega('ESA_Roda_Tras')] };
+      real.rodaQ0 = real.roda.map((r) => r && r.quaternion.clone());
+      body.visible = false; orbit.dist = 4.8; orbit.min = 1.5; orbit.max = 14; orbit.el = 0.35; orbit.elMin = -1.4; // permite olhar por baixo
+      const girando = new Set();
+      real.dir.forEach((g) => g && g.traverse((o) => girando.add(o)));
+      real.corpo = [];
+      grupo.traverse((o) => { if (o.isMesh && !girando.has(o)) { o.material = o.material.clone(); real.corpo.push({ m: o.material, op: o.material.opacity, tr: o.material.transparent }); } });
+      real.destaque = [];
+      real.dir.forEach((g, i) => g && g.traverse((o) => { // cores de destaque (não são do CAD) só na vista transparente
+        if (!o.isMesh) return;
+        o.material = o.material.clone();
+        real.destaque.push({ m: o.material, cor: o.material.color.getHex(), alvo: o.parent === real.roda[i] ? 0xff8a1f : C.blue });
+      }));
+      real.roda.forEach((r) => { // marca amarela (não existe no CAD) para enxergar a rolagem da roda lisa
+        if (!r) return;
+        const marca = new THREE.Mesh(new THREE.BoxGeometry(45, 14, 64), mat(C.yellow)); marca.position.set(80, 0, 5.7); r.add(marca);
+      });
+      return real.dir.every(Boolean) && real.roda.every(Boolean);
+    },
+    /** Deixa o corpo do modelo real quase transparente para ver rodas e direção. */
+    raioX(ligado) {
+      if (!real) return;
+      for (const d of real.destaque) d.m.color.setHex(ligado ? d.alvo : d.cor);
+      for (const c of real.corpo) { c.m.transparent = ligado || c.tr; c.m.opacity = ligado ? 0.02 : c.op; c.m.depthWrite = !ligado; c.m.needsUpdate = true; }
+    },
     render({ pose, modules, cfg, trail }) {
       const key = [cfg.moduleSpacingM, cfg.bodyLengthM, cfg.bodyWidthM].join();
       if (key !== cfgKey) { cfgKey = key; rebuild(cfg); }
@@ -213,6 +246,10 @@ export function createChassisView(canvas, overlay) {
       const cx = pose.x, cy = pose.y; // centro do corpo (mundo da simulação)
       vehicle.position.set(cx, 0, -cy); vehicle.rotation.y = pose.theta;
       mods.forEach((m, i) => m.update(modules[i].angleDeg, modules[i].rollRad));
+      if (real) {
+        real.dir.forEach((g, i) => { if (g) g.rotation.y = (modules[i].angleDeg * Math.PI) / 180; });
+        real.roda.forEach((r, i) => { if (r) { r.quaternion.copy(real.rodaQ0[i]).multiply(qz.setFromAxisAngle(eixoZ, -modules[i].rollRad)); } });
+      }
       grid.position.set(Math.round(cx), 0, Math.round(-cy));
       const n = Math.min(trail.length, MAXP); const arr = trailGeo.attributes.position.array;
       for (let i = 0; i < n; i++) { const p = trail[trail.length - n + i]; arr[i * 3] = p.x; arr[i * 3 + 1] = 0.005; arr[i * 3 + 2] = -p.y; }

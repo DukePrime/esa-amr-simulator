@@ -4,9 +4,11 @@ import { CONFIG_FIELDS } from '../src/drive/config.js';
 import { Amr, FIELDS_AMR } from '../src/amr/amr.js';
 import { drawWheel, drawFloor } from './vehicle-view.js';
 import { createModuleView, createChassisView } from './view3d.js';
+import { lerGlb, baixarModeloLeve } from './modelo-glb.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
 import { cobId, encodeRpdo, buildTpdos } from '../src/drive/pdo.js';
 import { PlcLink } from '../src/bridge/plc-link.js';
+import { describeDrive, FUNCAO_TL, LIMITES, limitar } from '../src/bridge/painel.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n, w = 4) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(w, '0');
@@ -45,16 +47,75 @@ function renderLink() {
   const st = link.state;
   const pill = $('linkPill');
   const on = link.enabled;
-  const outra = on && !st.connected && /outra página/.test(st.error || '');
+  const outra = on && !st.connected && /outra página já/.test(st.error || '');
   pill.textContent = !on ? 'desligada' : st.connected ? `conectada · ${st.instance || 'PLC'} ${st.plcState}` : outra ? 'outra página conectada' : 'sem ponte';
   pill.className = 'pill ' + (!on ? 'warn' : st.connected ? 'ok' : outra ? 'warn' : 'bad');
   $('linkBtn').textContent = on ? 'Desconectar do PLC' : 'Conectar ao PLC';
+  const perdida = !on && /assumiu/.test(st.error || '');
+  $('takeBtn').hidden = !(outra || perdida);
   const h = (n) => n.toString(16).toUpperCase().padStart(2, '0');
   const k = Object.keys(amr.drives).indexOf(selectedKey);
   const hx = (arr) => arr.map(h).join(' ');
   $('lkQb').textContent = st.connected && st.q && k >= 0 ? `${selectedKey}: ${hx(st.q.slice(k * 16, k * 16 + 16))}` : '—';
   $('lkIb').textContent = st.connected && st.ib && k >= 0 ? `${selectedKey}: ${hx(st.ib.slice(k * 12, k * 12 + 12))}` : '—';
-  $('linkMsg').textContent = outra ? 'Outra página (aba ou navegador) já está conectada à ponte: feche-a e depois desconecte/conecte aqui. Só uma página pode comandar os drives virtuais.' : on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte3.bat e abra esta página do disco.` : 'Mapa real do AMR no módulo de teste: o PLC comanda os 4 drives (TL1–TL4 = M1–M4): controlword, velocidade em pulsos/s, modo e rampas; corrente e temperatura vão como 0 (não simulados).';
+  $('linkMsg').textContent = outra ? 'Outra página (aba ou navegador) já está conectada à ponte. Clique em "Usar esta página" para assumir (a outra é desconectada) ou feche a outra. Só uma página pode comandar os drives virtuais.' : !on && /assumiu/.test(st.error || '') ? 'Outra página assumiu a ponte e esta foi desconectada. Clique em "Usar esta página" para voltar a comandar daqui.' : on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte3.bat e abra esta página do disco.` : 'Mapa real do AMR no módulo de teste: o PLC comanda os 4 drives (TL1–TL4 = M1–M4): controlword, velocidade em pulsos/s, modo e rampas; corrente e temperatura vão como 0 (não simulados).';
+}
+
+function renderPainel(st) {
+  const box = $('pnDrives');
+  if (!st || !st.tl) { box.textContent = ''; return; }
+  box.textContent = '';
+  for (const t of st.tl) {
+    const d = describeDrive(t.estado, t.erro);
+    const div = document.createElement('div'); div.className = 'kv';
+    const a = document.createElement('span'); a.textContent = FUNCAO_TL[t.tl];
+    const b = document.createElement('b'); b.textContent = d.texto;
+    const c = document.createElement('small'); c.textContent = d.acao + (t.angulo !== undefined ? ` Ângulo ${t.angulo}° (pedido ${t.alvo}°).` : ` ${t.rpm} rpm.`);
+    div.append(a, b, document.createElement('br'), c); box.append(div);
+  }
+}
+async function painelCmd(acao, extra) {
+  const r = await link.comando(acao, extra);
+  $('pnMsg').textContent = r.msg || (r.ok ? 'Feito.' : 'Não foi possível.');
+}
+/** Carrega o modelo real (amr-leve.glb) na vista do chassi: automático (ponte/servidor) ou pelo botão. */
+function setupModeloReal() {
+  const msg = $('v3modeloMsg');
+  const aplicar = (buf, origem) => {
+    try {
+      const ok = view3.chassis.usarModelo(lerGlb(buf));
+      view3.chassis.raioX($('v3raiox').checked);
+      msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Frente = lado da chapa frontal do CAD; marca amarela na roda é só para ver a rolagem.` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
+    } catch (e) { msg.textContent = 'não foi possível ler o arquivo: ' + e.message; }
+  };
+  if (!view3) { msg.textContent = 'indisponível sem WebGL.'; return; }
+  baixarModeloLeve().then((buf) => {
+    if (buf) aplicar(buf, 'servido pela ponte');
+    else msg.textContent = 'não encontrado automaticamente (abra pela ponte com amr-leve.glb na pasta, ou use o botão). Vista com modelo simplificado de caixas.';
+  });
+  $('v3raiox').addEventListener('change', (e) => view3 && view3.chassis.raioX(e.target.checked));
+  $('glbFile').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.arrayBuffer().then((b) => aplicar(b, f.name));
+  });
+}
+
+function setupPainel() {
+  $('pnLigar').addEventListener('click', () => painelCmd('ligar'));
+  $('pnParar').addEventListener('click', () => painelCmd('parar'));
+  $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
+  $('pnRpm').addEventListener('input', () => { $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
+  $('pnRpm').addEventListener('change', () => painelCmd('velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));
+  for (const id of ['pnAf', 'pnAt']) {
+    $(id).addEventListener('input', () => { $(id + 'V').textContent = `${$(id).value}°`; });
+    $(id).addEventListener('change', () => painelCmd('angulo', { frente: limitar($('pnAf').value, -LIMITES.anguloMax, LIMITES.anguloMax), tras: limitar($('pnAt').value, -LIMITES.anguloMax, LIMITES.anguloMax) }));
+  }
+  let busy = false;
+  setInterval(async () => {
+    if (busy || !link.enabled || !link.state.connected) { if (!link.enabled || !link.state.connected) renderPainel(null); return; }
+    busy = true;
+    try { renderPainel(await link.painelStatus()); } finally { busy = false; }
+  }, 600);
 }
 
 function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }
@@ -258,11 +319,14 @@ function init() {
     $('v3msg').textContent = 'Vista 3D indisponível neste navegador (WebGL): ' + e.message + '. As vistas 2D continuam funcionando.';
   }
 
+  setupModeloReal();
   setupHelp();
+  setupPainel();
   selectDrive('TL1');
   ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
+  $('takeBtn').addEventListener('click', () => { link.takeOver(); renderLink(); });
   $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
-  ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives)); if (link.enabled) syncControls(false); renderLink(); });
+  ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives), [amr.steerAngleDeg(0), amr.steerAngleDeg(1)]); if (link.enabled) syncControls(false); renderLink(); });
   render();
 }
 

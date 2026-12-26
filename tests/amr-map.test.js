@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { packOutputs, parseOutputs, packInputs, applyOutputs, Q_TOTAL, IN_BYTES } from '../src/bridge/amr-map.js';
+import { packOutputs, parseOutputs, packInputs, applyOutputs, Q_TOTAL, IN_BYTES, encoderRaw, encoderAngle, packEncoders } from '../src/bridge/amr-map.js';
 import { PlcLink } from '../src/bridge/plc-link.js';
 import { Amr } from '../src/amr/amr.js';
 
@@ -71,4 +71,41 @@ test('exchangeAll: manda o id da página e mostra o aviso quando a ponte respond
   assert.equal(await link.exchangeAll(ds), false);
   assert.ok(body.id && body.id.length >= 6);
   assert.match(link.state.error, /outra página/);
+});
+
+test('encoder simulado: centro 32768, 1440 graus em 65536, ida e volta, limites', () => {
+  assert.equal(encoderRaw(0), 32768);
+  assert.equal(encoderRaw(90), 32768 + 4096);
+  assert.equal(encoderRaw(-90), 32768 - 4096);
+  assert.ok(Math.abs(encoderAngle(encoderRaw(37.5)) - 37.5) < 0.03);
+  assert.equal(encoderRaw(5000), 65535); assert.equal(encoderRaw(-5000), 0);
+  const b = packEncoders(90, -90);
+  assert.deepEqual(b, [0x00, 0x90, 0, 0, 0x00, 0x70, 0, 0]); // 36864 = 0x9000, 28672 = 0x7000
+});
+
+test('exchangeAll com encoders: manda 56 B (48 dos drives + 8 dos encoders); sem ângulos, 48 B', async () => {
+  const amr = new Amr(); const ds = drivesOf(amr);
+  const sent = [];
+  const link = new PlcLink({ fetchFn: async (u, o) => { sent.push(JSON.parse(o.body)); return { ok: true, json: async () => ({ q: new Array(Q_TOTAL).fill(0) }) }; } });
+  link.enable();
+  await link.exchangeAll(ds, [30, -30]);
+  assert.equal(sent[0].i.length, 56);
+  assert.deepEqual(sent[0].i.slice(48, 52), [0x00, 0x8b, 0, 0].map((v, k) => (k === 1 ? ((32768 + Math.round((30 * 65536) / 1440)) >> 8) & 0xff : v)).map((v, k) => (k === 0 ? (32768 + Math.round((30 * 65536) / 1440)) & 0xff : v)));
+  await link.exchangeAll(ds);
+  assert.equal(sent[1].i.length, 48);
+});
+
+test('"Usar esta página": manda take uma vez; quem estava conectada e leva 409 se desconecta e não reconecta', async () => {
+  const amr = new Amr(); const ds = drivesOf(amr);
+  const bodies = []; let status = 200;
+  const link = new PlcLink({ fetchFn: async (u, o) => { bodies.push(JSON.parse(o.body)); return { ok: status === 200, status, json: async () => ({ q: new Array(Q_TOTAL).fill(0) }) }; } });
+  link.takeOver();
+  await link.exchangeAll(ds);
+  await link.exchangeAll(ds);
+  assert.equal(bodies[0].take, true); assert.equal(bodies[1].take, undefined);
+  status = 409;
+  assert.equal(await link.exchangeAll(ds), false);
+  assert.equal(link.enabled, false);
+  assert.match(link.state.error, /assumiu/);
+  const n = bodies.length; await link.exchangeAll(ds); assert.equal(bodies.length, n); // desligada: não tenta de novo
 });

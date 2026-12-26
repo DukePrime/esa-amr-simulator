@@ -75,6 +75,7 @@
   <section class="card" id="link">
     <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
     <div class="row">
+      <button id="takeBtn" hidden data-help="Assume a ponte mesmo com outra página conectada: a outra é desconectada e não reconecta sozinha. Use quando aparecer «outra página conectada».">Usar esta página</button>
       <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte3.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
     </div>
     <div class="grid">
@@ -82,6 +83,22 @@
       <div class="kv" data-help="Os 12 bytes de entrada do drive selecionado (StatusWord, velocidade real em pulsos/s, erro, corrente, temperatura). Tudo 00 significa sem resposta."><span>drive → PLC · 12 B</span><b id="lkIb">—</b></div>
     </div>
     <div class="hint" id="linkMsg">Dados do PLC: <b>simulados</b> (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.</div>
+  </section>
+
+  <section class="card wide" id="painel">
+    <h2 data-help="Painel para comandar os 4 drives pelo PLC de teste sem abrir o TIA nem rodar script. É uma IHM do SIMULADOR, não do AMR real: os botões escrevem comandos na DB_Drives_Real do PLCSIM e o programa do PLC continua no comando. Precisa da página conectada ao PLC e do programa v4 baixado.">Painel de operação <small>IHM do simulador, não do AMR real</small></h2>
+    <div class="row">
+      <button id="pnLigar" class="primary" data-help="Liga os 4 drives (partida 0006, 0007, 000F). Não gira a direção: o ângulo pedido passa a ser o ângulo atual.">Ligar</button>
+      <button id="pnParar" data-help="Zera as velocidades e desliga os 4 drives (controlword 0000).">Parar</button>
+      <button id="pnReconhecer" class="ghost" data-help="Reconhece a falha (reset 0080) e tira o PLC do estado de erro. Depois, clique em Ligar.">Reconhecer falha</button>
+    </div>
+    <div class="row">
+      <label data-help="Velocidade das duas tração (TL1 e TL3), de −300 a +300 rpm do motor. Só vale com os drives em operação.">Tração (TL1 e TL3) <input id="pnRpm" type="range" min="-300" max="300" step="10" value="0"> <b id="pnRpmV">0 rpm</b></label>
+      <label data-help="Ângulo pedido da roda dianteira (TL2), de −90° a +90°. O PLC leva a roda até lá pelo encoder simulado.">Direção dianteira (TL2) <input id="pnAf" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAfV">0°</b></label>
+      <label data-help="Ângulo pedido da roda traseira (TL4), de −90° a +90°.">Direção traseira (TL4) <input id="pnAt" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAtV">0°</b></label>
+    </div>
+    <div id="pnDrives" class="grid"></div>
+    <div class="hint" id="pnMsg">Conecte a página ao PLC para usar o painel.</div>
   </section>
 
   <section class="card" id="faults">
@@ -121,15 +138,16 @@
       <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>Roda ampliada do módulo do drive selecionado (frente para cima)</figcaption></figure>
       <figure><canvas id="cFloor" width="640" height="330"></canvas><figcaption>Piso: o veículo anda e curva conforme os drives (rastro em azul)</figcaption></figure>
     </div>
-    <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção e distância entre módulos são <b>estimados</b>.</div>
+    <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção são <b>estimados</b>; a distância entre módulos (1,47 m) foi lida do CAD.</div>
   </section>
 
   <section class="card wide" id="view3d">
-    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. Modelo simplificado feito de formas básicas, inspirado em um conjunto roda + motor de tração + motor de direção; não é o CAD real do AMR nem o GLB.">5 · Vista 3D <small>modelo simplificado · arraste para girar, roda do mouse aproxima</small></h2>
+    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
     <div class="v3row">
       <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso, com os dois módulos</figcaption></figure>
       <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
     </div>
+    <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label> <label><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label></div>
     <div class="hint" id="v3msg">Comandos pelo quadro 4. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
   </section>
 

@@ -39,6 +39,14 @@ NON_RETAIN
       TL2_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
       TL2_VelocidadeRealPps : DInt;  // lida do drive (pulsos/s)
       TL2_CodigoErro : Word;         // ErrorCode do drive (603F)
+      TL2_ControleAngulo : Bool;     // COMANDO (v4): TRUE = o PLC calcula VelocidadeRpm para levar a roda ao AnguloAlvoGraus
+      TL2_AnguloAlvoGraus : Real;    // COMANDO (v4): ângulo pedido da roda, graus (limitado a +-90)
+      TL2_AnguloGraus : Real;        // lido do encoder simulado, graus da roda
+      TL2_AnguloRaw : UDInt;         // 6004 Position Value do encoder simulado (centro 32768)
+      TL2_ErroAnguloGraus : Real;    // alvo - ângulo
+      TL2_KpRpmPorGrau : Real := 20.0;  // ESTIMADO (kP do AMR real NÃO lido)
+      TL2_RpmMax : Int := 200;       // ESTIMADO (omegaMax do AMR real NÃO lido)
+      TL2_ZonaMortaGraus : Real := 0.2; // ESTIMADO
       TL2_EstadoAnt : Int;           // uso interno
       TL2_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
       TL3_Iniciar : Bool;            // COMANDO: inicia a partida (0006, 0007, 000F)
@@ -73,6 +81,14 @@ NON_RETAIN
       TL4_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
       TL4_VelocidadeRealPps : DInt;  // lida do drive (pulsos/s)
       TL4_CodigoErro : Word;         // ErrorCode do drive (603F)
+      TL4_ControleAngulo : Bool;     // COMANDO (v4): TRUE = o PLC calcula VelocidadeRpm para levar a roda ao AnguloAlvoGraus
+      TL4_AnguloAlvoGraus : Real;    // COMANDO (v4): ângulo pedido da roda, graus (limitado a +-90)
+      TL4_AnguloGraus : Real;        // lido do encoder simulado, graus da roda
+      TL4_AnguloRaw : UDInt;         // 6004 Position Value do encoder simulado (centro 32768)
+      TL4_ErroAnguloGraus : Real;    // alvo - ângulo
+      TL4_KpRpmPorGrau : Real := 20.0;  // ESTIMADO (kP do AMR real NÃO lido)
+      TL4_RpmMax : Int := 200;       // ESTIMADO (omegaMax do AMR real NÃO lido)
+      TL4_ZonaMortaGraus : Real := 0.2; // ESTIMADO
       TL4_EstadoAnt : Int;           // uso interno
       TL4_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
    END_STRUCT;
@@ -234,6 +250,22 @@ BEGIN
    END_CASE;
 
    "DB_Drives_Real".TL2_IniciarAnt := "DB_Drives_Real".TL2_Iniciar;
+   // Encoder simulado %IB49..%IB52 (6004 U32, centro 32768, 1440 graus em 65536) e malha proporcional de ângulo (v4)
+   "DB_Drives_Real".TL2_AnguloRaw := DWORD_TO_UDINT(SHL(IN := BYTE_TO_DWORD(%IB52), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB51), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB50), N := 8) OR BYTE_TO_DWORD(%IB49));
+   "DB_Drives_Real".TL2_AnguloGraus := (UDINT_TO_REAL("DB_Drives_Real".TL2_AnguloRaw) - 32768.0) * 1440.0 / 65536.0;
+   IF "DB_Drives_Real".TL2_AnguloAlvoGraus > 90.0 THEN "DB_Drives_Real".TL2_AnguloAlvoGraus := 90.0; END_IF;
+   IF "DB_Drives_Real".TL2_AnguloAlvoGraus < -90.0 THEN "DB_Drives_Real".TL2_AnguloAlvoGraus := -90.0; END_IF;
+   "DB_Drives_Real".TL2_ErroAnguloGraus := "DB_Drives_Real".TL2_AnguloAlvoGraus - "DB_Drives_Real".TL2_AnguloGraus;
+   IF "DB_Drives_Real".TL2_ControleAngulo AND ("DB_Drives_Real".TL2_Estado = 40) THEN
+      IF ABS("DB_Drives_Real".TL2_ErroAnguloGraus) < "DB_Drives_Real".TL2_ZonaMortaGraus THEN
+         "DB_Drives_Real".TL2_VelocidadeRpm := 0;
+      ELSE
+         "DB_Drives_Real".TL2_VelocidadeRpm := REAL_TO_INT("DB_Drives_Real".TL2_KpRpmPorGrau * "DB_Drives_Real".TL2_ErroAnguloGraus);
+         IF "DB_Drives_Real".TL2_VelocidadeRpm > "DB_Drives_Real".TL2_RpmMax THEN "DB_Drives_Real".TL2_VelocidadeRpm := "DB_Drives_Real".TL2_RpmMax; END_IF;
+         IF "DB_Drives_Real".TL2_VelocidadeRpm < -"DB_Drives_Real".TL2_RpmMax THEN "DB_Drives_Real".TL2_VelocidadeRpm := -"DB_Drives_Real".TL2_RpmMax; END_IF;
+      END_IF;
+   END_IF;
+
    // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação
    IF "DB_Drives_Real".TL2_Estado = 40 THEN
       "DB_Drives_Real".TL2_VelocidadePps := LREAL_TO_DINT(INT_TO_LREAL("DB_Drives_Real".TL2_VelocidadeRpm) * DINT_TO_LREAL("DB_Drives_Real".TL2_PulsosPorVolta) / 60.0);
@@ -396,6 +428,22 @@ BEGIN
    END_CASE;
 
    "DB_Drives_Real".TL4_IniciarAnt := "DB_Drives_Real".TL4_Iniciar;
+   // Encoder simulado %IB53..%IB56 (6004 U32, centro 32768, 1440 graus em 65536) e malha proporcional de ângulo (v4)
+   "DB_Drives_Real".TL4_AnguloRaw := DWORD_TO_UDINT(SHL(IN := BYTE_TO_DWORD(%IB56), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB55), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB54), N := 8) OR BYTE_TO_DWORD(%IB53));
+   "DB_Drives_Real".TL4_AnguloGraus := (UDINT_TO_REAL("DB_Drives_Real".TL4_AnguloRaw) - 32768.0) * 1440.0 / 65536.0;
+   IF "DB_Drives_Real".TL4_AnguloAlvoGraus > 90.0 THEN "DB_Drives_Real".TL4_AnguloAlvoGraus := 90.0; END_IF;
+   IF "DB_Drives_Real".TL4_AnguloAlvoGraus < -90.0 THEN "DB_Drives_Real".TL4_AnguloAlvoGraus := -90.0; END_IF;
+   "DB_Drives_Real".TL4_ErroAnguloGraus := "DB_Drives_Real".TL4_AnguloAlvoGraus - "DB_Drives_Real".TL4_AnguloGraus;
+   IF "DB_Drives_Real".TL4_ControleAngulo AND ("DB_Drives_Real".TL4_Estado = 40) THEN
+      IF ABS("DB_Drives_Real".TL4_ErroAnguloGraus) < "DB_Drives_Real".TL4_ZonaMortaGraus THEN
+         "DB_Drives_Real".TL4_VelocidadeRpm := 0;
+      ELSE
+         "DB_Drives_Real".TL4_VelocidadeRpm := REAL_TO_INT("DB_Drives_Real".TL4_KpRpmPorGrau * "DB_Drives_Real".TL4_ErroAnguloGraus);
+         IF "DB_Drives_Real".TL4_VelocidadeRpm > "DB_Drives_Real".TL4_RpmMax THEN "DB_Drives_Real".TL4_VelocidadeRpm := "DB_Drives_Real".TL4_RpmMax; END_IF;
+         IF "DB_Drives_Real".TL4_VelocidadeRpm < -"DB_Drives_Real".TL4_RpmMax THEN "DB_Drives_Real".TL4_VelocidadeRpm := -"DB_Drives_Real".TL4_RpmMax; END_IF;
+      END_IF;
+   END_IF;
+
    // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação
    IF "DB_Drives_Real".TL4_Estado = 40 THEN
       "DB_Drives_Real".TL4_VelocidadePps := LREAL_TO_DINT(INT_TO_LREAL("DB_Drives_Real".TL4_VelocidadeRpm) * DINT_TO_LREAL("DB_Drives_Real".TL4_PulsosPorVolta) / 60.0);

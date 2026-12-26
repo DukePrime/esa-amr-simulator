@@ -11,7 +11,7 @@
 // "Sem resposta": quando o drive virtual está sem resposta, ou a página/ponte para de falar, o PLC
 // recebe statusword 0x0000 (valor que não existe na máquina de estados CiA 402).
 
-import { DRIVES, Q_TOTAL, packInputs, parseOutputs, applyOutputs } from './amr-map.js';
+import { DRIVES, Q_TOTAL, packInputs, parseOutputs, applyOutputs, packEncoders } from './amr-map.js';
 
 export const BRIDGE_URL = 'http://127.0.0.1:8402';
 export const NO_RESPONSE_STATUS = 0x0000;
@@ -34,6 +34,9 @@ export class PlcLink {
   }
 
   enable() { this.enabled = true; this.state.error = ''; }
+
+  /** "Usar esta página": na próxima troca, assume a ponte mesmo com outra página conectada (a outra é desconectada e NÃO reconecta sozinha). */
+  takeOver() { this.takeNext = true; this.enable(); }
 
   disable() {
     this.enabled = false;
@@ -76,9 +79,10 @@ export class PlcLink {
   /**
    * Mapa real, 4 drives (TL1–TL4): envia os 12 B de entrada de cada drive e aplica os 16 B de saída
    * que o PLC escreveu. A ponte recebe {i:[48 bytes]} e devolve {q:[64 bytes]} (bytes %QB1..%QB64).
+   * Com `encAngles` = [graus dianteira, graus traseira], manda também 8 B dos encoders de direção simulados (%IB49..56, v4); sem ele, só 48 B.
    * Não lança erro.
    */
-  async exchangeAll(drives) {
+  async exchangeAll(drives, encAngles = null) {
     if (!this.enabled || this.busy) return false;
     this.busy = true;
     const ctrl = new AbortController();
@@ -86,11 +90,20 @@ export class PlcLink {
     const ib = [];
     try {
       for (let i = 0; i < DRIVES; i++) ib.push(...packInputs(drives[i]));
+      if (encAngles) ib.push(...packEncoders(encAngles[0], encAngles[1]));
       const res = await this.fetchFn(`${this.url}/io4`, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib, id: this.id }), signal: ctrl.signal,
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib, id: this.id, ...(this.takeNext ? { take: true } : {}) }), signal: ctrl.signal,
       });
-      if (res.status === 409) throw new Error('outra página já está conectada à ponte; feche-a antes');
+      if (res.status === 409) {
+        if (this.state.connected) { // estava conectada e perdeu a ponte: outra página assumiu; não reconecta sozinha
+          this.enabled = false;
+          this.state = { ...this.state, connected: false, error: 'outra página assumiu a ponte; esta foi desconectada' };
+          return false;
+        }
+        throw new Error('outra página já está conectada à ponte; use "Usar esta página" ou feche a outra');
+      }
       if (!res.ok) throw new Error(`ponte respondeu ${res.status}`);
+      this.takeNext = false;
       const j = await res.json();
       if (j.q && !Array.isArray(j.q) && Array.isArray(j.q.value)) j.q = j.q.value; // PowerShell 5.1 pode embrulhar o vetor
       if (!Array.isArray(j.q) || j.q.length < Q_TOTAL) throw new Error('resposta da ponte sem os 64 bytes de saída');
@@ -108,5 +121,28 @@ export class PlcLink {
       clearTimeout(timer);
       this.busy = false;
     }
+  }
+
+  /** Painel de operação: estado dos 4 drives lido do DB do PLC pela ponte. Não lança erro (devolve null). */
+  async painelStatus() {
+    if (!this.enabled) return null;
+    try {
+      const res = await this.fetchFn(`${this.url}/painel`, { method: 'GET' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch { return null; }
+  }
+
+  /** Painel de operação: manda um comando (ligar, parar, reconhecer, velocidade, angulo). Devolve {ok, msg}. */
+  async comando(acao, extra = {}) {
+    if (!this.enabled) return { ok: false, msg: 'Conecte a página ao PLC primeiro.' };
+    try {
+      const res = await this.fetchFn(`${this.url}/cmd`, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: this.id, acao, ...extra }),
+      });
+      if (res.status === 409) return { ok: false, msg: 'Outra página está conectada à ponte.' };
+      const j = await res.json();
+      return res.ok ? { ok: j.ok !== false, msg: j.msg || '' } : { ok: false, msg: j.error || `ponte respondeu ${res.status}` };
+    } catch (e) { return { ok: false, msg: String(e.message || e) }; }
   }
 }
