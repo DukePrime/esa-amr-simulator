@@ -1,4 +1,4 @@
-# Instrução 06 — CM CAN do projeto de teste com o mapa real do AMR (RASCUNHO)
+# Instrução 06 — CM CAN do projeto de teste com o mapa real do AMR (CONFIGURADO NO TESTE)
 
 Status: **Em revisão.** Troca do mapa aprovado em 25/12 pelo mapa real **autorizada pelo usuário** (26/12). Correspondência TL1–TL4 = M1–M4 (nós 2 a 5) **confirmada pelo usuário** em 26/12 (informação do usuário, não vista no projeto). Fonte dos valores: `docs/06-dados-reais-amr-can.md`.
 Projeto: apenas o descartável `Teste_CM_CAN` (backup em `04_Automacao\Backups_Teste_CM_CAN`). Nunca o `AMR`.
@@ -31,14 +31,31 @@ Projeto: apenas o descartável `Teste_CM_CAN` (backup em `04_Automacao\Backups_T
 - Como a faixa de 128 bytes é definida no módulo (página "Module parameters" não lida) e se o módulo de teste aceita.
 - Se o EDS "MDB CANopen Drive" já está instalado no TIA do projeto de teste.
 
-## Passos (a executar pelo usuário, com o TIA em Teste_CM_CAN)
+## Como foi feito (Claude, por controle de tela, em 26/12/2026) — Em revisão
 
-1. Abrir `Teste_CM_CAN`, abrir a configuração de hardware do módulo CM CAN (-KF002.70).
-2. CANopen Manager > General: Node ID 1, taxa 1000 kbit/s, SDO 2000 ms, BootUp 30 s, startup checks desmarcados.
-3. Faixa de E/S: hoje o módulo de teste tem início 0 e tamanho 128 **bits** (16 bytes) em cada sentido (lido por Openness). O AMR tem 1999 a 2126 (128 bytes). Abrir "Module parameters" e "I/O addresses" do módulo, ver se há opção de aumentar o tamanho e mandar um print; **não mude o início para 1999 sem avisar** (mudar o início muda os endereços do programa de partida).
-4. CANopen node: criar M1..M4 com o EDS Moons, Node IDs 2 a 5, Loose configuration; heartbeat 100 ms com o Manager monitorando 250 ms.
-5. Em cada nó, conferir/ajustar TPDO1/2 e RPDO1/2/3 como na tabela (os padrões do EDS já coincidem em COB-ID; conferir os objetos mapeados).
-6. Compilar o hardware e **baixar uma única vez** (na interface do TIA; o Openness não baixa em CPU de segurança).
-7. Responder com um print das tags de E/S geradas (para eu ajustar a ponte e o PLC aos endereços reais).
+Executado no `Teste_CM_CAN` (janela conferida a cada passo; o AMR original não foi tocado). Para repetir:
 
-Depois (por mim, sem tocar o AMR): ponte e página passam a falar o mapa real; programa de partida usa 2000.. e velocidade em pulsos/s.
+1. Módulo CM CAN (-KF002.70) > CANopen Manager > General: taxa 1000 kbit/s.
+2. Criar nós M1..M4 (Node ID 2, 3, 4, 5), EDS SingleAxis V1.1 (aviso "EDS line 10 - value '3.0'" é inofensivo), "mandatory" desmarcado. Heartbeat: transmit 100 ms; Manager monitora 250 ms.
+3. PDOs de cada nó: TPDO1 (PDO-001) síncrono cíclico {6041, 606C}; TPDO2 (PDO-002) específico da aplicação, event timer 0, inibição 200 {603F, 6078, 2019.01}; RPDO1 (PDO-001) síncrono cíclico {6040, 60FF}; RPDO2 (PDO-002) síncrono acíclico {6060, 6060}; RPDO3 (PDO-003) síncrono acíclico {6083, 6084}; PDO-004 inativo. O objeto 6060 é mapeado duas vezes (clicar a caixa duas vezes; a caixa **acrescenta** linha, não alterna). Linhas erradas saem com Delete.
+3. **Tamanho e endereços do módulo vêm do Manager**, não de "Module parameters": em *Transmit data object dictionary* (saídas, endereço Q) e *Receive data object dictionary* (entradas, endereço I) criar os objetos. Saídas: índices 2000, 2002, 2003, 2004 (um por drive), subíndices ControlWord U16, TargetVelocity I32, ModesOfOperation I8, Reserved I8, ProfileAcceleration U32, ProfileDeceleration U32 (16 B cada). Entradas: 2001, 2005, 2006, 2007, subíndices StatusWord U16, VelocityActualValue I32, ErrorCode U16, Current I16, Temperature U16 (12 B cada). Os endereços são alocados em sequência a partir do **byte 1** (byte 0 = byte do Manager).
+4. PDOs do Manager (um "Define PDO" para cada COB-ID; o nó preenche a tabela "Receiver/Sender of COB ID" sozinho):
+   - Recepção (entradas): 18x/28x de cada nó (182, 282, 183, 283, 184, 284, 185, 285) mapeando os objetos de entrada do drive correspondente (.01–.02 no 18x; .03–.05 no 28x).
+   - Transmissão (saídas): 20x síncrono cíclico {.01,.02}; 30x síncrono acíclico {.03,.04}; 40x síncrono acíclico {.05,.06} (x = Node ID: 202–205, 302–305, 402–405).
+5. Salvar (Ctrl+S) e compilar o hardware. Resultado em 26/12: **0 erros, 4 avisos** (download completo necessário, módulo sem sub-rede, perda de sinal/precisão no valor "8"). Por Openness (`GetDeviceItemIoAddresses`): CANopen Manager entrada início 0 com 512 bits (64 B), saída início 0 com 1024 bits (128 B).
+
+## Endereços resultantes (dentro do módulo, início 0)
+
+| Drive | Saída (16 B) | Entrada (12 B) |
+|---|---|---|
+| M1 / TL1 (nó 2) | Q 1–16 | I 1–12 |
+| M2 / TL2 (nó 3) | Q 17–32 | I 13–24 |
+| M3 / TL3 (nó 4) | Q 33–48 | I 25–36 |
+| M4 / TL4 (nó 5) | Q 49–64 | I 37–48 |
+
+Diferenças para o AMR real (não presumir igualdade): endereços iniciam em 0, não em 1999/2000; firmware do módulo de teste V1.0 (AMR V1.2); PDOs de M3 e M4 do AMR **não foram lidos** (copiados do padrão de M1/M2, decisão de projeto); período do SYNC não lido.
+
+## Próximos passos
+
+- Conferir o mapa final gerando as tags de E/S na compilação de software e baixar **uma única vez** na interface do TIA (CPU de segurança: o download é do usuário).
+- Depois (por mim, sem tocar o AMR): programa de partida, ponte e página passam a falar este mapa (16 B/12 B por drive, velocidade em pulsos/s, modo 3 também no byte Reserved).
