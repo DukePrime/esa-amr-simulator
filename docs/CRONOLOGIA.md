@@ -102,6 +102,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 14:05 (Brasília) | Fins de curso esquerdo e direito trocados | Usuário: "Fim de curso esta invertido". Trocados os pontos dos dois rótulos | Em revisão |
 | 26/12/2026 14:07 (Brasília) | Vista inicial do módulo pelo lado dos fins de curso | Usuário: "continua invertido" (print com a versão anterior da página). A vista inicial passa a ser a do print, em que o esquerdo aparece à esquerda e o direito à direita | Em revisão |
 | 26/12/2026 14:09 (Brasília) | Rótulos confirmados e legendas sem cruzar | Usuário: "mas a indicação esta correta agora" (quais peças cada nome indica) e, sobre o merge, "perfeito faça o merge". As legendas passam a escolher lado e altura pela posição da peça na tela; conferido sem cruzamento em quatro ângulos de câmera | Validado (usuário: indicações); ajuste das legendas em revisão |
+| 26/12/2026 14:09 (Brasília) | Merge do módulo com o CAD real | Pedido do usuário: "perfeito faça o merge" | Validado (usuário) |
 
 ## Estado em 24/12/2026
 
