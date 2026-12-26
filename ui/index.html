@@ -118,6 +118,7 @@
         <label data-help="Como o módulo 2 acompanha o módulo 1. Paralelo: mesmo ângulo, o veículo anda de lado (caranguejo). Oposto: ângulos contrários, o veículo gira em curva fechada. Independente: você comanda cada módulo.">Direção dos módulos
           <select id="steerMode"><option value="parallel">Paralelo (caranguejo)</option><option value="opposite">Oposto (curva fechada)</option><option value="independent">Independente</option></select>
         </label>
+        <div class="hint" id="travaAviso" hidden><b>Ligado ao PLC: estes controles estão bloqueados.</b> Use o <a href="#painel">Painel de operação</a>.</div>
         <label class="slider" data-help="Atalho que escreve a velocidade desejada (60FF) no drive de TRAÇÃO do módulo 1 (TL1), em rpm do motor. Fora do modo independente, o módulo 2 (TL3) recebe o mesmo valor.">Velocidade · módulo 1 (TL1) <output id="qvOut">0 rpm</output>
           <input id="qv" type="range" min="-1500" max="1500" step="10" value="0">
         </label>
@@ -149,7 +150,7 @@
     </div>
     <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label> <label><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label></div>
     <div class="hint" id="v3custo"></div>
-    <div class="hint" id="v3msg">Comandos pelo quadro 4. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
+    <div class="hint" id="v3msg">Sem PLC, comande pelo quadro 4; ligado ao PLC, pelo Painel de operação. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
   </section>
 
   <section class="card wide" id="charts">

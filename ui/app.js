@@ -44,7 +44,16 @@ function ticker(ms, fn) {
   setInterval(fn, ms);
 }
 
+// Com a página ligada ao PLC, quem manda nos drives é o PLC: os atalhos locais seriam sobrescritos a cada troca.
+function travarAtalhos(travado) {
+  const independente = $('steerMode').value === 'independent';
+  for (const id of ['qv', 'qa', 'steerMode', 'centerWheel', 'stopWheel', 'autostart', 'startBoth']) if ($(id)) $(id).disabled = travado;
+  for (const id of ['qv2', 'qa2']) $(id).disabled = travado || !independente;
+  $('travaAviso').hidden = !travado;
+}
+
 function renderLink() {
+  travarAtalhos(link.enabled);
   const st = link.state;
   const pill = $('linkPill');
   const on = link.enabled;
