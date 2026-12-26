@@ -63,3 +63,12 @@ test('exchangeAll: aceita o vetor embrulhado {value,Count} do PowerShell 5.1', a
   link.enable();
   assert.equal(await link.exchangeAll(ds), true);
 });
+
+test('exchangeAll: manda o id da página e mostra o aviso quando a ponte responde 409', async () => {
+  const ds = drivesOf(new Amr()); let body;
+  const link = new PlcLink({ fetchFn: async (u, o) => { body = JSON.parse(o.body); return { ok: false, status: 409, json: async () => ({}) }; } });
+  link.enable();
+  assert.equal(await link.exchangeAll(ds), false);
+  assert.ok(body.id && body.id.length >= 6);
+  assert.match(link.state.error, /outra página/);
+});

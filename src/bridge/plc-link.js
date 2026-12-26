@@ -28,6 +28,7 @@ export class PlcLink {
     this.fetchFn = fetchFn;
     this.timeoutMs = timeoutMs;
     this.enabled = false;
+    this.id = Math.random().toString(36).slice(2, 10); // identifica esta página para a ponte (página única)
     this.busy = false;
     this.state = { connected: false, error: '', cw: null, qb: null, sw: null, ib: null, plcState: '', instance: '', exchanges: 0 };
   }
@@ -86,8 +87,9 @@ export class PlcLink {
     try {
       for (let i = 0; i < DRIVES; i++) ib.push(...packInputs(drives[i]));
       const res = await this.fetchFn(`${this.url}/io4`, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib }), signal: ctrl.signal,
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib, id: this.id }), signal: ctrl.signal,
       });
+      if (res.status === 409) throw new Error('outra página já está conectada à ponte; feche-a antes');
       if (!res.ok) throw new Error(`ponte respondeu ${res.status}`);
       const j = await res.json();
       if (j.q && !Array.isArray(j.q) && Array.isArray(j.q.value)) j.q = j.q.value; // PowerShell 5.1 pode embrulhar o vetor

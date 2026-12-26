@@ -49,6 +49,7 @@ function Read-Outputs() {
   return $q
 }
 $zeros = @(0) * 48
+$script:activeId = $null
 
 function Send-Json($ctx, $status, $obj, $origin) {
   $json = ConvertTo-Json $obj -Compress
@@ -131,6 +132,12 @@ try {
           $body = (New-Object System.IO.StreamReader($ctx.Request.InputStream, [System.Text.Encoding]::UTF8)).ReadToEnd()
           $msg = ConvertFrom-Json $body
           $ib = @($msg.i)
+          # Página única: outra página só assume se a anterior ficou 3 s sem falar (evita dois conjuntos de drives virtuais).
+          $pid = [string]$msg.id
+          if ($script:activeId -and $pid -ne $script:activeId -and ((Get-Date) - $lastPost).TotalMilliseconds -lt $TimeoutMs) {
+            Send-Json $ctx 409 @{ error = 'outra página já está conectada à ponte; feche-a antes' } $origin; continue
+          }
+          $script:activeId = $pid
           if ($ib.Count -ne 48) { Send-Json $ctx 400 @{ error = 'esperava 48 bytes em i' } $origin; continue }
           Write-Inputs $ib
           $q = @(Read-Outputs | ForEach-Object { [int]$_ })   # vetor simples (evita o JSON {value,Count} do PowerShell 5.1)

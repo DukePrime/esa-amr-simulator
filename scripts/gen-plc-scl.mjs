@@ -2,6 +2,7 @@
 // Uso: node scripts/gen-plc-scl.mjs
 import { writeFileSync } from 'node:fs';
 
+// v2 (26/12/2026): em Estado 40, se o drive sair de operação habilitada -> Erro 4, Estado 90 (comando e velocidade a zero). Não religa sozinho: exige ReconhecerFalha e nova borda de Iniciar.
 const DB = 'DB_Drives_Real';
 const lines = [];
 const L = (s = '') => lines.push(s);
@@ -14,6 +15,7 @@ L('   STRUCT');
 for (let d = 1; d <= 4; d++) {
   const p = `TL${d}_`;
   L(`      ${p}Iniciar : Bool;            // COMANDO: inicia a partida (0006, 0007, 000F)`);
+  L(`      ${p}IniciarAnt : Bool;         // uso interno: detecta nova borda de Iniciar`);
   L(`      ${p}Parar : Bool;              // COMANDO: desliga a operação (controlword 0000)`);
   L(`      ${p}ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)`);
   L(`      ${p}VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)`);
@@ -21,7 +23,7 @@ for (let d = 1; d <= 4; d++) {
   L(`      ${p}AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)`);
   L(`      ${p}DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)`);
   L(`      ${p}Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro`);
-  L(`      ${p}Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000)`);
+  L(`      ${p}Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação`);
   L(`      ${p}ControlWord : Word;        // enviado ao drive`);
   L(`      ${p}StatusWord : Word;         // lido do drive`);
   L(`      ${p}VelocidadePps : DInt;      // enviada ao drive (pulsos/s)`);
@@ -70,7 +72,7 @@ for (let d = 1; d <= 4; d++) {
   L(`   CASE ${S('Estado')} OF`);
   L('      0:');
   L(`         ${S('ControlWord')} := 16#0000;`);
-  L(`         IF ${S('Iniciar')} AND (NOT ${S('Parar')}) AND (${S('Erro')} = 0) THEN ${S('Estado')} := 10; END_IF;`);
+  L(`         IF ${S('Iniciar')} AND (NOT ${S('IniciarAnt')}) AND (NOT ${S('Parar')}) AND (${S('Erro')} = 0) THEN ${S('Estado')} := 10; END_IF;   // só parte em nova borda de Iniciar`);
   L('      10:');
   L(`         ${S('ControlWord')} := 16#0006;`);
   L(`         IF (${S('StatusWord')} AND 16#006F) = 16#0021 THEN ${S('Estado')} := 20; END_IF;`);
@@ -82,18 +84,23 @@ for (let d = 1; d <= 4; d++) {
   L(`         IF (${S('StatusWord')} AND 16#006F) = 16#0027 THEN ${S('Estado')} := 40; END_IF;`);
   L('      40:');
   L(`         ${S('ControlWord')} := 16#000F;`);
-  L(`         IF ${S('Parar')} THEN ${S('Estado')} := 0; END_IF;`);
+  L(`         IF ${S('Parar')} THEN`);
+  L(`            ${S('Estado')} := 0;`);
+  L(`         ELSIF (${S('StatusWord')} AND 16#006F) <> 16#0027 THEN`);
+  L(`            ${S('Erro')} := 4; ${S('Estado')} := 90;   // drive saiu de operação habilitada: falha, comando e velocidade a zero; NÃO religa sozinho`);
+  L('         END_IF;');
   L('      90:');
   L(`         IF ${S('ReconhecerFalha')} THEN`);
-  L(`            ${S('ControlWord')} := 16#0080;`);
+  L(`            ${S('ControlWord')} := 16#0080;   // reset de falha do drive`);
+  L(`            IF (${S('StatusWord')} <> 16#0000) AND ((${S('StatusWord')} AND 16#004F) <> 16#0008) THEN ${S('Erro')} := 0; ${S('Estado')} := 0; END_IF;   // só limpa depois do reconhecimento`);
   L('         ELSE');
   L(`            ${S('ControlWord')} := 16#0000;`);
-  L(`            IF (${S('StatusWord')} <> 16#0000) AND ((${S('StatusWord')} AND 16#004F) <> 16#0008) THEN ${S('Erro')} := 0; ${S('Estado')} := 0; END_IF;`);
   L('         END_IF;');
   L('   ELSE');
   L(`      ${S('Estado')} := 0;`);
   L('   END_CASE;');
   L();
+  L(`   ${S('IniciarAnt')} := ${S('Iniciar')};`);
   L('   // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação');
   L(`   IF ${S('Estado')} = 40 THEN`);
   L(`      ${S('VelocidadePps')} := LREAL_TO_DINT(INT_TO_LREAL(${S('VelocidadeRpm')}) * DINT_TO_LREAL(${S('PulsosPorVolta')}) / 60.0);`);
