@@ -80,9 +80,15 @@ Lido no print (**C**, fonte: print do usuário): M4 usa o mesmo EDS (Moons "MDB 
 
 **Resumo dos Node IDs do -KF001.70 (C, prints 4b–4f):** Manager = 1, M1 = 2, M2 = 3, M3 = 4, M4 = 5. Os quatro nós usam o mesmo EDS. Ainda **H** (não confirmado): M1–M4 = TL1–TL4.
 
+## 4g. Print do TIA — CANopen Manager > General do -KF001.70, 26/12/2026
+
+![Manager General](img/21-tia-amr-kf001-70-manager-general.png)
+
+Lido no print (**C**, fonte: print do usuário): Node ID **1**; taxa de transmissão **1000 kbit/s**; nome "ET200SP CM CAN Manager"; max. SDO timeout **2000 ms**; max. BootUp timeout **30 s**; Startup checks (Device type ID, Manufacturer ID, Product code, Version number) todos desmarcados. Vale para o -KF001.70; o .71 não foi lido (**H**: igual).
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
-1. Baud rate da rede CAN de cada módulo (.70, .71).
+1. Baud rate do módulo .71 (o .70 é 1000 kbit/s, ver 4g).
 2. Node ID de TL5–TL8 (-KF001.71), do Götting BG20, dos encoders BS1–BS6 e da bateria (M1–M4 do -KF001.70 já lidos: 2, 3, 4, 5).
 3. COB-IDs/mapeamento dos PDOs (RPDO/TPDO) de cada nó, e o EDS usado.
 4. Heartbeat/Node guarding e tempos de ciclo.
