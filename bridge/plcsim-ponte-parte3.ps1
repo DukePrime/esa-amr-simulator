@@ -202,9 +202,8 @@ try {
             $bytes = [System.IO.File]::ReadAllBytes($glbFile)
             $ctx.Response.StatusCode = 200
             $ctx.Response.ContentType = 'model/gltf-binary'
-            $ctx.Response.ContentLength64 = $bytes.Length
-            $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-            $ctx.Response.Close()
+            try { $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length) } catch { }  # navegador pode cancelar o pedido
+            try { $ctx.Response.Close() } catch { }
           } else { Send-Json $ctx 404 @{ error = 'amr-leve.glb não está na pasta da ponte' } $origin }
         }
         elseif ($path -eq '/status' -and $ctx.Request.HttpMethod -eq 'GET') {
