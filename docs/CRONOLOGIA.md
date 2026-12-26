@@ -98,6 +98,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 13:08 (Brasília) | Corpo transparente confirmado pelo usuário | "esta correto", depois da explicação de onde marcar a opção. Confirma a transparência na página anterior; a nova posição e a lembrança entre recargas ainda não foram conferidas pelo usuário | Validado (usuário: transparência) |
 | 26/12/2026 13:09 (Brasília) | Merge do PR 7 | Pedido do usuário: "Faça o Merge". Correções da página do drive virtual no `main` | Validado (usuário) |
 | 26/12/2026 13:54 (Brasília) | Módulo de tração e direção com o CAD real | O usuário apontou que o desenho do motor estava errado e deu a legenda BG (fins de curso), BS (encoder de direção no motor de direção), MA (motor de tração, encoder interno). O quadro do módulo agora mostra o `motor.glb` (TZ08-D15S04-FS) com esses rótulos; cores ilustrativas. Testado localmente; posição dos rótulos a conferir | Em revisão |
+| 26/12/2026 14:03 (Brasília) | Rótulos do módulo corrigidos pelo usuário | Motor de direção marcado na tela pelo usuário (conjunto do pinhão oposto); encoder BS não é acoplado ao motor; sem TL1/TL2 nos rótulos; fins de curso esquerdo e direito. Posição do BS (por eliminação) e qual fim de curso é qual: a confirmar | Em revisão |
 
 ## Estado em 24/12/2026
 

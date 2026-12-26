@@ -21,8 +21,8 @@
 Fonte: `D:\! Selettra IA\ESA\09_Simulacao_3D\Modelos_3D\motor.glb` (CAD do TZ08-D15S04-FS).
 Depois do `prepara-glb.mjs`, rodar `node scripts/prepara-motor.mjs "<motor.glb>"`, que acrescenta o nó `ESA_Motor` ao `amr-leve.glb`.
 
-Legenda informada pelo usuário: **BG** sensores de fim de curso; **BS** encoder de direção, acoplado ao motor de direção; **MA** motor de tração, com encoder interno.
+Legenda informada pelo usuário: **BG** fins de curso direito e esquerdo; **BS** encoder de direção (não é acoplado ao motor); **MA** motor de tração, com encoder interno. A posição do **motor de direção** foi marcada pelo usuário na tela (conjunto do pinhão oposto ao do BS).
 
 - Confirmado pelo CAD e pelas imagens de referência: a forma do conjunto.
-- Hipótese: a posição de cada rótulo (lida por comparação com o desenho de referência) e qual dos dois pinhões do topo é o do motor de direção.
+- Hipótese: BS no conjunto do outro pinhão (por eliminação e pelo desenho de referência); qual fim de curso é o esquerdo e qual o direito (usado o desenho de referência, visto do lado do motor de tração).
 - Decisão de projeto: cores ilustrativas; o conjunto inteiro gira com a direção (no AMR real parte do topo pode ser fixa no chassi); o anel de envelope de giro do CAD foi removido.
