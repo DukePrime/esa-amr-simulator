@@ -14,9 +14,9 @@ import { VirtualDrive } from '../drive/virtual-drive.js';
 import { makeConfig } from '../drive/config.js';
 
 export const AMR_CONFIG = Object.freeze({
-  estimated: true,
-  wheelDiameterM: 0.2,
-  tractionGearRatio: 10, // volta do motor : volta da roda
+  estimated: true, // geometria do veículo e direção ainda estimadas; tração (diâmetro e redução) vem do AMR real (valor inicial offline)
+  wheelDiameterM: 0.2, // AMR real: drivingWheelDiameter = 200.0 (provável mm; unidade não exportada)
+  tractionGearRatio: 44.57, // volta do motor : volta da roda; AMR real: drivingGearRatio = 44.57 (Parameters, valor inicial offline; sentido motor:roda assumido)
   steeringCountsPerDeg: 50000 / 90, // ±50000 cnt = ±90°
   moduleSpacingM: 1.2, // distância entre os centros dos dois módulos
   bodyLengthM: 1.4,

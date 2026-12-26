@@ -165,3 +165,19 @@ Fonte: `AMR_copia_leitura`, módulo -KF001.70 (CM CAN, firmware V1.2), nós M3 (
 | RPDO4 | 504 inativo | 505 inativo |
 
 Heartbeat de M3 e M4: 100 ms, Manager monitora 250 ms. Isso fecha a hipótese de que M3/M4 repetem o padrão de M1/M2. Segue não lido: período do SYNC.
+
+## 4l. Parâmetros reais de velocidade e mecânica (leitura em 26/12/2026)
+
+Fonte: exportação em texto da cópia de leitura `AMR_copia_leitura` (`TMP\exportacao_parametros\Parameters.xml`, `udtDriverCIA402 - PRM.xml`), sem abrir o AMR original. São **valores iniciais (offline)** da DB `Parameters`; o valor **atual/online** não foi lido.
+
+| Parâmetro | Valor | Onde | Classe |
+|---|---|---|---|
+| `PulsesPerRevolution` (Int) | **10000** | `Wheels/{Front,Rear}/{Steer,Train}/Drive/Moons/CIA` e `Lift/Spindles/Default/Drive/Moons/CIA` | Confirmado (offline) |
+| `ProfileAcceleration` / `ProfileDeceleration` (UDInt) | **30000000** / **30000000** (unidades do drive) | mesmas instâncias | Confirmado (offline) |
+| `drivingWheelDiameter` | **200.0** (unidade não exportada; provável mm = 0,2 m) | `Siemens/undercarriage/pivot` | Confirmado o número; unidade = hipótese |
+| `drivingGearRatio` | **44.57** | idem | Confirmado o número; sentido motor:roda = hipótese |
+| `steeringGearRatio` | **140.0** | idem | Confirmado (offline) |
+| `Lift/Spindles/Default/PositionControl/GearRation` | **24.0** | — | Confirmado (offline) |
+| Período do SYNC / 1006 | **sem valor** | não está em `canOpenSlaves`, `BootingController` nem `Parameters`; o CANopen Manager não é exposto pelo Openness | Pendente: ler nas propriedades do CANopen Manager no TIA (aba SYNC) |
+
+Consequências para o simulador (decisão de projeto): `countsPerRev` = 10000 deixa de ser estimado; `tractionGearRatio` passa de 10 (estimado) para **44,57**; a rampa de 50000 pulsos/s² do programa de teste do CLP **continua estimada** e diverge do AMR (30000000 em unidades do drive: não comparável sem saber a unidade; não alterada). `Calibration.xml` só tem `SpeedCalibration` e `CalibrationACTIVE`, sem valor.
