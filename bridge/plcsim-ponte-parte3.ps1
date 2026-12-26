@@ -17,7 +17,7 @@
 
   SEGURANÇA
     - Escuta SOMENTE em 127.0.0.1; confere chamada local, cabeçalho Host e origem (null ou localhost).
-    - Só trabalha com a instância AMR_Test, só lê %QB1..64 e só escreve %IB1..48.
+    - Só trabalha com a instância AMR_Test, só lê %QB1..64 e só escreve %IB1..48 e o contador de vida %IB63 (recurso só do simulador, fora dos bytes dos drives).
     - Nunca cria, liga, para, coloca em RUN nem remove instâncias.
 
   COMO PARAR: Ctrl+C na janela. A instância continua como estava.
@@ -42,6 +42,12 @@ $inst = $null
 
 function Write-Inputs($bytes) {
   for ($k = 0; $k -lt 48; $k++) { $inst.InputArea.WriteByte([uint32](1 + $k), [byte]($bytes[$k] -band 0xFF)) }
+}
+$script:hb = 0
+function Write-Heartbeat() {
+  # contador de vida da ponte em %IB63 (1..255): se parar de mudar, o CLP entende que a ponte morreu (Erro 5)
+  $script:hb = ($script:hb % 255) + 1
+  $inst.InputArea.WriteByte([uint32]63, [byte]$script:hb)
 }
 function Read-Outputs() {
   $q = New-Object 'int[]' 64
@@ -95,6 +101,7 @@ try {
   $lastPost = [DateTime]::MinValue
   $lastLine = ''
   while ($true) {
+    Write-Heartbeat
     if ($pending.Wait(100)) {
       $ctx = $pending.Result
       $pending = $listener.GetContextAsync()

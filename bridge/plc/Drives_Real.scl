@@ -3,6 +3,10 @@ DATA_BLOCK "DB_Drives_Real"
 VERSION : 0.1
 NON_RETAIN
    STRUCT
+      Ponte_Contador : Byte;         // lido de %IB63 (contador de vida da ponte; SÓ SIMULADOR, não existe no AMR real)
+      Ponte_ContadorAnt : Byte;      // uso interno
+      Ponte_Ok : Bool;               // TRUE enquanto o contador da ponte muda (tolerância 1 s)
+      Ponte_Tempo : TON_TIME;        // uso interno
       TL1_Iniciar : Bool;            // COMANDO: inicia a partida (0006, 0007, 000F)
       TL1_IniciarAnt : Bool;         // uso interno: detecta nova borda de Iniciar
       TL1_Parar : Bool;              // COMANDO: desliga a operação (controlword 0000)
@@ -12,7 +16,7 @@ NON_RETAIN
       TL1_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
       TL1_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
       TL1_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
-      TL1_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação
+      TL1_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)
       TL1_ControlWord : Word;        // enviado ao drive
       TL1_StatusWord : Word;         // lido do drive
       TL1_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
@@ -29,7 +33,7 @@ NON_RETAIN
       TL2_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
       TL2_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
       TL2_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
-      TL2_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação
+      TL2_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)
       TL2_ControlWord : Word;        // enviado ao drive
       TL2_StatusWord : Word;         // lido do drive
       TL2_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
@@ -46,7 +50,7 @@ NON_RETAIN
       TL3_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
       TL3_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
       TL3_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
-      TL3_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação
+      TL3_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)
       TL3_ControlWord : Word;        // enviado ao drive
       TL3_StatusWord : Word;         // lido do drive
       TL3_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
@@ -63,7 +67,7 @@ NON_RETAIN
       TL4_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
       TL4_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
       TL4_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
-      TL4_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação
+      TL4_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)
       TL4_ControlWord : Word;        // enviado ao drive
       TL4_StatusWord : Word;         // lido do drive
       TL4_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
@@ -83,6 +87,16 @@ BEGIN
    // Módulo de teste: byte 0 = Manager; drive n: saída %QB(1+16*(n-1)).. (16 B), entrada %IB(1+12*(n-1)).. (12 B).
    // Inteiros em ordem CANopen (byte menos significativo primeiro). Modo 3 = Profile Velocity, copiado também no byte Reserved.
 
+   // Vigilância da ponte: o contador em %IB63 muda a cada ~100 ms enquanto a ponte vive.
+   "DB_Drives_Real".Ponte_Contador := %IB63;
+   IF "DB_Drives_Real".Ponte_Contador <> "DB_Drives_Real".Ponte_ContadorAnt THEN
+      "DB_Drives_Real".Ponte_ContadorAnt := "DB_Drives_Real".Ponte_Contador;
+      "DB_Drives_Real".Ponte_Tempo(IN := FALSE, PT := T#1s);
+   ELSE
+      "DB_Drives_Real".Ponte_Tempo(IN := TRUE, PT := T#1s);
+   END_IF;
+   "DB_Drives_Real".Ponte_Ok := NOT "DB_Drives_Real".Ponte_Tempo.Q;
+
    // ===== TL1 (M1, Node ID 2): saída %QB1..%QB16, entrada %IB1..%IB12 =====
    "DB_Drives_Real".TL1_StatusWord := SHL(IN := BYTE_TO_WORD(%IB2), N := 8) OR BYTE_TO_WORD(%IB1);
    "DB_Drives_Real".TL1_VelocidadeRealPps := DWORD_TO_DINT(SHL(IN := BYTE_TO_DWORD(%IB6), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB5), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB4), N := 8) OR BYTE_TO_DWORD(%IB3));
@@ -96,7 +110,9 @@ BEGIN
    END_IF;
 
    IF ("DB_Drives_Real".TL1_Estado >= 10) AND ("DB_Drives_Real".TL1_Estado < 90) THEN
-      IF "DB_Drives_Real".TL1_StatusWord = 16#0000 THEN
+      IF NOT "DB_Drives_Real".Ponte_Ok THEN
+         "DB_Drives_Real".TL1_Erro := 5; "DB_Drives_Real".TL1_Estado := 90;           // ponte sem vida (contador %IB63 parado)
+      ELSIF "DB_Drives_Real".TL1_StatusWord = 16#0000 THEN
          "DB_Drives_Real".TL1_Erro := 3; "DB_Drives_Real".TL1_Estado := 90;           // sem resposta
       ELSIF ("DB_Drives_Real".TL1_StatusWord AND 16#004F) = 16#0008 THEN
          "DB_Drives_Real".TL1_Erro := 2; "DB_Drives_Real".TL1_Estado := 90;           // drive em falha
@@ -108,7 +124,7 @@ BEGIN
    CASE "DB_Drives_Real".TL1_Estado OF
       0:
          "DB_Drives_Real".TL1_ControlWord := 16#0000;
-         IF "DB_Drives_Real".TL1_Iniciar AND (NOT "DB_Drives_Real".TL1_IniciarAnt) AND (NOT "DB_Drives_Real".TL1_Parar) AND ("DB_Drives_Real".TL1_Erro = 0) THEN "DB_Drives_Real".TL1_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
+         IF "DB_Drives_Real".TL1_Iniciar AND (NOT "DB_Drives_Real".TL1_IniciarAnt) AND (NOT "DB_Drives_Real".TL1_Parar) AND ("DB_Drives_Real".TL1_Erro = 0) AND "DB_Drives_Real".Ponte_Ok THEN "DB_Drives_Real".TL1_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
       10:
          "DB_Drives_Real".TL1_ControlWord := 16#0006;
          IF ("DB_Drives_Real".TL1_StatusWord AND 16#006F) = 16#0021 THEN "DB_Drives_Real".TL1_Estado := 20; END_IF;
@@ -128,7 +144,7 @@ BEGIN
       90:
          IF "DB_Drives_Real".TL1_ReconhecerFalha THEN
             "DB_Drives_Real".TL1_ControlWord := 16#0080;   // reset de falha do drive
-            IF ("DB_Drives_Real".TL1_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL1_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL1_Erro := 0; "DB_Drives_Real".TL1_Estado := 0; END_IF;   // só limpa depois do reconhecimento
+            IF "DB_Drives_Real".Ponte_Ok AND ("DB_Drives_Real".TL1_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL1_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL1_Erro := 0; "DB_Drives_Real".TL1_Estado := 0; END_IF;   // só limpa depois do reconhecimento
          ELSE
             "DB_Drives_Real".TL1_ControlWord := 16#0000;
          END_IF;
@@ -175,7 +191,9 @@ BEGIN
    END_IF;
 
    IF ("DB_Drives_Real".TL2_Estado >= 10) AND ("DB_Drives_Real".TL2_Estado < 90) THEN
-      IF "DB_Drives_Real".TL2_StatusWord = 16#0000 THEN
+      IF NOT "DB_Drives_Real".Ponte_Ok THEN
+         "DB_Drives_Real".TL2_Erro := 5; "DB_Drives_Real".TL2_Estado := 90;           // ponte sem vida (contador %IB63 parado)
+      ELSIF "DB_Drives_Real".TL2_StatusWord = 16#0000 THEN
          "DB_Drives_Real".TL2_Erro := 3; "DB_Drives_Real".TL2_Estado := 90;           // sem resposta
       ELSIF ("DB_Drives_Real".TL2_StatusWord AND 16#004F) = 16#0008 THEN
          "DB_Drives_Real".TL2_Erro := 2; "DB_Drives_Real".TL2_Estado := 90;           // drive em falha
@@ -187,7 +205,7 @@ BEGIN
    CASE "DB_Drives_Real".TL2_Estado OF
       0:
          "DB_Drives_Real".TL2_ControlWord := 16#0000;
-         IF "DB_Drives_Real".TL2_Iniciar AND (NOT "DB_Drives_Real".TL2_IniciarAnt) AND (NOT "DB_Drives_Real".TL2_Parar) AND ("DB_Drives_Real".TL2_Erro = 0) THEN "DB_Drives_Real".TL2_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
+         IF "DB_Drives_Real".TL2_Iniciar AND (NOT "DB_Drives_Real".TL2_IniciarAnt) AND (NOT "DB_Drives_Real".TL2_Parar) AND ("DB_Drives_Real".TL2_Erro = 0) AND "DB_Drives_Real".Ponte_Ok THEN "DB_Drives_Real".TL2_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
       10:
          "DB_Drives_Real".TL2_ControlWord := 16#0006;
          IF ("DB_Drives_Real".TL2_StatusWord AND 16#006F) = 16#0021 THEN "DB_Drives_Real".TL2_Estado := 20; END_IF;
@@ -207,7 +225,7 @@ BEGIN
       90:
          IF "DB_Drives_Real".TL2_ReconhecerFalha THEN
             "DB_Drives_Real".TL2_ControlWord := 16#0080;   // reset de falha do drive
-            IF ("DB_Drives_Real".TL2_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL2_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL2_Erro := 0; "DB_Drives_Real".TL2_Estado := 0; END_IF;   // só limpa depois do reconhecimento
+            IF "DB_Drives_Real".Ponte_Ok AND ("DB_Drives_Real".TL2_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL2_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL2_Erro := 0; "DB_Drives_Real".TL2_Estado := 0; END_IF;   // só limpa depois do reconhecimento
          ELSE
             "DB_Drives_Real".TL2_ControlWord := 16#0000;
          END_IF;
@@ -254,7 +272,9 @@ BEGIN
    END_IF;
 
    IF ("DB_Drives_Real".TL3_Estado >= 10) AND ("DB_Drives_Real".TL3_Estado < 90) THEN
-      IF "DB_Drives_Real".TL3_StatusWord = 16#0000 THEN
+      IF NOT "DB_Drives_Real".Ponte_Ok THEN
+         "DB_Drives_Real".TL3_Erro := 5; "DB_Drives_Real".TL3_Estado := 90;           // ponte sem vida (contador %IB63 parado)
+      ELSIF "DB_Drives_Real".TL3_StatusWord = 16#0000 THEN
          "DB_Drives_Real".TL3_Erro := 3; "DB_Drives_Real".TL3_Estado := 90;           // sem resposta
       ELSIF ("DB_Drives_Real".TL3_StatusWord AND 16#004F) = 16#0008 THEN
          "DB_Drives_Real".TL3_Erro := 2; "DB_Drives_Real".TL3_Estado := 90;           // drive em falha
@@ -266,7 +286,7 @@ BEGIN
    CASE "DB_Drives_Real".TL3_Estado OF
       0:
          "DB_Drives_Real".TL3_ControlWord := 16#0000;
-         IF "DB_Drives_Real".TL3_Iniciar AND (NOT "DB_Drives_Real".TL3_IniciarAnt) AND (NOT "DB_Drives_Real".TL3_Parar) AND ("DB_Drives_Real".TL3_Erro = 0) THEN "DB_Drives_Real".TL3_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
+         IF "DB_Drives_Real".TL3_Iniciar AND (NOT "DB_Drives_Real".TL3_IniciarAnt) AND (NOT "DB_Drives_Real".TL3_Parar) AND ("DB_Drives_Real".TL3_Erro = 0) AND "DB_Drives_Real".Ponte_Ok THEN "DB_Drives_Real".TL3_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
       10:
          "DB_Drives_Real".TL3_ControlWord := 16#0006;
          IF ("DB_Drives_Real".TL3_StatusWord AND 16#006F) = 16#0021 THEN "DB_Drives_Real".TL3_Estado := 20; END_IF;
@@ -286,7 +306,7 @@ BEGIN
       90:
          IF "DB_Drives_Real".TL3_ReconhecerFalha THEN
             "DB_Drives_Real".TL3_ControlWord := 16#0080;   // reset de falha do drive
-            IF ("DB_Drives_Real".TL3_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL3_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL3_Erro := 0; "DB_Drives_Real".TL3_Estado := 0; END_IF;   // só limpa depois do reconhecimento
+            IF "DB_Drives_Real".Ponte_Ok AND ("DB_Drives_Real".TL3_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL3_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL3_Erro := 0; "DB_Drives_Real".TL3_Estado := 0; END_IF;   // só limpa depois do reconhecimento
          ELSE
             "DB_Drives_Real".TL3_ControlWord := 16#0000;
          END_IF;
@@ -333,7 +353,9 @@ BEGIN
    END_IF;
 
    IF ("DB_Drives_Real".TL4_Estado >= 10) AND ("DB_Drives_Real".TL4_Estado < 90) THEN
-      IF "DB_Drives_Real".TL4_StatusWord = 16#0000 THEN
+      IF NOT "DB_Drives_Real".Ponte_Ok THEN
+         "DB_Drives_Real".TL4_Erro := 5; "DB_Drives_Real".TL4_Estado := 90;           // ponte sem vida (contador %IB63 parado)
+      ELSIF "DB_Drives_Real".TL4_StatusWord = 16#0000 THEN
          "DB_Drives_Real".TL4_Erro := 3; "DB_Drives_Real".TL4_Estado := 90;           // sem resposta
       ELSIF ("DB_Drives_Real".TL4_StatusWord AND 16#004F) = 16#0008 THEN
          "DB_Drives_Real".TL4_Erro := 2; "DB_Drives_Real".TL4_Estado := 90;           // drive em falha
@@ -345,7 +367,7 @@ BEGIN
    CASE "DB_Drives_Real".TL4_Estado OF
       0:
          "DB_Drives_Real".TL4_ControlWord := 16#0000;
-         IF "DB_Drives_Real".TL4_Iniciar AND (NOT "DB_Drives_Real".TL4_IniciarAnt) AND (NOT "DB_Drives_Real".TL4_Parar) AND ("DB_Drives_Real".TL4_Erro = 0) THEN "DB_Drives_Real".TL4_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
+         IF "DB_Drives_Real".TL4_Iniciar AND (NOT "DB_Drives_Real".TL4_IniciarAnt) AND (NOT "DB_Drives_Real".TL4_Parar) AND ("DB_Drives_Real".TL4_Erro = 0) AND "DB_Drives_Real".Ponte_Ok THEN "DB_Drives_Real".TL4_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
       10:
          "DB_Drives_Real".TL4_ControlWord := 16#0006;
          IF ("DB_Drives_Real".TL4_StatusWord AND 16#006F) = 16#0021 THEN "DB_Drives_Real".TL4_Estado := 20; END_IF;
@@ -365,7 +387,7 @@ BEGIN
       90:
          IF "DB_Drives_Real".TL4_ReconhecerFalha THEN
             "DB_Drives_Real".TL4_ControlWord := 16#0080;   // reset de falha do drive
-            IF ("DB_Drives_Real".TL4_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL4_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL4_Erro := 0; "DB_Drives_Real".TL4_Estado := 0; END_IF;   // só limpa depois do reconhecimento
+            IF "DB_Drives_Real".Ponte_Ok AND ("DB_Drives_Real".TL4_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL4_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL4_Erro := 0; "DB_Drives_Real".TL4_Estado := 0; END_IF;   // só limpa depois do reconhecimento
          ELSE
             "DB_Drives_Real".TL4_ControlWord := 16#0000;
          END_IF;

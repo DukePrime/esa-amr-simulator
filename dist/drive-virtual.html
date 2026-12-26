@@ -1421,15 +1421,16 @@ function renderLink() {
   const st = link.state;
   const pill = $('linkPill');
   const on = link.enabled;
-  pill.textContent = !on ? 'desligada' : st.connected ? `conectada · ${st.instance || 'PLC'} ${st.plcState}` : 'sem ponte';
-  pill.className = 'pill ' + (!on ? 'warn' : st.connected ? 'ok' : 'bad');
+  const outra = on && !st.connected && /outra página/.test(st.error || '');
+  pill.textContent = !on ? 'desligada' : st.connected ? `conectada · ${st.instance || 'PLC'} ${st.plcState}` : outra ? 'outra página conectada' : 'sem ponte';
+  pill.className = 'pill ' + (!on ? 'warn' : st.connected ? 'ok' : outra ? 'warn' : 'bad');
   $('linkBtn').textContent = on ? 'Desconectar do PLC' : 'Conectar ao PLC';
   const h = (n) => n.toString(16).toUpperCase().padStart(2, '0');
   const k = Object.keys(amr.drives).indexOf(selectedKey);
   const hx = (arr) => arr.map(h).join(' ');
   $('lkQb').textContent = st.connected && st.q && k >= 0 ? `${selectedKey}: ${hx(st.q.slice(k * 16, k * 16 + 16))}` : '—';
   $('lkIb').textContent = st.connected && st.ib && k >= 0 ? `${selectedKey}: ${hx(st.ib.slice(k * 12, k * 12 + 12))}` : '—';
-  $('linkMsg').textContent = on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte3.bat e abra esta página do disco.` : 'Mapa real do AMR no módulo de teste: o PLC comanda os 4 drives (TL1–TL4 = M1–M4): controlword, velocidade em pulsos/s, modo e rampas; corrente e temperatura vão como 0 (não simulados).';
+  $('linkMsg').textContent = outra ? 'Outra página (aba ou navegador) já está conectada à ponte: feche-a e depois desconecte/conecte aqui. Só uma página pode comandar os drives virtuais.' : on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte3.bat e abra esta página do disco.` : 'Mapa real do AMR no módulo de teste: o PLC comanda os 4 drives (TL1–TL4 = M1–M4): controlword, velocidade em pulsos/s, modo e rampas; corrente e temperatura vão como 0 (não simulados).';
 }
 
 function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }

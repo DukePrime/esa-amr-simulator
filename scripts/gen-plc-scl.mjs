@@ -2,6 +2,7 @@
 // Uso: node scripts/gen-plc-scl.mjs
 import { writeFileSync } from 'node:fs';
 
+// v3 (26/12/2026): contador de vida da ponte em %IB63 (recurso só do simulador, fora do mapa real dos drives): se parar de mudar por 1 s -> Erro 5 / Estado 90 nos drives em operação e partida bloqueada.
 // v2 (26/12/2026): em Estado 40, se o drive sair de operação habilitada -> Erro 4, Estado 90 (comando e velocidade a zero). Não religa sozinho: exige ReconhecerFalha e nova borda de Iniciar.
 const DB = 'DB_Drives_Real';
 const lines = [];
@@ -12,6 +13,10 @@ L(`{ S7_Optimized_Access := 'FALSE' }`);
 L('VERSION : 0.1');
 L('NON_RETAIN');
 L('   STRUCT');
+L('      Ponte_Contador : Byte;         // lido de %IB63 (contador de vida da ponte; SÓ SIMULADOR, não existe no AMR real)');
+L('      Ponte_ContadorAnt : Byte;      // uso interno');
+L('      Ponte_Ok : Bool;               // TRUE enquanto o contador da ponte muda (tolerância 1 s)');
+L('      Ponte_Tempo : TON_TIME;        // uso interno');
 for (let d = 1; d <= 4; d++) {
   const p = `TL${d}_`;
   L(`      ${p}Iniciar : Bool;            // COMANDO: inicia a partida (0006, 0007, 000F)`);
@@ -23,7 +28,7 @@ for (let d = 1; d <= 4; d++) {
   L(`      ${p}AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)`);
   L(`      ${p}DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)`);
   L(`      ${p}Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro`);
-  L(`      ${p}Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação`);
+  L(`      ${p}Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)`);
   L(`      ${p}ControlWord : Word;        // enviado ao drive`);
   L(`      ${p}StatusWord : Word;         // lido do drive`);
   L(`      ${p}VelocidadePps : DInt;      // enviada ao drive (pulsos/s)`);
@@ -43,6 +48,16 @@ L('BEGIN');
 L('   // Partida CiA 402 e velocidade dos 4 drives no MAPA REAL do AMR (didático, ESA). Chame a cada ciclo no OB Main.');
 L('   // Módulo de teste: byte 0 = Manager; drive n: saída %QB(1+16*(n-1)).. (16 B), entrada %IB(1+12*(n-1)).. (12 B).');
 L('   // Inteiros em ordem CANopen (byte menos significativo primeiro). Modo 3 = Profile Velocity, copiado também no byte Reserved.');
+L();
+L('   // Vigilância da ponte: o contador em %IB63 muda a cada ~100 ms enquanto a ponte vive.');
+L(`   "${DB}".Ponte_Contador := %IB63;`);
+L(`   IF "${DB}".Ponte_Contador <> "${DB}".Ponte_ContadorAnt THEN`);
+L(`      "${DB}".Ponte_ContadorAnt := "${DB}".Ponte_Contador;`);
+L(`      "${DB}".Ponte_Tempo(IN := FALSE, PT := T#1s);`);
+L('   ELSE');
+L(`      "${DB}".Ponte_Tempo(IN := TRUE, PT := T#1s);`);
+L('   END_IF;');
+L(`   "${DB}".Ponte_Ok := NOT "${DB}".Ponte_Tempo.Q;`);
 for (let d = 1; d <= 4; d++) {
   const q = 1 + 16 * (d - 1), i = 1 + 12 * (d - 1);
   const S = (f) => `"${DB}".TL${d}_${f}`;
@@ -60,7 +75,9 @@ for (let d = 1; d <= 4; d++) {
   L('   END_IF;');
   L();
   L(`   IF (${S('Estado')} >= 10) AND (${S('Estado')} < 90) THEN`);
-  L(`      IF ${S('StatusWord')} = 16#0000 THEN`);
+  L(`      IF NOT "${DB}".Ponte_Ok THEN`);
+  L(`         ${S('Erro')} := 5; ${S('Estado')} := 90;           // ponte sem vida (contador %IB63 parado)`);
+  L(`      ELSIF ${S('StatusWord')} = 16#0000 THEN`);
   L(`         ${S('Erro')} := 3; ${S('Estado')} := 90;           // sem resposta`);
   L(`      ELSIF (${S('StatusWord')} AND 16#004F) = 16#0008 THEN`);
   L(`         ${S('Erro')} := 2; ${S('Estado')} := 90;           // drive em falha`);
@@ -72,7 +89,7 @@ for (let d = 1; d <= 4; d++) {
   L(`   CASE ${S('Estado')} OF`);
   L('      0:');
   L(`         ${S('ControlWord')} := 16#0000;`);
-  L(`         IF ${S('Iniciar')} AND (NOT ${S('IniciarAnt')}) AND (NOT ${S('Parar')}) AND (${S('Erro')} = 0) THEN ${S('Estado')} := 10; END_IF;   // só parte em nova borda de Iniciar`);
+  L(`         IF ${S('Iniciar')} AND (NOT ${S('IniciarAnt')}) AND (NOT ${S('Parar')}) AND (${S('Erro')} = 0) AND "${DB}".Ponte_Ok THEN ${S('Estado')} := 10; END_IF;   // só parte em nova borda de Iniciar`);
   L('      10:');
   L(`         ${S('ControlWord')} := 16#0006;`);
   L(`         IF (${S('StatusWord')} AND 16#006F) = 16#0021 THEN ${S('Estado')} := 20; END_IF;`);
@@ -92,7 +109,7 @@ for (let d = 1; d <= 4; d++) {
   L('      90:');
   L(`         IF ${S('ReconhecerFalha')} THEN`);
   L(`            ${S('ControlWord')} := 16#0080;   // reset de falha do drive`);
-  L(`            IF (${S('StatusWord')} <> 16#0000) AND ((${S('StatusWord')} AND 16#004F) <> 16#0008) THEN ${S('Erro')} := 0; ${S('Estado')} := 0; END_IF;   // só limpa depois do reconhecimento`);
+  L(`            IF "${DB}".Ponte_Ok AND (${S('StatusWord')} <> 16#0000) AND ((${S('StatusWord')} AND 16#004F) <> 16#0008) THEN ${S('Erro')} := 0; ${S('Estado')} := 0; END_IF;   // só limpa depois do reconhecimento`);
   L('         ELSE');
   L(`            ${S('ControlWord')} := 16#0000;`);
   L('         END_IF;');
