@@ -83,13 +83,13 @@ function renderPainel(st) {
   // os controles mostram o que está pedido no PLC (Ligar e Parar zeram a velocidade)
   const pedido = (n) => st.tl.find((t) => t.tl === n);
   const vc = st.veiculo; // comando do veículo (programa v6), de -1..1 para m/s e graus/s
-  for (const [id, valor, un] of [['mvX', vc && vc.x * LIMITES.vxMax, ' m/s'], ['mvY', vc && vc.y * LIMITES.vyMax, ' m/s'], ['mvA', vc && vc.a * LIMITES.aMax, ' °/s']]) {
+  for (const [id, valor] of [['mvX', vc && vc.x * LIMITES.vxMax], ['mvY', vc && vc.y * LIMITES.vyMax], ['mvA', vc && vc.a * LIMITES.aMax]]) {
     if (!vc || mexendoNoPainel.has(id)) continue;
-    $(id).value = Math.round(valor * 100) / 100; $(id + 'V').textContent = `${$(id).value}${un}`;
+    $(id).value = Math.round(valor * 100) / 100;
   }
-  for (const [id, valor, un] of [['pnRpm', pedido(1)?.rpm, ' rpm'], ['pnAf', pedido(2)?.alvo, '°'], ['pnAt', pedido(4)?.alvo, '°']]) {
+  for (const [id, valor] of [['pnRpm', pedido(1)?.rpm], ['pnAf', pedido(2)?.alvo], ['pnAt', pedido(4)?.alvo]]) {
     if (valor === undefined || mexendoNoPainel.has(id)) continue;
-    $(id).value = Math.round(valor); $(id + 'V').textContent = `${$(id).value}${un}`;
+    $(id).value = Math.round(valor);
   }
   for (const t of st.tl) {
     const d = describeDrive(t.estado, t.erro);
@@ -139,18 +139,32 @@ function setupPainel() {
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
   $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
   $('pnFimCurso').addEventListener('click', () => painelCmd('testarFimDeCurso'));
+  // mantém o campo dentro de min/max, com no máximo 2 casas (campo vazio vira 0)
+  const ajustar = (id) => { const c = $(id); c.value = Math.round(limitar(c.value || 0, Number(c.min), Number(c.max)) * 100) / 100; };
   const mover = () => ({ x: Number($('mvX').value), y: Number($('mvY').value), a: Number($('mvA').value) });
-  for (const [id, un] of [['mvX', ' m/s'], ['mvY', ' m/s'], ['mvA', ' °/s']]) {
-    $(id).addEventListener('input', () => { mexendoNoPainel.add(id); $(id + 'V').textContent = `${$(id).value}${un}`; });
-    $(id).addEventListener('change', async () => { try { await painelCmd('mover', mover()); } finally { mexendoNoPainel.delete(id); } });
+  for (const id of ['mvX', 'mvY', 'mvA']) {
+    $(id).addEventListener('input', () => mexendoNoPainel.add(id));
+    $(id).addEventListener('change', async () => { ajustar(id); try { await painelCmd('mover', mover()); } finally { mexendoNoPainel.delete(id); } });
   }
-  $('mvZero').addEventListener('click', () => { for (const id of ['mvX', 'mvY', 'mvA']) { $(id).value = 0; $(id + 'V').textContent = $(id + 'V').textContent.replace(/^\S+/, '0'); } painelCmd('mover', mover()); });
+  $('mvZero').addEventListener('click', () => { for (const id of ['mvX', 'mvY', 'mvA']) $(id).value = 0; painelCmd('mover', mover()); });
+  // botões − e +: somam o passo do campo; cliques seguidos viram um único comando
+  const espera = {};
+  for (const b of document.querySelectorAll('button[data-alvo]')) {
+    b.addEventListener('click', () => {
+      const id = b.dataset.alvo, campo = $(id);
+      campo.value = Number(campo.value) + Number(b.dataset.dir) * Number(campo.dataset.passo);
+      ajustar(id);
+      mexendoNoPainel.add(id);
+      clearTimeout(espera[id]);
+      espera[id] = setTimeout(() => campo.dispatchEvent(new Event('change')), 350);
+    });
+  }
   const enviar = async (id, acao, extra) => { try { await painelCmd(acao, extra); } finally { mexendoNoPainel.delete(id); } };
-  $('pnRpm').addEventListener('input', () => { mexendoNoPainel.add('pnRpm'); $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
-  $('pnRpm').addEventListener('change', () => enviar('pnRpm', 'velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));
+  $('pnRpm').addEventListener('input', () => mexendoNoPainel.add('pnRpm'));
+  $('pnRpm').addEventListener('change', () => ajustar('pnRpm') || enviar('pnRpm', 'velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));
   for (const id of ['pnAf', 'pnAt']) {
-    $(id).addEventListener('input', () => { mexendoNoPainel.add(id); $(id + 'V').textContent = `${$(id).value}°`; });
-    $(id).addEventListener('change', () => enviar(id, 'angulo', { frente: limitar($('pnAf').value, -LIMITES.anguloMax, LIMITES.anguloMax), tras: limitar($('pnAt').value, -LIMITES.anguloMax, LIMITES.anguloMax) }));
+    $(id).addEventListener('input', () => mexendoNoPainel.add(id));
+    $(id).addEventListener('change', () => ajustar(id) || enviar(id, 'angulo', { frente: limitar($('pnAf').value, -LIMITES.anguloMax, LIMITES.anguloMax), tras: limitar($('pnAt').value, -LIMITES.anguloMax, LIMITES.anguloMax) }));
   }
   let busy = false;
   setInterval(async () => {

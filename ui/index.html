@@ -94,15 +94,15 @@
       <button id="pnFimCurso" class="ghost" data-help="Ensaio didático: gira a direção dianteira (TL2) para a esquerda até passar de 90°. O PLC (programa v5) deve parar os 4 drives com erro 6. Leva cerca de 10 segundos.">Testar fim de curso</button>
     </div>
     <div class="row">
-      <label data-help="Velocidade das duas tração (TL1 e TL3), de −2130 a +2130 rpm do motor (cerca de 0,5 m/s). Só vale com os drives em operação.">Tração (TL1 e TL3) <input id="pnRpm" type="range" min="-2130" max="2130" step="10" value="0"> <b id="pnRpmV">0 rpm</b></label>
-      <label data-help="Ângulo pedido da roda dianteira (TL2), de −90° a +90°. O PLC leva a roda até lá pelo encoder simulado.">Direção dianteira (TL2) <input id="pnAf" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAfV">0°</b></label>
-      <label data-help="Ângulo pedido da roda traseira (TL4), de −90° a +90°.">Direção traseira (TL4) <input id="pnAt" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAtV">0°</b></label>
+      <span class="campo" data-help="Velocidade das duas tração (TL1 e TL3), de −2130 a +2130 rpm do motor (cerca de 0,5 m/s). Só vale com os drives em operação.">Tração (TL1 e TL3) <span class="num"><button type="button" data-alvo="pnRpm" data-dir="-1" aria-label="diminuir">−</button><input id="pnRpm" type="number" min="-2130" max="2130" step="any" data-passo="50" value="0"><button type="button" data-alvo="pnRpm" data-dir="1" aria-label="aumentar">+</button> rpm</span></span>
+      <span class="campo" data-help="Ângulo pedido da roda dianteira (TL2), de −90° a +90°. O PLC leva a roda até lá pelo encoder simulado.">Direção dianteira (TL2) <span class="num"><button type="button" data-alvo="pnAf" data-dir="-1" aria-label="diminuir">−</button><input id="pnAf" type="number" min="-90" max="90" step="any" data-passo="5" value="0"><button type="button" data-alvo="pnAf" data-dir="1" aria-label="aumentar">+</button> °</span></span>
+      <span class="campo" data-help="Ângulo pedido da roda traseira (TL4), de −90° a +90°.">Direção traseira (TL4) <span class="num"><button type="button" data-alvo="pnAt" data-dir="-1" aria-label="diminuir">−</button><input id="pnAt" type="number" min="-90" max="90" step="any" data-passo="5" value="0"><button type="button" data-alvo="pnAt" data-dir="1" aria-label="aumentar">+</button> °</span></span>
     </div>
     <div class="row" data-help="Comando único do AMR: os blocos originais do SIMOVE (N-Pivot, modo manual) calculam ângulo e velocidade dos dois módulos no PLC. Reta: só Frente. Caranguejo: Lado. Curva: Frente e Giro.">
       <b>Mover o AMR:</b>
-      <label>Frente/trás <input id="mvX" type="range" min="-0.5" max="0.5" step="0.05" value="0"> <b id="mvXV">0 m/s</b></label>
-      <label>Lado (esquerda +) <input id="mvY" type="range" min="-0.35" max="0.35" step="0.05" value="0"> <b id="mvYV">0 m/s</b></label>
-      <label>Giro (esquerda +) <input id="mvA" type="range" min="-25" max="25" step="1" value="0"> <b id="mvAV">0 °/s</b></label>
+      <span class="campo">Frente/trás <span class="num"><button type="button" data-alvo="mvX" data-dir="-1" aria-label="diminuir">−</button><input id="mvX" type="number" min="-0.5" max="0.5" step="any" data-passo="0.05" value="0"><button type="button" data-alvo="mvX" data-dir="1" aria-label="aumentar">+</button> m/s</span></span>
+      <span class="campo">Lado (esquerda +) <span class="num"><button type="button" data-alvo="mvY" data-dir="-1" aria-label="diminuir">−</button><input id="mvY" type="number" min="-0.35" max="0.35" step="any" data-passo="0.05" value="0"><button type="button" data-alvo="mvY" data-dir="1" aria-label="aumentar">+</button> m/s</span></span>
+      <span class="campo">Giro (esquerda +) <span class="num"><button type="button" data-alvo="mvA" data-dir="-1" aria-label="diminuir">−</button><input id="mvA" type="number" min="-25" max="25" step="any" data-passo="1" value="0"><button type="button" data-alvo="mvA" data-dir="1" aria-label="aumentar">+</button> °/s</span></span>
       <button id="mvZero">Zerar movimento</button>
     </div>
     <div id="pnDrives" class="grid"></div>
