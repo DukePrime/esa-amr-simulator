@@ -78,7 +78,7 @@ function renderPainel(st) {
   if (st && msg.textContent.startsWith('Conecte a página')) msg.textContent = 'Conectado. Use os botões e controles acima.';
   const box = $('pnDrives');
   tlsDoPlc = st && st.tl ? st.tl : null;
-  if (!st || !st.tl) { box.textContent = ''; return; }
+  if (!st || !st.tl) { statusVazio(box); return; }
   box.textContent = '';
   // os controles mostram o que está pedido no PLC (Ligar e Parar zeram a velocidade)
   const pedido = (n) => st.tl.find((t) => t.tl === n);
@@ -98,6 +98,16 @@ function renderPainel(st) {
     const b = document.createElement('b'); b.textContent = d.texto;
     const c = document.createElement('small'); c.textContent = d.acao + (t.angulo !== undefined ? ` Ângulo ${t.angulo}° (pedido ${t.alvo}°).` : ` ${t.rpm} rpm.`);
     div.append(a, b, document.createElement('br'), c); box.append(div);
+  }
+}
+/** Sem PLC conectado o quadro de status continua mostrando os quatro drives. */
+function statusVazio(box) {
+  box.textContent = '';
+  for (const n of [1, 2, 3, 4]) {
+    const div = document.createElement('div'); div.className = 'kv';
+    const a = document.createElement('span'); a.textContent = FUNCAO_TL[n];
+    const b = document.createElement('b'); b.textContent = 'Sem conexão';
+    div.append(a, b); box.append(div);
   }
 }
 async function painelCmd(acao, extra) {
@@ -139,6 +149,7 @@ function setupPainel() {
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
   $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
   $('pnFimCurso').addEventListener('click', () => painelCmd('testarFimDeCurso'));
+  statusVazio($('pnDrives'));
   // mantém o campo dentro de min/max, com no máximo 2 casas (campo vazio vira 0)
   const ajustar = (id) => { const c = $(id); c.value = Math.round(limitar(c.value || 0, Number(c.min), Number(c.max)) * 100) / 100; };
   const mover = () => ({ x: Number($('mvX').value), y: Number($('mvY').value), a: Number($('mvA').value) });

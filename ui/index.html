@@ -87,25 +87,34 @@
 
   <section class="card wide" id="painel">
     <h2 data-help="Painel para comandar os 4 drives pelo PLC de teste sem abrir o TIA nem rodar script. É uma IHM do SIMULADOR, não do AMR real: os botões escrevem comandos na DB_Drives_Real do PLCSIM e o programa do PLC continua no comando. Precisa da página conectada ao PLC e do programa v4 baixado.">Painel de operação <small>IHM do simulador, não do AMR real</small></h2>
-    <div class="row">
-      <button id="pnLigar" class="primary" data-help="Liga os 4 drives (partida 0006, 0007, 000F). Não gira a direção: o ângulo pedido passa a ser o ângulo atual.">Ligar</button>
-      <button id="pnParar" data-help="Zera as velocidades e desliga os 4 drives (controlword 0000).">Parar</button>
-      <button id="pnReconhecer" class="ghost" data-help="Reconhece a falha (reset 0080) e tira o PLC do estado de erro. Depois, clique em Ligar.">Reconhecer falha</button>
-      <button id="pnFimCurso" class="ghost" data-help="Ensaio didático: gira a direção dianteira (TL2) para a esquerda até passar de 90°. O PLC (programa v5) deve parar os 4 drives com erro 6. Leva cerca de 10 segundos.">Testar fim de curso</button>
+    <div class="pncols">
+      <div class="sub">
+        <h3>Status dos drives</h3>
+        <div id="pnDrives" class="pilha"></div>
+      </div>
+      <div class="sub">
+        <h3>Comandos</h3>
+        <div class="pilha">
+          <button id="pnLigar" class="primary" data-help="Liga os 4 drives (partida 0006, 0007, 000F). Não gira a direção: o ângulo pedido passa a ser o ângulo atual.">Ligar</button>
+          <button id="pnParar" data-help="Zera as velocidades e desliga os 4 drives (controlword 0000).">Parar</button>
+          <button id="pnReconhecer" class="ghost" data-help="Reconhece a falha (reset 0080) e tira o PLC do estado de erro. Depois, clique em Ligar.">Reconhecer falha</button>
+          <button id="pnFimCurso" class="ghost" data-help="Ensaio didático: gira a direção dianteira (TL2) para a esquerda até passar de 90°. O PLC (programa v5) deve parar os 4 drives com erro 6. Leva cerca de 10 segundos.">Testar fim de curso</button>
+        </div>
+        <h3>Valores por módulo</h3>
+        <div class="pilha">
+          <span class="campo" data-help="Velocidade das duas tração (TL1 e TL3), de −2130 a +2130 rpm do motor (cerca de 0,5 m/s). Só vale com os drives em operação.">Tração (TL1 e TL3) <span class="num"><button type="button" data-alvo="pnRpm" data-dir="-1" aria-label="diminuir">−</button><input id="pnRpm" type="number" min="-2130" max="2130" step="any" data-passo="50" value="0"><button type="button" data-alvo="pnRpm" data-dir="1" aria-label="aumentar">+</button> rpm</span></span>
+          <span class="campo" data-help="Ângulo pedido da roda dianteira (TL2), de −90° a +90°. O PLC leva a roda até lá pelo encoder simulado.">Direção dianteira (TL2) <span class="num"><button type="button" data-alvo="pnAf" data-dir="-1" aria-label="diminuir">−</button><input id="pnAf" type="number" min="-90" max="90" step="any" data-passo="5" value="0"><button type="button" data-alvo="pnAf" data-dir="1" aria-label="aumentar">+</button> °</span></span>
+          <span class="campo" data-help="Ângulo pedido da roda traseira (TL4), de −90° a +90°.">Direção traseira (TL4) <span class="num"><button type="button" data-alvo="pnAt" data-dir="-1" aria-label="diminuir">−</button><input id="pnAt" type="number" min="-90" max="90" step="any" data-passo="5" value="0"><button type="button" data-alvo="pnAt" data-dir="1" aria-label="aumentar">+</button> °</span></span>
+        </div>
+        <h3 data-help="Comando único do AMR: os blocos originais do SIMOVE (N-Pivot, modo manual) calculam ângulo e velocidade dos dois módulos no PLC. Reta: só Frente. Caranguejo: Lado. Curva: Frente e Giro.">Mover o AMR</h3>
+        <div class="pilha">
+          <span class="campo">Frente/trás <span class="num"><button type="button" data-alvo="mvX" data-dir="-1" aria-label="diminuir">−</button><input id="mvX" type="number" min="-0.5" max="0.5" step="any" data-passo="0.05" value="0"><button type="button" data-alvo="mvX" data-dir="1" aria-label="aumentar">+</button> m/s</span></span>
+          <span class="campo">Lado (esquerda +) <span class="num"><button type="button" data-alvo="mvY" data-dir="-1" aria-label="diminuir">−</button><input id="mvY" type="number" min="-0.35" max="0.35" step="any" data-passo="0.05" value="0"><button type="button" data-alvo="mvY" data-dir="1" aria-label="aumentar">+</button> m/s</span></span>
+          <span class="campo">Giro (esquerda +) <span class="num"><button type="button" data-alvo="mvA" data-dir="-1" aria-label="diminuir">−</button><input id="mvA" type="number" min="-25" max="25" step="any" data-passo="1" value="0"><button type="button" data-alvo="mvA" data-dir="1" aria-label="aumentar">+</button> °/s</span></span>
+          <button id="mvZero">Zerar movimento</button>
+        </div>
+      </div>
     </div>
-    <div class="row">
-      <span class="campo" data-help="Velocidade das duas tração (TL1 e TL3), de −2130 a +2130 rpm do motor (cerca de 0,5 m/s). Só vale com os drives em operação.">Tração (TL1 e TL3) <span class="num"><button type="button" data-alvo="pnRpm" data-dir="-1" aria-label="diminuir">−</button><input id="pnRpm" type="number" min="-2130" max="2130" step="any" data-passo="50" value="0"><button type="button" data-alvo="pnRpm" data-dir="1" aria-label="aumentar">+</button> rpm</span></span>
-      <span class="campo" data-help="Ângulo pedido da roda dianteira (TL2), de −90° a +90°. O PLC leva a roda até lá pelo encoder simulado.">Direção dianteira (TL2) <span class="num"><button type="button" data-alvo="pnAf" data-dir="-1" aria-label="diminuir">−</button><input id="pnAf" type="number" min="-90" max="90" step="any" data-passo="5" value="0"><button type="button" data-alvo="pnAf" data-dir="1" aria-label="aumentar">+</button> °</span></span>
-      <span class="campo" data-help="Ângulo pedido da roda traseira (TL4), de −90° a +90°.">Direção traseira (TL4) <span class="num"><button type="button" data-alvo="pnAt" data-dir="-1" aria-label="diminuir">−</button><input id="pnAt" type="number" min="-90" max="90" step="any" data-passo="5" value="0"><button type="button" data-alvo="pnAt" data-dir="1" aria-label="aumentar">+</button> °</span></span>
-    </div>
-    <div class="row" data-help="Comando único do AMR: os blocos originais do SIMOVE (N-Pivot, modo manual) calculam ângulo e velocidade dos dois módulos no PLC. Reta: só Frente. Caranguejo: Lado. Curva: Frente e Giro.">
-      <b>Mover o AMR:</b>
-      <span class="campo">Frente/trás <span class="num"><button type="button" data-alvo="mvX" data-dir="-1" aria-label="diminuir">−</button><input id="mvX" type="number" min="-0.5" max="0.5" step="any" data-passo="0.05" value="0"><button type="button" data-alvo="mvX" data-dir="1" aria-label="aumentar">+</button> m/s</span></span>
-      <span class="campo">Lado (esquerda +) <span class="num"><button type="button" data-alvo="mvY" data-dir="-1" aria-label="diminuir">−</button><input id="mvY" type="number" min="-0.35" max="0.35" step="any" data-passo="0.05" value="0"><button type="button" data-alvo="mvY" data-dir="1" aria-label="aumentar">+</button> m/s</span></span>
-      <span class="campo">Giro (esquerda +) <span class="num"><button type="button" data-alvo="mvA" data-dir="-1" aria-label="diminuir">−</button><input id="mvA" type="number" min="-25" max="25" step="any" data-passo="1" value="0"><button type="button" data-alvo="mvA" data-dir="1" aria-label="aumentar">+</button> °/s</span></span>
-      <button id="mvZero">Zerar movimento</button>
-    </div>
-    <div id="pnDrives" class="grid"></div>
     <div class="hint" id="pnMsg">Conecte a página ao PLC para usar o painel.</div>
   </section>
 

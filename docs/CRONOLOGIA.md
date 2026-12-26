@@ -118,6 +118,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 16:58 (Brasília) | FB de adaptação realmente atualizado | A carga anterior não levou os dois bits de emergência (o TIA gerava a partir de uma fonte externa antiga). Teste repetido com os bits pela API: reta, caranguejo (90,0° sem erro 6) e curva (±23°; aviso 70B1_0300 ainda em análise). FB e DB de instância recriados, linhas conferidas, 0 erros/0 avisos, salvo. Falta a última carga | Em revisão |
 | 26/12/2026 17:09 (Brasília) | Movimento do AMR com a lógica original testado | Após a carga do usuário, no simulador: reta, caranguejo (90,0°), curva (±23,2°) e giro no lugar (±90,0°) sem erro 6; falha em drive desabilita o movimento e o reconhecimento não faz o veículo voltar a andar. Aviso 70B1_0300 aparece nos movimentos com giro, em aberto | Validado (teste no simulador) |
 | 26/12/2026 17:28 (Brasília) | Painel de operação com campos e botões − / + | Pedido do usuário. As seis barras viraram campos de valor com passo (50 rpm, 5°, 0,05 m/s, 1°/s). Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
+| 26/12/2026 17:42 (Brasília) | Painel de operação em dois quadros | Pedido do usuário: quadro de status (TL1 a TL4 empilhados) e quadro de comandos (botões e valores um abaixo do outro). Conferido em tela larga e estreita no navegador de teste; `npm test` 62/62 | Em revisão |
 
 ## Estado em 24/12/2026
 
