@@ -20,3 +20,5 @@ Atualizar a cada mudança de estado. Primeira versão: **sem data definida** (re
 Ordem de construção do AMR completo: tração e direção, energia, segurança didática, elevação, navegação, diagnóstico (transversal). Ver `docs/00-objetivos-revisados.md`, seção 6.
 
 **Decisão de 26/12/2026 (vale para M6 e seguintes):** a lógica de movimento segue os blocos do projeto TIA original do AMR, copiados só no PC do usuário; nada de bloco proprietário no GitHub.
+
+**26/12/2026:** AMR inteiro comandado pelo PLC com a lógica original (reta, caranguejo, curva, giro no lugar), testado no simulador.

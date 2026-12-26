@@ -83,6 +83,16 @@ function SleepHb($ms) { $t = 0; while ($t -lt $ms) { Start-Sleep -Milliseconds 5
 # $d = -1 endereça essa DB. Com programa antigo as tags não existem.
 function Mov-Ativo { try { return [bool](PRd 'b' -1 'Habilitar') } catch { return $false } }
 function Set-MovimentoOff { try { foreach ($n in 'vNormX', 'vNormY', 'vNormA') { PWr 'f' -1 $n 0 }; PWr 'b' -1 'Habilitar' $false } catch { } }
+# Comando por módulo (sliders, fim de curso): desabilita o movimento do AMR e religa os drives, que o FB para ao desabilitar.
+function Sai-DoMovimento {
+  if (-not (Mov-Ativo)) { return }
+  Set-MovimentoOff; SleepHb 200
+  foreach ($d in 2, 4) { PWr 'f' $d 'AnguloAlvoGraus' (PRd 'f' $d 'AnguloGraus'); PWr 'b' $d 'ControleAngulo' $true }
+  foreach ($d in 1..4) { PWr 'i16' $d 'VelocidadeRpm' 0; PWr 'b' $d 'Parar' $false; PWr 'b' $d 'Iniciar' $false }
+  SleepHb 200
+  foreach ($d in 1..4) { PWr 'b' $d 'Iniciar' $true }
+  SleepHb 700
+}
 function Painel-Status() {
   $tl = @()
   foreach ($d in 1..4) {
@@ -124,13 +134,13 @@ function Painel-Cmd($m) {
       return @{ ok = $true; msg = 'Falha reconhecida. Agora clique em Ligar.' }
     }
     'velocidade' {
-      if (Mov-Ativo) { return @{ ok = $false; msg = 'O movimento do AMR está habilitado: clique em Parar e depois em Ligar para comandar um módulo sozinho.' } }
+      Sai-DoMovimento
       $rpm = [int][math]::Max(-2130, [math]::Min(2130, [double]$m.rpm))
       foreach ($d in 1, 3) { PWr 'i16' $d 'VelocidadeRpm' $rpm }
       return @{ ok = $true; msg = "Velocidade de tração: $rpm rpm." }
     }
     'angulo' {
-      if (Mov-Ativo) { return @{ ok = $false; msg = 'O movimento do AMR está habilitado: clique em Parar e depois em Ligar para comandar um módulo sozinho.' } }
+      Sai-DoMovimento
       $f = [math]::Max(-90.0, [math]::Min(90.0, [double]$m.frente)); $t = [math]::Max(-90.0, [math]::Min(90.0, [double]$m.tras))
       PWr 'f' 2 'AnguloAlvoGraus' $f; PWr 'f' 4 'AnguloAlvoGraus' $t
       foreach ($d in 2, 4) { PWr 'b' $d 'ControleAngulo' $true }
@@ -139,7 +149,7 @@ function Painel-Cmd($m) {
     'testarFimDeCurso' {
       # Ensaio didático: gira a direção dianteira para a esquerda sem o controle de ângulo, até passar de 90 graus (programa v5).
       if ((PRd 'i16' 2 'Estado') -ne 40) { return @{ ok = $false; msg = 'Ligue os drives antes de testar o fim de curso.' } }
-      if (Mov-Ativo) { return @{ ok = $false; msg = 'O movimento do AMR está habilitado: clique em Parar e depois em Ligar para comandar um módulo sozinho.' } }
+      Sai-DoMovimento
       PWr 'b' 2 'ControleAngulo' $false; PWr 'i16' 2 'VelocidadeRpm' 200
       return @{ ok = $true; msg = 'Testando: a direção dianteira vai passar de 90 graus e o PLC deve gerar erro 6.' }
     }

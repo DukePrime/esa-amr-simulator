@@ -1,6 +1,6 @@
 # 12 — Mover o AMR inteiro com a lógica original (reta, caranguejo, curva)
 
-Status: **Em revisão** — reta, caranguejo e curva testados no simulador em 26/12/2026; falta carga permanente e confirmação do usuário.
+Status: **Validado no simulador** (teste registrado em 26/12/2026: reta, caranguejo, curva, giro no lugar e falha). Em aberto: aviso 70B1_0300 nos movimentos com giro.
 
 ## Como funciona
 - **PLC:** os blocos originais do AMR (biblioteca LSimoveC, modo manual, N-Pivot) calculam ângulo e velocidade dos dois módulos. Eles ficam só no projeto TIA, no PC (não vão para o GitHub).
@@ -9,7 +9,7 @@ Status: **Em revisão** — reta, caranguejo e curva testados no simulador em 26
 - **Aula da lógica:** `Treinamento\logica_movimento\` na pasta do projeto, no PC.
 
 ## Como comandar
-**Ligar** e depois "Mover o AMR": reta = só Frente/trás; caranguejo = Lado; curva = Frente/trás + Giro; giro no lugar = só Giro. As rodas se alinham antes de andar. **Zerar movimento** para o AMR. Para comandar um módulo sozinho: **Parar** e **Ligar** de novo.
+**Ligar** e depois "Mover o AMR": reta = só Frente/trás; caranguejo = Lado; curva = Frente/trás + Giro; giro no lugar = só Giro. As rodas se alinham antes de andar. **Zerar movimento** para o AMR. Os controles por módulo e o **Testar fim de curso** desabilitam o movimento do AMR antes de agir.
 
 ## Hipóteses a confirmar no teste
 Sentido do ângulo (positivo = esquerda), unidades dos parâmetros, limite de velocidade que no AMR vem da segurança (aberto no simulador) e direção limitada a ±90° (o projeto original permite ±110°).
