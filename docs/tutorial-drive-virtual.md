@@ -42,10 +42,10 @@ npm run build       # regenera dist/drive-virtual.html
 
 ![Tela inicial](img/01-tela-inicial.png)
 
-### AMR com dois módulos (etapa 2, quadro 4)
+### AMR com dois módulos (etapa 2)
 Agora são **quatro drives**: módulo 1 = **TL1** (tração) + **TL2** (direção), módulo 2 = **TL3** (tração) + **TL4** (direção), como no mapa do PDF elétrico. O seletor **Drive**, no alto, escolhe qual dos quatro aparece e é comandado nas colunas 1 a 3.
 
-O quadro 4 liga os quatro drives a um desenho de cima:
+O quadro "AMR com dois módulos" liga os quatro drives a um desenho de cima:
 - **Roda ampliada** do módulo do drive selecionado: esterça pela **posição real** do drive de direção e as faixas rolam pela **velocidade real** da tração. Bordas verdes só em *Operação habilitada*, vermelhas em falha.
 - **Piso:** o AMR (duas rodas motrizes que esterçam, módulo 1 azul e módulo 2 roxo) anda, gira e deixa rastro. A cinemática vem das duas rodas de verdade; se elas discordarem (um drive parado ou em falha), aparece o **arraste**, em amarelo.
 
@@ -68,7 +68,7 @@ Com **TL3 em falha** e TL1 andando, o AMR tenta seguir mas as rodas brigam (arra
 
 **O chassi usa o CAD real reduzido** quando `amr-leve.glb` é carregado (ver `docs/instrucoes/10-modelo-3d-real.md`); sem ele, e no quadro do módulo, **é um desenho simplificado**. Os modelos 3D reais existem na pasta do projeto (drives MOONS em `esa-entrada/moons/*.glb` e o AMR completo em `SL250905 ... Durr.glb`, 67 MB); usá-los fica para uma etapa 3D futura. **Suposições a confirmar no desenho mecânico:** módulo 1 na frente e módulo 2 atrás no eixo longitudinal; nós CANopen provisórios 1 a 4 para TL1 a TL4 (o real vem do projeto TIA). **Estimados:** roda de 0,2 m, redução 10:1, direção calculada com dados reais (10000 pulsos × redução 140 ÷ 360 ≈ 3889 cnt/°, ±350000 cnt = ±90°), 1,2 m entre módulos (editáveis em *Parâmetros*).
 
-### Vista 3D (quadro 5)
+### Vista 3D
 Duas vistas 3D, animadas pelos mesmos drives (arraste para girar a câmera, roda do mouse aproxima):
 - **Chassi em transparente** (estilo raio-X) andando no piso, com os **dois módulos** e o rastro.
 - **Módulo do drive selecionado**, com rótulos: motor de direção (TL2), engrenagem de direção, sensor de ângulo da roda, fim de curso do ângulo, motor de tração (TL1) e roda. A engrenagem grande gira com o ângulo de direção, o pinhão e o sensor giram junto, e a roda rola com a velocidade real. Os rótulos dos motores ficam verdes em Operação habilitada, vermelhos em falha e cinza fora disso.

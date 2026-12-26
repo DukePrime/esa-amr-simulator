@@ -13,7 +13,7 @@ test('textos do painel: parado manda ligar; erro manda reconhecer; operação é
 });
 
 test('limites seguros e funções dos TL', () => {
-  assert.equal(limitar(999, -LIMITES.rpmMax, LIMITES.rpmMax), 300);
+  assert.equal(limitar(9999, -LIMITES.rpmMax, LIMITES.rpmMax), 2130);
   assert.equal(limitar(-999, -LIMITES.anguloMax, LIMITES.anguloMax), -90);
   assert.equal(limitar('abc', -5, 5), 0);
   assert.match(FUNCAO_TL[2], /direção dianteira/); assert.match(FUNCAO_TL[3], /tração traseira/);

@@ -56,7 +56,7 @@ function Read-Outputs() {
 }
 
 # ---- Painel de operação do SIMULADOR (v4c): lê/escreve comandos na DB_Drives_Real (só AMR_Test). O PLC continua no comando. ----
-function PTag($d, $n, $q) { $nm = if ($d -gt 0) { "TL${d}_$n" } else { $n }; if ($q) { '"DB_Drives_Real".' + $nm } else { 'DB_Drives_Real.' + $nm } }
+function PTag($d, $n, $q) { $d = [int]$d; $db = if ($d -lt 0) { 'DB_Movimento_Cmd' } else { 'DB_Drives_Real' }; $nm = if ($d -gt 0) { "TL${d}_$n" } else { $n }; if ($q) { "`"$db`".$nm" } else { "$db.$nm" } }
 # Depois de reiniciar o PC ou baixar o programa, a lista de tags da instância fica vazia (erro NotUpToDate).
 # UpdateTagList só LÊ os símbolos do programa carregado; não muda o estado da CPU.
 function Update-Tags { try { $inst.UpdateTagList() } catch { $inst.UpdateTagList([Siemens.Simatic.Simulation.Runtime.ETagListDetails]::IOMDB, $true) } }
@@ -79,6 +79,20 @@ function PWr1($kind, $d, $n, $v) {
   throw $err
 }
 function SleepHb($ms) { $t = 0; while ($t -lt $ms) { Start-Sleep -Milliseconds 50; Write-Heartbeat; $t += 50 } }
+# Movimento do AMR: blocos originais (LSimoveC) no PLC, comandados pela DB_Movimento_Cmd (vNormX/Y/A de -1 a 1).
+# $d = -1 endereça essa DB. Com programa antigo as tags não existem.
+function Mov-Ativo { try { return [bool](PRd 'b' -1 'Habilitar') } catch { return $false } }
+function Set-MovimentoOff { try { foreach ($n in 'vNormX', 'vNormY', 'vNormA') { PWr 'f' -1 $n 0 }; PWr 'b' -1 'Habilitar' $false } catch { } }
+# Comando por módulo (sliders, fim de curso): desabilita o movimento do AMR e religa os drives, que o FB para ao desabilitar.
+function Sai-DoMovimento {
+  if (-not (Mov-Ativo)) { return }
+  Set-MovimentoOff; SleepHb 200
+  foreach ($d in 2, 4) { PWr 'f' $d 'AnguloAlvoGraus' (PRd 'f' $d 'AnguloGraus'); PWr 'b' $d 'ControleAngulo' $true }
+  foreach ($d in 1..4) { PWr 'i16' $d 'VelocidadeRpm' 0; PWr 'b' $d 'Parar' $false; PWr 'b' $d 'Iniciar' $false }
+  SleepHb 200
+  foreach ($d in 1..4) { PWr 'b' $d 'Iniciar' $true }
+  SleepHb 700
+}
 function Painel-Status() {
   $tl = @()
   foreach ($d in 1..4) {
@@ -86,7 +100,9 @@ function Painel-Status() {
     if ($d -eq 2 -or $d -eq 4) { $o.angulo = [math]::Round((PRd 'f' $d 'AnguloGraus'), 2); $o.alvo = [math]::Round((PRd 'f' $d 'AnguloAlvoGraus'), 2); $o.controle = (PRd 'b' $d 'ControleAngulo') }
     $tl += $o
   }
-  return @{ tl = $tl; ponteOk = (PRd 'b' 0 'Ponte_Ok') }
+  $veiculo = $null
+  try { $veiculo = @{ ativo = (PRd 'b' -1 'Habilitar'); x = [math]::Round((PRd 'f' -1 'vNormX'), 3); y = [math]::Round((PRd 'f' -1 'vNormY'), 3); a = [math]::Round((PRd 'f' -1 'vNormA'), 3); erro = (PRd 'b' -1 'Erro') } } catch { }
+  return @{ tl = $tl; ponteOk = (PRd 'b' 0 'Ponte_Ok'); veiculo = $veiculo }
 }
 function Painel-Cmd($m) {
   $acao = [string]$m.acao
@@ -98,27 +114,34 @@ function Painel-Cmd($m) {
       foreach ($t in $st.tl) { if ($t.tl -eq 2 -or $t.tl -eq 4) { PWr 'f' $t.tl 'AnguloAlvoGraus' $t.angulo; PWr 'b' $t.tl 'ControleAngulo' $true } }   # Ligar não gira a direção: alvo = ângulo atual
       SleepHb 200
       foreach ($d in 1..4) { PWr 'b' $d 'Iniciar' $true }   # nova borda de Iniciar
+      try { PWr 'b' -1 'Manual' $true; PWr 'b' -1 'Habilitar' $true } catch { }   # o FB_Movimento_AMR escreve Iniciar/Parar dos drives a partir de Habilitar (vNorm = 0 até o 'mover')
       return @{ ok = $true; msg = 'Ligando os 4 drives.' }
     }
     'parar' {
+      Set-MovimentoOff
+      SleepHb 200
       foreach ($d in 1..4) { PWr 'i16' $d 'VelocidadeRpm' 0 }
       foreach ($d in 2, 4) { PWr 'b' $d 'ControleAngulo' $false }
       foreach ($d in 1..4) { PWr 'b' $d 'Parar' $true; PWr 'b' $d 'Iniciar' $false }
       return @{ ok = $true; msg = 'Parando os 4 drives.' }
     }
     'reconhecer' {
+      Set-MovimentoOff
+      SleepHb 200
       foreach ($d in 1..4) { PWr 'b' $d 'Iniciar' $false; PWr 'b' $d 'Parar' $false; PWr 'b' $d 'ReconhecerFalha' $true }
       SleepHb 700
       foreach ($d in 1..4) { PWr 'b' $d 'ReconhecerFalha' $false }
       return @{ ok = $true; msg = 'Falha reconhecida. Agora clique em Ligar.' }
     }
     'velocidade' {
-      $rpm = [int][math]::Max(-300, [math]::Min(300, [double]$m.rpm))
+      Sai-DoMovimento
+      $rpm = [int][math]::Max(-2130, [math]::Min(2130, [double]$m.rpm))
       foreach ($d in 1, 3) { PWr 'i16' $d 'VelocidadeRpm' $rpm }
       return @{ ok = $true; msg = "Velocidade de tração: $rpm rpm." }
     }
     'angulo' {
-      $f = [math]::Max(-90, [math]::Min(90, [double]$m.frente)); $t = [math]::Max(-90, [math]::Min(90, [double]$m.tras))
+      Sai-DoMovimento
+      $f = [math]::Max(-90.0, [math]::Min(90.0, [double]$m.frente)); $t = [math]::Max(-90.0, [math]::Min(90.0, [double]$m.tras))
       PWr 'f' 2 'AnguloAlvoGraus' $f; PWr 'f' 4 'AnguloAlvoGraus' $t
       foreach ($d in 2, 4) { PWr 'b' $d 'ControleAngulo' $true }
       return @{ ok = $true; msg = "Ângulo pedido: frente ${f} graus, trás ${t} graus." }
@@ -126,8 +149,20 @@ function Painel-Cmd($m) {
     'testarFimDeCurso' {
       # Ensaio didático: gira a direção dianteira para a esquerda sem o controle de ângulo, até passar de 90 graus (programa v5).
       if ((PRd 'i16' 2 'Estado') -ne 40) { return @{ ok = $false; msg = 'Ligue os drives antes de testar o fim de curso.' } }
+      Sai-DoMovimento
       PWr 'b' 2 'ControleAngulo' $false; PWr 'i16' 2 'VelocidadeRpm' 200
       return @{ ok = $true; msg = 'Testando: a direção dianteira vai passar de 90 graus e o PLC deve gerar erro 6.' }
+    }
+    'mover' {
+      # Comando do veículo para os blocos originais. x, y em m/s e a em graus/s; a DB recebe -1..1 (500 / 350 mm/s e 25 graus/s, modo manual do AMR).
+      $st = Painel-Status
+      if ($null -eq $st.veiculo) { return @{ ok = $false; msg = 'O PLC não tem a DB_Movimento_Cmd: baixe o programa novo no TIA.' } }
+      if (@($st.tl | Where-Object { $_.estado -ne 40 }).Count -gt 0) { return @{ ok = $false; msg = 'Ligue os 4 drives antes de mover o AMR.' } }
+      # -1.0 / 1.0 (double): com inteiros o PowerShell escolhe Min(int,int) e arredonda 0,6 para 1
+      $x = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.x / 0.5)); $y = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.y / 0.35)); $a = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.a / 25.0))
+      PWr 'f' -1 'vNormX' $x; PWr 'f' -1 'vNormY' $y; PWr 'f' -1 'vNormA' $a
+      PWr 'b' -1 'Habilitar' $true
+      return @{ ok = $true; msg = ('Movimento: frente {0} m/s, lado {1} m/s, giro {2} graus/s.' -f $m.x, $m.y, $m.a) }
     }
     default { return @{ ok = $false; msg = "Comando desconhecido: $acao" } }
   }

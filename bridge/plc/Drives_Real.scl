@@ -13,8 +13,8 @@ NON_RETAIN
       TL1_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
       TL1_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
       TL1_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
-      TL1_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
-      TL1_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
+      TL1_AceleracaoPps : UDInt := 355000;  // 6083, pulsos/s2: 500 mm/s2 do modo manual do AMR
+      TL1_DesaceleracaoPps : UDInt := 355000;  // 6084, pulsos/s2: 500 mm/s2 do modo manual do AMR
       TL1_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
       TL1_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL1_ControlWord : Word;        // enviado ao drive
@@ -30,8 +30,8 @@ NON_RETAIN
       TL2_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
       TL2_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
       TL2_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
-      TL2_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
-      TL2_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
+      TL2_AceleracaoPps : UDInt := 5000000;  // 6083, pulsos/s2: na prática sem rampa: quem controla o ângulo é a lógica de movimento
+      TL2_DesaceleracaoPps : UDInt := 5000000;  // 6084, pulsos/s2: na prática sem rampa: quem controla o ângulo é a lógica de movimento
       TL2_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
       TL2_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL2_ControlWord : Word;        // enviado ao drive
@@ -55,8 +55,8 @@ NON_RETAIN
       TL3_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
       TL3_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
       TL3_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
-      TL3_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
-      TL3_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
+      TL3_AceleracaoPps : UDInt := 355000;  // 6083, pulsos/s2: 500 mm/s2 do modo manual do AMR
+      TL3_DesaceleracaoPps : UDInt := 355000;  // 6084, pulsos/s2: 500 mm/s2 do modo manual do AMR
       TL3_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
       TL3_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL3_ControlWord : Word;        // enviado ao drive
@@ -72,8 +72,8 @@ NON_RETAIN
       TL4_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
       TL4_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
       TL4_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
-      TL4_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
-      TL4_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
+      TL4_AceleracaoPps : UDInt := 5000000;  // 6083, pulsos/s2: na prática sem rampa: quem controla o ângulo é a lógica de movimento
+      TL4_DesaceleracaoPps : UDInt := 5000000;  // 6084, pulsos/s2: na prática sem rampa: quem controla o ângulo é a lógica de movimento
       TL4_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
       TL4_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL4_ControlWord : Word;        // enviado ao drive
