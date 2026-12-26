@@ -91,6 +91,7 @@
       <button id="pnLigar" class="primary" data-help="Liga os 4 drives (partida 0006, 0007, 000F). Não gira a direção: o ângulo pedido passa a ser o ângulo atual.">Ligar</button>
       <button id="pnParar" data-help="Zera as velocidades e desliga os 4 drives (controlword 0000).">Parar</button>
       <button id="pnReconhecer" class="ghost" data-help="Reconhece a falha (reset 0080) e tira o PLC do estado de erro. Depois, clique em Ligar.">Reconhecer falha</button>
+      <button id="pnFimCurso" class="ghost" data-help="Ensaio didático: gira a direção dianteira (TL2) para a esquerda até passar de 90°. O PLC (programa v5) deve parar os 4 drives com erro 6. Leva cerca de 10 segundos.">Testar fim de curso</button>
     </div>
     <div class="row">
       <label data-help="Velocidade das duas tração (TL1 e TL3), de −300 a +300 rpm do motor. Só vale com os drives em operação.">Tração (TL1 e TL3) <input id="pnRpm" type="range" min="-300" max="300" step="10" value="0"> <b id="pnRpmV">0 rpm</b></label>
@@ -146,7 +147,7 @@
     <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado. Com o arquivo carregado, o quadro do módulo mostra o CAD do conjunto de tração e direção; as cores são ilustrativas.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
     <label class="hint" style="display:inline-block;cursor:pointer;font-weight:bold"><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label>
     <div class="v3row">
-      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima</figcaption></figure>
+      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas><div class="hud">Status: <b id="v3status">Parado</b><div class="cab">Velocidade e ângulo</div><div id="v3valores"></div></div></div><figcaption>Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima</figcaption></figure>
       <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
     </div>
     <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label></div>

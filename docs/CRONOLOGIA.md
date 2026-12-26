@@ -102,6 +102,11 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 14:05 (Brasília) | Fins de curso esquerdo e direito trocados | Usuário: "Fim de curso esta invertido". Trocados os pontos dos dois rótulos | Em revisão |
 | 26/12/2026 14:07 (Brasília) | Vista inicial do módulo pelo lado dos fins de curso | Usuário: "continua invertido" (print com a versão anterior da página). A vista inicial passa a ser a do print, em que o esquerdo aparece à esquerda e o direito à direita | Em revisão |
 | 26/12/2026 14:09 (Brasília) | Rótulos confirmados e legendas sem cruzar | Usuário: "mas a indicação esta correta agora" (quais peças cada nome indica) e, sobre o merge, "perfeito faça o merge". As legendas passam a escolher lado e altura pela posição da peça na tela; conferido sem cruzamento em quatro ângulos de câmera | Validado (usuário: indicações); ajuste das legendas em revisão |
+| 26/12/2026 14:09 (Brasília) | Merge do módulo com o CAD real | Pedido do usuário: "perfeito faça o merge" | Validado (usuário) |
+| 26/12/2026 14:12 (Brasília) | Fins de curso da direção com falha ao passar de ±90° (programa v5) | Requisito do usuário. AMR real (leitura anterior de `sys - Steer`): os sensores zeram o RPM no sentido bloqueado; alarme ou falha não verificado. Implementado erro 6 nos 4 drives, retorno só para dentro do curso, botão de ensaio no painel. `npm test` 61/61; SCL ainda a compilar e baixar. Instrução 11 | Em revisão |
+| 26/12/2026 14:13 (Brasília) | Status, velocidade e ângulo na vista 3D do AMR | Pedido do usuário: quadro no canto superior esquerdo com status geral (inclui falha de fim de curso) e velocidade e ângulo dos dois módulos (valores dos drives virtuais; redução estimada). `npm test` 62/62 | Em revisão |
+| 26/12/2026 14:21 (Brasília) | Quadro de status na vista 3D aprovado | Usuário: "Otimo", com print mostrando 0,07 m/s nos dois módulos e 22,8° no dianteiro. O erro 6 do fim de curso ainda não foi testado/confirmado | Validado (usuário: quadro de status) |
+| 26/12/2026 14:27 (Brasília) | Fins de curso de ±90° com erro 6 (programa v5) baixado e testado pelo usuário | Usuário, depois da carga, do reinício da ponte e do botão Testar fim de curso: "esta funcionando corretamente" (sem detalhar o que viu) | Validado (usuário) |
 
 ## Estado em 24/12/2026
 

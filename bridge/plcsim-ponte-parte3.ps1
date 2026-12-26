@@ -123,6 +123,12 @@ function Painel-Cmd($m) {
       foreach ($d in 2, 4) { PWr 'b' $d 'ControleAngulo' $true }
       return @{ ok = $true; msg = "Ângulo pedido: frente ${f} graus, trás ${t} graus." }
     }
+    'testarFimDeCurso' {
+      # Ensaio didático: gira a direção dianteira para a esquerda sem o controle de ângulo, até passar de 90 graus (programa v5).
+      if ((PRd 'i16' 2 'Estado') -ne 40) { return @{ ok = $false; msg = 'Ligue os drives antes de testar o fim de curso.' } }
+      PWr 'b' 2 'ControleAngulo' $false; PWr 'i16' 2 'VelocidadeRpm' 200
+      return @{ ok = $true; msg = 'Testando: a direção dianteira vai passar de 90 graus e o PLC deve gerar erro 6.' }
+    }
     default { return @{ ok = $false; msg = "Comando desconhecido: $acao" } }
   }
 }

@@ -218,7 +218,8 @@ export function createModuleView(canvas, overlay) {
         const text = textFn(names);
         if (real) tmp.set(...pontosReais[key]).applyAxisAngle(eixoY, real.root.rotation.y); else mod.rig.localToWorld(tmp.set(...mod.anchors[key]));
         const p = tmp.project(v.camera);
-        return { text, color: who === 'neutral' ? '#7fdcff' : colors[who], ax: ((p.x + 1) / 2) * W, ay: ((1 - p.y) / 2) * H, w: ctx.measureText(text).width + 14 * dpr };
+        const acionado = (key === 'bgE' && angleDeg > 90.5) || (key === 'bgD' && angleDeg < -90.5); // fim de curso acionado
+        return { text: acionado ? text + ' (acionado)' : text, color: acionado ? '#ff5c5c' : who === 'neutral' ? '#7fdcff' : colors[who], ax: ((p.x + 1) / 2) * W, ay: ((1 - p.y) / 2) * H, w: ctx.measureText(acionado ? text + ' (acionado)' : text).width + 14 * dpr };
       });
       for (const l of posicionarLegendas(itens, W, H, margem)) {
         const borda = label(ctx, l.side === 'left' ? margem : W - margem, l.y, l.text, l.color, l.side);

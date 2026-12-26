@@ -16,7 +16,7 @@ NON_RETAIN
       TL1_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
       TL1_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
       TL1_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
-      TL1_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)
+      TL1_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL1_ControlWord : Word;        // enviado ao drive
       TL1_StatusWord : Word;         // lido do drive
       TL1_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
@@ -33,7 +33,7 @@ NON_RETAIN
       TL2_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
       TL2_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
       TL2_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
-      TL2_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)
+      TL2_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL2_ControlWord : Word;        // enviado ao drive
       TL2_StatusWord : Word;         // lido do drive
       TL2_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
@@ -58,7 +58,7 @@ NON_RETAIN
       TL3_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
       TL3_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
       TL3_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
-      TL3_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)
+      TL3_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL3_ControlWord : Word;        // enviado ao drive
       TL3_StatusWord : Word;         // lido do drive
       TL3_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
@@ -75,7 +75,7 @@ NON_RETAIN
       TL4_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
       TL4_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
       TL4_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
-      TL4_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3)
+      TL4_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL4_ControlWord : Word;        // enviado ao drive
       TL4_StatusWord : Word;         // lido do drive
       TL4_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
@@ -91,6 +91,12 @@ NON_RETAIN
       TL4_ZonaMortaGraus : Real := 0.2; // ESTIMADO
       TL4_EstadoAnt : Int;           // uso interno
       TL4_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
+      TL2_FimDeCursoEsq : Bool;      // BG esquerdo da direção dianteira (v5, simulado: ângulo > +90,5 graus)
+      TL2_FimDeCursoDir : Bool;      // BG direito (ângulo < -90,5 graus)
+      TL2_ForaDoCursoAnt : Bool;     // uso interno: falha só na passagem pelo limite
+      TL4_FimDeCursoEsq : Bool;      // BG esquerdo da direção traseira (v5, simulado)
+      TL4_FimDeCursoDir : Bool;      // BG direito
+      TL4_ForaDoCursoAnt : Bool;     // uso interno
    END_STRUCT;
 BEGIN
 END_DATA_BLOCK
@@ -265,6 +271,22 @@ BEGIN
          IF "DB_Drives_Real".TL2_VelocidadeRpm < -"DB_Drives_Real".TL2_RpmMax THEN "DB_Drives_Real".TL2_VelocidadeRpm := -"DB_Drives_Real".TL2_RpmMax; END_IF;
       END_IF;
    END_IF;
+
+   // Fins de curso BG da direção dianteira (v5). No AMR real (sys - Steer) eles zeram o RPM no sentido bloqueado;
+   // a FALHA ao passar de 90 graus é um requisito do usuário para o simulador (não lido no AMR real).
+   "DB_Drives_Real".TL2_FimDeCursoEsq := "DB_Drives_Real".TL2_AnguloGraus > 90.5;
+   "DB_Drives_Real".TL2_FimDeCursoDir := "DB_Drives_Real".TL2_AnguloGraus < -90.5;
+   IF ("DB_Drives_Real".TL2_FimDeCursoEsq OR "DB_Drives_Real".TL2_FimDeCursoDir) AND NOT "DB_Drives_Real".TL2_ForaDoCursoAnt THEN
+      // passagem pelo limite: erro 6 nos 4 drives, o veículo para
+      IF "DB_Drives_Real".TL1_Estado >= 10 AND "DB_Drives_Real".TL1_Estado < 90 THEN "DB_Drives_Real".TL1_Erro := 6; "DB_Drives_Real".TL1_Estado := 90; END_IF;
+      IF "DB_Drives_Real".TL2_Estado >= 10 AND "DB_Drives_Real".TL2_Estado < 90 THEN "DB_Drives_Real".TL2_Erro := 6; "DB_Drives_Real".TL2_Estado := 90; END_IF;
+      IF "DB_Drives_Real".TL3_Estado >= 10 AND "DB_Drives_Real".TL3_Estado < 90 THEN "DB_Drives_Real".TL3_Erro := 6; "DB_Drives_Real".TL3_Estado := 90; END_IF;
+      IF "DB_Drives_Real".TL4_Estado >= 10 AND "DB_Drives_Real".TL4_Estado < 90 THEN "DB_Drives_Real".TL4_Erro := 6; "DB_Drives_Real".TL4_Estado := 90; END_IF;
+   END_IF;
+   "DB_Drives_Real".TL2_ForaDoCursoAnt := "DB_Drives_Real".TL2_FimDeCursoEsq OR "DB_Drives_Real".TL2_FimDeCursoDir;
+   // só deixa a direção andar para dentro do curso
+   IF "DB_Drives_Real".TL2_FimDeCursoEsq AND "DB_Drives_Real".TL2_VelocidadeRpm > 0 THEN "DB_Drives_Real".TL2_VelocidadeRpm := 0; END_IF;
+   IF "DB_Drives_Real".TL2_FimDeCursoDir AND "DB_Drives_Real".TL2_VelocidadeRpm < 0 THEN "DB_Drives_Real".TL2_VelocidadeRpm := 0; END_IF;
 
    // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação
    IF "DB_Drives_Real".TL2_Estado = 40 THEN
@@ -443,6 +465,22 @@ BEGIN
          IF "DB_Drives_Real".TL4_VelocidadeRpm < -"DB_Drives_Real".TL4_RpmMax THEN "DB_Drives_Real".TL4_VelocidadeRpm := -"DB_Drives_Real".TL4_RpmMax; END_IF;
       END_IF;
    END_IF;
+
+   // Fins de curso BG da direção traseira (v5). No AMR real (sys - Steer) eles zeram o RPM no sentido bloqueado;
+   // a FALHA ao passar de 90 graus é um requisito do usuário para o simulador (não lido no AMR real).
+   "DB_Drives_Real".TL4_FimDeCursoEsq := "DB_Drives_Real".TL4_AnguloGraus > 90.5;
+   "DB_Drives_Real".TL4_FimDeCursoDir := "DB_Drives_Real".TL4_AnguloGraus < -90.5;
+   IF ("DB_Drives_Real".TL4_FimDeCursoEsq OR "DB_Drives_Real".TL4_FimDeCursoDir) AND NOT "DB_Drives_Real".TL4_ForaDoCursoAnt THEN
+      // passagem pelo limite: erro 6 nos 4 drives, o veículo para
+      IF "DB_Drives_Real".TL1_Estado >= 10 AND "DB_Drives_Real".TL1_Estado < 90 THEN "DB_Drives_Real".TL1_Erro := 6; "DB_Drives_Real".TL1_Estado := 90; END_IF;
+      IF "DB_Drives_Real".TL2_Estado >= 10 AND "DB_Drives_Real".TL2_Estado < 90 THEN "DB_Drives_Real".TL2_Erro := 6; "DB_Drives_Real".TL2_Estado := 90; END_IF;
+      IF "DB_Drives_Real".TL3_Estado >= 10 AND "DB_Drives_Real".TL3_Estado < 90 THEN "DB_Drives_Real".TL3_Erro := 6; "DB_Drives_Real".TL3_Estado := 90; END_IF;
+      IF "DB_Drives_Real".TL4_Estado >= 10 AND "DB_Drives_Real".TL4_Estado < 90 THEN "DB_Drives_Real".TL4_Erro := 6; "DB_Drives_Real".TL4_Estado := 90; END_IF;
+   END_IF;
+   "DB_Drives_Real".TL4_ForaDoCursoAnt := "DB_Drives_Real".TL4_FimDeCursoEsq OR "DB_Drives_Real".TL4_FimDeCursoDir;
+   // só deixa a direção andar para dentro do curso
+   IF "DB_Drives_Real".TL4_FimDeCursoEsq AND "DB_Drives_Real".TL4_VelocidadeRpm > 0 THEN "DB_Drives_Real".TL4_VelocidadeRpm := 0; END_IF;
+   IF "DB_Drives_Real".TL4_FimDeCursoDir AND "DB_Drives_Real".TL4_VelocidadeRpm < 0 THEN "DB_Drives_Real".TL4_VelocidadeRpm := 0; END_IF;
 
    // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação
    IF "DB_Drives_Real".TL4_Estado = 40 THEN
