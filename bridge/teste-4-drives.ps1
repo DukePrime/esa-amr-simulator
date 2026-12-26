@@ -17,11 +17,13 @@ try {
   $inst = $mgr::CreateInterface('AMR_Test')
   if ("$($inst.OperatingState)" -ne 'Run') { throw 'A CPU não está em RUN.' }
   try { $inst.UpdateTagList() } catch { $inst.UpdateTagList([Siemens.Simatic.Simulation.Runtime.ETagListDetails]::IOMDB, $true) }
-  function T($d, $n) { '"DB_Drives_Real".TL' + $d + '_' + $n }
-  function RdI($d, $n) { [int]$inst.ReadInt16((T $d $n)) }
-  function RdD($d, $n) { [int]$inst.ReadInt32((T $d $n)) }
-  function WrB($d, $n, $v) { $inst.WriteBool((T $d $n), $v) }
-  function WrI($d, $n, $v) { $inst.WriteInt16((T $d $n), [int16]$v) }
+  # Nome simbólico: a API aceita sem aspas (DB_Drives_Real.TL1_Estado); se falhar, tenta com aspas.
+  function T($d, $n, $q) { if ($q) { '"DB_Drives_Real".TL' + $d + '_' + $n } else { 'DB_Drives_Real.TL' + $d + '_' + $n } }
+  function Try2($f) { try { & $f $false } catch { & $f $true } }
+  function RdI($d, $n) { $r = $null; try { $r = [int]$inst.ReadInt16((T $d $n $false)) } catch { $r = [int]$inst.ReadInt16((T $d $n $true)) }; return $r }
+  function RdD($d, $n) { $r = $null; try { $r = [int]$inst.ReadInt32((T $d $n $false)) } catch { $r = [int]$inst.ReadInt32((T $d $n $true)) }; return $r }
+  function WrB($d, $n, $v) { try { $inst.WriteBool((T $d $n $false), $v) } catch { $inst.WriteBool((T $d $n $true), $v) } }
+  function WrI($d, $n, $v) { try { $inst.WriteInt16((T $d $n $false), [int16]$v) } catch { $inst.WriteInt16((T $d $n $true), [int16]$v) } }
   function Show($t) {
     Write-Host "--- $t"
     for ($d = 1; $d -le 4; $d++) {
