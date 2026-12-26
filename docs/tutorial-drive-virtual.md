@@ -189,6 +189,15 @@ Teste do "sem resposta" (20:17): com o drive operando, o usuário fechou a pági
 - **Sem resposta:** se a página fechar por mais de 3 s, se a ponte parar com Ctrl+C ou se o drive estiver com a falha "sem resposta", o PLC recebe statusword **0000**. O PLC deve tratar 0000 como "drive sem resposta".
 - Só o controlword vem do PLC nesta parte; modo e velocidade continuam na tela, porque o mapa de teste do CM CAN tem só 2 bytes em cada sentido.
 
+### Ponte parte 3: mapa real do AMR, 4 drives, programa v3 (26/12/2026)
+- **Como usar:** `bridge/EXECUTAR-parte3.bat` e abrir **http://127.0.0.1:8402/** (a ponte entrega a página). Conectar ao PLC. **Só uma página** pode estar conectada; a segunda mostra "outra página conectada". Passo a passo e testes: `docs/instrucoes/06`, `07` e `08`.
+- **Mapa real (confirmado no projeto TIA, cópia de leitura):** CM CAN `-KF001.70`, 1000 kbit/s, Node IDs M1..M4 = 2..5 (TL1..TL4). Por drive: 16 B de saída (ControlWord U16, TargetVelocity I32 em pulsos/s, Modo I8, cópia do modo I8, aceleração U32, desaceleração U32) e 12 B de entrada (StatusWord U16, velocidade I32, ErrorCode U16, corrente I16, temperatura U16; corrente e temperatura vão como 0). No módulo de teste os endereços começam em 1 (no AMR real, em 2000).
+- **Estimado (não lido no AMR):** pulsos por volta = 10000 e rampas de 50000 pulsos/s².
+- **Programa do PLC (v2/v3, didático):** partida CiA 402 (0006, 0007, 000F), velocidade em rpm convertida em pulsos/s, Erro 1 tempo, 2 drive em falha, 3 sem resposta, 4 drive saiu de operação, **5 ponte sem vida (v3)**. Depois de qualquer erro o drive não religa sozinho: reconhecer a falha e dar nova borda de Iniciar.
+- **Contador de vida (v3):** a ponte escreve um contador em %IB63; se parar por 1 s, o PLC vai a Erro 5 e velocidade 0. É recurso **só do simulador**, não existe no AMR real.
+- **Testes registrados em 26/12/2026:** partida e 300 rpm (= 50000 pps) nos 4; falha de comunicação; reinício; falha injetada em um drive (os outros seguem); ponte encerrada à força (parada em ≤1 s); aviso de segunda página. Detalhes na `docs/CRONOLOGIA.md`.
+- **Limites:** as vistas 2D e 3D serão melhoradas no futuro; não há certificação de PL/SIL nem validação de função de segurança.
+
 ## 9. Próximas etapas
-2. ~~Os quatro drives (TL1 a TL4) juntos.~~ **Feita em 25/12/2026** (em revisão, ver acima).
-3. Ligação com o PLC pelo PLCSIM Advanced (V8.0 Upd1): parte 1 provada, parte 2 escrita (aguarda teste). Depois: ampliar o mapa do CM CAN (velocidade, posição, quatro nós TL1–TL4).
+2. ~~Os quatro drives (TL1 a TL4) juntos.~~ **Feita em 25/12/2026; validada pelo usuário em 26/12/2026** (melhoria das vistas 2D e 3D fica para o futuro).
+3. Ligação com o PLC pelo PLCSIM Advanced (V8.0 Upd1): partes 1, 2 e 3 testadas (mapa real, 4 drives, v3). Em aberto: período SYNC, PulsesPerRevolution, módulo `.71`, ENC; simulação de corrente e temperatura; melhoria das vistas 2D/3D.
