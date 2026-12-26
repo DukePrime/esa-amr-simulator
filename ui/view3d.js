@@ -110,8 +110,9 @@ function makeViewer(canvas, overlay, orbit) {
   orbitable(overlay, orbit);
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (canvas.width !== Math.round(w * devicePixelRatio) || canvas.height !== Math.round(h * devicePixelRatio)) {
-      renderer.setPixelRatio(devicePixelRatio); renderer.setSize(w, h, false);
+    const escala = devicePixelRatio; // os rótulos do overlay usam a mesma escala
+    if (canvas.width !== Math.floor(w * escala) || canvas.height !== Math.floor(h * escala)) {
+      renderer.setPixelRatio(escala); renderer.setSize(w, h, false);
       camera.aspect = w / h; camera.updateProjectionMatrix();
       overlay.width = canvas.width; overlay.height = canvas.height;
     }

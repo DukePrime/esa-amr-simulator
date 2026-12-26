@@ -29,6 +29,7 @@ let history = [];
 let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
+let ultimo3d = 0, custo3d = 0, ultimoAvisoCusto = 0; // ritmo do desenho 3D
 const link = new PlcLink();
 
 // Relógio que não é freado quando a aba fica em segundo plano: um Web Worker manda os "tiques".
@@ -325,7 +326,15 @@ function init() {
   setupHelp();
   setupPainel();
   selectDrive('TL1');
-  ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
+  // A simulação anda pelo relógio real; o desenho pede um quadro por vez ao navegador. Antes, cada tique de
+  // 20 ms desenhava tudo e, com o modelo 3D real, os tiques se acumulavam na fila (tela e PLC atrasados).
+  let ultimoTique = performance.now(), sobra = 0, quadroPedido = false;
+  ticker(20, () => {
+    const agora = performance.now(), dt = Math.min(0.25, (agora - ultimoTique) / 1000);
+    ultimoTique = agora;
+    if (!paused) { sobra += dt * speed; const passos = Math.floor(sobra / DT); if (passos) { sobra -= passos * DT; advance(passos * DT); } }
+    if (!quadroPedido) { quadroPedido = true; requestAnimationFrame(() => { quadroPedido = false; render(); }); }
+  });
   $('takeBtn').addEventListener('click', () => { link.takeOver(); renderLink(); });
   $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
   ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives), [amr.steerAngleDeg(0), amr.steerAngleDeg(1)]); if (link.enabled) syncControls(false); renderLink(); });
@@ -357,10 +366,15 @@ function renderVehicle() {
   });
   const mods = amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), rollRad: m.rollAngle }));
   drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip });
-  if (view3) {
+  const agora = performance.now(), quadro = $('view3d').getBoundingClientRect();
+  // o 3D é o desenho caro: só quando está na tela e, no máximo, ~30 vezes por segundo (menos se cada quadro custar caro)
+  if (view3 && quadro.bottom > 0 && quadro.top < window.innerHeight && agora - ultimo3d >= Math.max(33, custo3d * 2)) {
+    ultimo3d = agora;
     try {
       view3.chassis.render({ pose: amr.pose, modules: mods, cfg: amr.config, trail });
       view3.module.render({ angleDeg: angle, rollRad: mod.rollAngle, names, colors: { traction: appStateColor(tr.state), steering: appStateColor(st.state) } });
+      custo3d = custo3d * 0.8 + (performance.now() - agora) * 0.2;
+      if (agora - ultimoAvisoCusto > 1000) { ultimoAvisoCusto = agora; $('v3custo').textContent = `Desenho 3D: ${custo3d.toFixed(0)} ms por quadro.`; }
     } catch (e) { view3 = null; $('v3msg').textContent = 'Vista 3D desativada por erro: ' + e.message; }
   }
   $('qvOut').textContent = `${$('qv').value} rpm`;
