@@ -22,3 +22,8 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **Decisão de 26/12/2026 (vale para M6 e seguintes):** a lógica de movimento segue os blocos do projeto TIA original do AMR, copiados só no PC do usuário; nada de bloco proprietário no GitHub.
 
 **26/12/2026:** AMR inteiro comandado pelo PLC com a lógica original (reta, caranguejo, curva, giro no lugar), testado no simulador.
+
+## Pendências do movimento (26/12/2026)
+- Aviso 70B1_0300: causa identificada no bloco original (só sinaliza; dispara com giro acima de cerca de 2,3 °/s). Mudar ou não depende do usuário. Em revisão.
+- Fim de curso com o programa novo: erro 6 nos 4 drives. Validado (teste no simulador).
+- Prints da lógica para o treinamento: aguardam autorização de controle de tela.

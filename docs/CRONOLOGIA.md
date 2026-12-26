@@ -129,6 +129,8 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 18:35 (Brasília) | Ícones pelo movimento e vista superior no quadro da roda | Pedido do usuário: ícones mostram o que o veículo faz (lado, curva, rodas independentes); o módulo ampliado deu lugar à vista superior do AMR com as duas rodas. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 18:44 (Brasília) | Vista superior do quadro da roda com a frente para cima | Pedido do usuário. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 18:55 (Brasília) | Merge do PR 10 | Usuário: "ok faça um merge". Movimento pela lógica original e novo painel na `main` | Validado |
+| 26/12/2026 19:07 (Brasília) | Causa do aviso 70B1_0300 (odometria) | Leitura da lógica na cópia de teste: a conferência do ω no bloco de odometria do LSimoveC percorre um par de rodas além do único válido (2 pivôs em y=0). Vem do bloco original, não da adaptação; nada foi alterado | Em revisão (análise, sem teste da correção) |
+| 26/12/2026 19:07 (Brasília) | Teste do fim de curso com o programa novo | PLCSIM Advanced `AMR_Test`: erro 6 nos 4 drives (TL1–TL4); depois de reconhecer, reiniciar e parar, sem falha | Validado (teste no simulador) |
 
 ## Estado em 24/12/2026
 

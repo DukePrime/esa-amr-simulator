@@ -19,3 +19,6 @@ Sentido do ângulo (positivo = esquerda), unidades dos parâmetros, limite de ve
 2. Feche a janela da ponte, abra `EXECUTAR-parte3.bat` e recarregue a página com Ctrl+F5.
 3. Ligar; testar Frente 0,2 m/s, depois Lado, depois Frente + Giro; por último o fim de curso (antes: **Parar** e **Ligar**).
 4. Observar: sentido das rodas e do AMR; no caranguejo, se a roda oscila ou inverte perto de 90° (folga de 0,3° até a zona proibida).
+
+## Aviso 70B1_0300 nas curvas e no giro
+É esperado com a lógica original: aparece quando o AMR gira acima de cerca de 2,3 °/s. A causa está no bloco de odometria do LSimoveC (análise, em revisão). O aviso só sinaliza; tração e direção continuam. Reta e caranguejo não o disparam.
