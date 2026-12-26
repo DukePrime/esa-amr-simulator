@@ -124,6 +124,22 @@ Total: 16 bytes de saída e 12 de entrada, exatamente o que a UDT `udtMoonsBLDV`
 
 **Ainda não visto:** SYNC (COB-ID e período do CM CAN), ENC1/ENC2 (encoders) e M3/M4 em detalhe. O -KF001.71 não foi aberto.
 
+## 4j. Como o PLC real usa os drives (leitura dos blocos na cópia, Openness, 26/12/2026)
+
+Fonte: blocos `sys - CIA402` (FB5), `sys - MoonsBLDV` (FB14), `sys - Steer` (FB108), `sys - Wheel`, `sys - canOpenSlaves` (FB122) e `LSimoveC_UC_MoveCtrl_NP_SteeringControl` (FB141), exportados como texto. Só leitura.
+
+**Modo de operação (C):** `sys - CIA402` grava `ModesOfOperation = 3` (Profile Velocity, constante `PV_MODE`) e repete o mesmo valor no byte "Reserved" (segundo 6060 do RPDO2), para **tração e direção** (a direção usa o mesmo FB, com o pedido `OperateInSpeedMode`). Não há uso dos objetos de posição (607A/6064) nesses blocos.
+
+**Sequência de partida (C), controlword:** `EnableVoltage + QuickStop` (0x0006) → espera ReadyToSwitchOn e VoltageEnabled (com debounce) → `+SwitchOn` (0x0007) → espera SwitchedOn → `+EnableOperation` (0x000F) → espera OperationEnabled. Reset em bit 7 (0x0080). É a mesma sequência que o nosso programa de teste (`Partida_TL1`) já usa.
+
+**Velocidade (C):** o PLC trabalha em RPM; o alvo (60FF) vai em unidades do drive: `alvo = RPM × PulsesPerRevolution / 60` (DInt), e a leitura inversa `RPM = velocidade × 60 / PulsesPerRevolution`. `PulsesPerRevolution`, aceleração e desaceleração vêm de parâmetros (`prm`), **valores não lidos** (P).
+
+**Direção (C para a estrutura, H para o detalhe):** `sys - Steer` converte o setpoint em RPM para o drive (limites de curso por sensor, zera o RPM se atingir o fim) e lê o ângulo de um **encoder separado** (`Encoder.Status.ScaledValue`). A malha de posição está no PLC: a biblioteca SIMOVE (`NP_SteeringControl`) gera o alvo com controlador P/PID por roda (`kP`, `omegaMax`, erro de ângulo). **Conclusão (H):** o PLC fecha a malha de ângulo com o encoder e envia **só velocidade** ao drive de direção. Para o drive virtual de direção isso significa: modelar uma roda de direção que gira com a velocidade comandada e um encoder de ângulo (BS) à parte.
+
+**Supervisão dos nós (C):** `sys - canOpenSlaves` lê o registro 0x211 do módulo CM CAN (RDREC) e checa o estado de cada escravo (Operational etc.); sem nó operacional, o PLC gera falha/parada do grupo. O drive virtual precisa **parecer um nó em Operational** (heartbeat/NMT) e, antes disso, o CM CAN precisa do boot do nó.
+
+**Ligação M1–M4 ↔ TL1–TL4 (H, não confirmada):** o projeto não declara essa ligação. O que existe: M1–M4 têm Node IDs 2–5 e o mapa de endereços lista TL1–TL4 em 2000, 2016, 2032, 2048 (ordem crescente, 16 B cada). A associação "primeiro nó = primeiro endereço" é a regra usual do CM CAN, mas **não** foi vista na tela do TIA. Para confirmar: ver a tabela de endereços por nó do CANopen Manager (ou testar com um drive real).
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
 1. Baud rate do módulo .71 (o .70 é 1000 kbit/s, ver 4g).
@@ -131,4 +147,5 @@ Total: 16 bytes de saída e 12 de entrada, exatamente o que a UDT `udtMoonsBLDV`
 3. PDOs dos nós M3, M4, ENC1/ENC2 e do módulo .71 (M1 e M2 do .70 lidos, ver 4i); período do SYNC.
 4. Heartbeat/Node guarding e tempos de ciclo.
 5. (Resolvido) 1024 = bits = 128 bytes (1999–2126).
-6. Modo de operação (6060) usado em cada drive (lógica nos blocos FB14/FB5).
+6. (Resolvido, ver 4j) Modo de operação: 3 (Profile Velocity) em tração e direção.
+7. Parâmetros `PulsesPerRevolution`, aceleração e desaceleração (`prm`), período do SYNC, PDOs de M3/M4 e do módulo .71.
