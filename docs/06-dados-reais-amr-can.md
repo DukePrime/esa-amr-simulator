@@ -86,6 +86,12 @@ Lido no print (**C**, fonte: print do usuário): M4 usa o mesmo EDS (Moons "MDB 
 
 Lido no print (**C**, fonte: print do usuário): Node ID **1**; taxa de transmissão **1000 kbit/s**; nome "ET200SP CM CAN Manager"; max. SDO timeout **2000 ms**; max. BootUp timeout **30 s**; Startup checks (Device type ID, Manufacturer ID, Product code, Version number) todos desmarcados. Vale para o -KF001.70; o .71 não foi lido (**H**: igual).
 
+## 4h. Print do TIA — M1 > Transmit PDO definition (lista), 26/12/2026
+
+![TPDOs do M1](img/22-tia-amr-kf001-70-m1-tpdo-list.png)
+
+Lido no print (**C**, fonte: print do usuário): o M1 (Node ID 2) tem 4 PDOs de transmissão (drive → PLC): PDO-001 COB-ID **182**, PDO-002 **282**, PDO-003 **382**, PDO-004 **482** (hex). Isso confere com o padrão 0x180/0x280/0x380/0x480 + Node ID 2 (**H**: são os TPDO1–4 do EDS; o que cada um carrega ainda não aparece no print, só a visão geral dirá). Os RPDOs (PLC → drive) ainda não foram lidos.
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
 1. Baud rate do módulo .71 (o .70 é 1000 kbit/s, ver 4g).
