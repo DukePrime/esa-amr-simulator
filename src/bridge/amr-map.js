@@ -12,6 +12,11 @@
 // Velocidade em pulsos/s (o PLC do AMR converte rpm → pulsos/s com PulsesPerRevolution, valor NÃO lido);
 // aqui a conversão usa config.countsPerRev do drive virtual (ESTIMADO, 10000).
 // Corrente e temperatura: o drive virtual ainda não simula; vão como 0 (dado não simulado).
+//
+// ENCODERS DE DIREÇÃO SIMULADOS (v4, 26/12/2026; DECISÃO DE PROJETO, só simulador, fora do mapa real dos drives):
+//   %IB49..52 = encoder da direção dianteira (TL2), %IB53..56 = encoder da direção traseira (TL4), cada um 6004 Position Value U32 (CANopen, LSB primeiro).
+//   Real (DB Parameters): TZBOT 12 bits por volta x 16 voltas = 65536 valores para a escala de -720 a +720; aqui o centro (0 graus) = 32768 e
+//   raw = 32768 + graus x 65536 / 1440. O sentido invertido (InvertDirection) e o preset do AMR real NÃO são simulados. Ângulo = graus da roda.
 
 export const DRIVES = 4;
 export const OUT_BYTES = 16;
@@ -19,6 +24,10 @@ export const IN_BYTES = 12;
 export const FIRST_BYTE = 1; // byte 0 = Manager
 export const Q_TOTAL = DRIVES * OUT_BYTES; // 64
 export const I_TOTAL = DRIVES * IN_BYTES; // 48
+export const ENC_BYTES = 8; // 2 encoders x 4 B, a partir de %IB49
+export const I_EXT_TOTAL = I_TOTAL + ENC_BYTES; // 56
+export const ENC_CENTER = 32768;
+export const ENC_RANGE_DEG = 1440; // escala -720..+720 (DB Parameters) em 65536 valores
 
 export const qOffset = (i) => i * OUT_BYTES; // posição dentro do vetor de 64 B lidos a partir de %QB1
 export const iOffset = (i) => i * IN_BYTES;
@@ -66,4 +75,20 @@ export function applyOutputs(drive, p) {
   if (p.profileAccel > 0) drive.config.accel = (p.profileAccel * 60) / cpr;
   if (p.profileDecel > 0) drive.config.decel = (p.profileDecel * 60) / cpr;
   return drive.setControl({ controlWord: p.controlWord, modeOfOperation: p.mode, targetVelocity: rpm });
+}
+
+/** Valor bruto (6004, U32) do encoder simulado para um ângulo de roda em graus (limitado à escala). */
+export function encoderRaw(angleDeg) {
+  const v = Math.round(ENC_CENTER + (angleDeg * 65536) / ENC_RANGE_DEG);
+  return Math.max(0, Math.min(65535, v));
+}
+
+/** Ângulo em graus a partir do valor bruto do encoder. */
+export const encoderAngle = (raw) => ((raw - ENC_CENTER) * ENC_RANGE_DEG) / 65536;
+
+/** 8 B dos encoders simulados: [direção dianteira (TL2), direção traseira (TL4)], graus da roda. */
+export function packEncoders(frontDeg, rearDeg) {
+  const b = new Array(ENC_BYTES).fill(0);
+  put32(b, 0, encoderRaw(frontDeg)); put32(b, 4, encoderRaw(rearDeg));
+  return b;
 }

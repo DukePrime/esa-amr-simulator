@@ -18,7 +18,7 @@ export const AMR_CONFIG = Object.freeze({
   wheelDiameterM: 0.2, // AMR real: drivingWheelDiameter = 200.0 (provável mm; unidade não exportada)
   tractionGearRatio: 44.57, // volta do motor : volta da roda; AMR real: drivingGearRatio = 44.57 (Parameters, valor inicial offline; sentido motor:roda assumido)
   steeringCountsPerDeg: (10000 * 140) / 360, // ≈3888,9 cnt/°: CALCULADO (não medido) = pulsos/volta 10000 × redução de direção 140 (steeringGearRatio) ÷ 360; contagem = pulsos do motor (hipótese)
-  moduleSpacingM: 1.2, // distância entre os centros dos dois módulos
+  moduleSpacingM: 1.47, // distância entre os centros dos dois módulos: lida do CAD (placas-base a x = ±735 mm), a confirmar na máquina
   bodyLengthM: 1.4,
   bodyWidthM: 0.8,
   // IDs de nó CANopen PROVISÓRIOS (o real vem do projeto TIA/CM CAN)

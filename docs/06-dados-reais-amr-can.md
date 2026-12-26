@@ -233,3 +233,48 @@ Origem: tela do TIA na cópia `AMR_copia_leitura` (propriedades do `-KF001.71`, 
 - **Confirmado:** o M1 do `.71` envia o mesmo conteúdo do M1 do `.70` (seção 4i): statusword + velocidade, e erro + corrente + temperatura por evento. Isso bate com os 12 bytes de entrada por drive do mapa do drive virtual.
 - **Ainda não lido:** PDO-004 (0x482) do M1; PDOs de M2–M4 e ENC1/ENC3/ENC4 neste módulo (ENC1 já estava na seção 4m). Hipótese: M2–M4 e ENC3/ENC4 seguem o mesmo padrão; não verificado.
 - **Para o drive virtual (decisão de projeto, não implementada):** o encoder envia só a posição (6004, U32, 12 bits por volta); a posição de direção simulada poderia ser entregue nesse formato.
+
+## 4p. Como o PLC real controla o ângulo da direção (leitura na cópia, só leitura, 26/12/2026)
+
+Origem: `Wheels/Steering/sys - Steer` (Openness `DescribeBlockLogic`, sem salvar nem compilar) e `LSimoveC_UC_MoveCtrl_NP_SteeringControl.s7dcl` (exportado antes). Nada foi alterado.
+
+- **Confirmado (sys - Steer):** o drive de direção real roda em **modo velocidade** (`OperateInSpeedMode` ao iniciar) e recebe só **RPM** (`Drive.Request.Values.RPM`); a posição vem do **encoder TZBOT** (`Encoder.Status.ScaledValue` → `angularPosition`, em graus). Há sensores de fim de curso (`ExtraStroke` direito/esquerdo) que zeram o RPM no sentido bloqueado, e um preset do encoder (TON de 5 s) pela IHM.
+- **Confirmado (SteeringControl, Siemens LSimoveC):** a malha de ângulo é **proporcional**: velocidade de direção = `kP` × desvio de ângulo, saturada em `omegaMax`, depois suavizada por rampa (`maxAccelerationWheel`). O ângulo pedido passa por rampa de ângulo e escolhe o caminho mais curto (até 180°, respeitando ângulos proibidos). Sem integral e sem derivada.
+- **Não lido:** valores de `kP`, `omegaMax` e `maxAccelerationWheel` (vêm de parâmetros em tempo de execução, não dos blocos), e a conversão graus → RPM do motor.
+- **Plano (decisão de projeto, não implementado; exige carga do usuário no PLCSIM):** no programa de teste, para TL2 e TL4, (1) manter o drive em modo velocidade 3; (2) simular o encoder de direção (posição em graus integrada pela velocidade, entregue como 6004 em 12 bits/volta, 16 voltas); (3) no PLC, calcular `RPM = kP × (alvo − ângulo)` com limite e rampa; (4) os parâmetros `kP`, `omegaMax` e rampa seriam **estimados** e marcados assim. Mudança no módulo CAN de teste: mais bytes de entrada para os dois encoders (hoje o mapa cobre só os 4 drives).
+
+## 4q. Motor e drive de cada TL no projeto elétrico (confirmação, 26/12/2026)
+
+Origem: PDF `E250905.AGV.001 R1V3`, páginas 99, 101, 103 e 105 do arquivo (folhas 07, 09, 11 e 13 de 22 do bloco de acionamentos) e lista de peças totalizada (p.8 e 9). Leitura só do texto do PDF.
+
+| TL | Função (título da folha) | Drive MOONS | Motor TZBOT | Potência / corrente do motor | Disjuntor | Tag do conjunto | Página |
+|---|---|---|---|---|---|---|---|
+| TL1 | Acionamento motor **tração dianteiro** | MBDV-53SAC (40 A) | TZ08-D15S04-FS | 1500 W, 48 V / 39 A | FC6 (40 A) | -MA1 | 99 |
+| TL2 | Acionamento motor **direção dianteiro** | MBDV-520AC (20 A) | TZ08-D15S04-FS | 400 W, 48 V / 12 A | FC7 (16 A) | -MA1 | 101 |
+| TL3 | Acionamento motor **tração traseiro** | MBDV-53SAC (40 A) | TZ08-D15S04-FS | 1500 W, 48 V / 39 A | FC8 (40 A) | -MA2 | 103 |
+| TL4 | Acionamento motor **direção traseiro** | MBDV-520AC (20 A) | TZ08-D15S04-FS | 400 W, 48 V / 12 A | FC9 (16 A) | -MA2 | 105 |
+
+- **Confirmado (elétrico):** TL1 = tração dianteira, TL2 = direção dianteira, TL3 = tração traseira, TL4 = direção traseira. Isso **confirma pelo elétrico** o mapa que a seção 4n tirou dos alarmes do programa. A lista de peças (p.8–9) dá os drives: MBDV-53SAC (40 A) em TL1, TL3 e TL5 a TL8; MBDV-520AC (20 A) em TL2 e TL4. As correntes de 12 (direção) e 40 (tração) do DB `Parameters` coincidem com 48 V / 12 A e 39 A do motor.
+- **Motor:** o mesmo código **TZ08-D15S04-FS** aparece para tração (1500 W) e para direção (400 W); a lista de peças usa "conjunto" para tração e direção. A diferença está na potência da folha, não no código. As tags -MA1 e -MA2 são os dois **módulos de roda** (dianteiro e traseiro), cada um com um motor de tração e um de direção; os "4 conjuntos" da lista são os 4 motores.
+- **Não confirmado:** a unidade da corrente nominal do DB (provável A) e o significado de cada código do motor TZBOT (sem folha de dados).
+
+## 4r. Página do fabricante da roda motriz TZ08-D15S04-FS (leitura em 26/12/2026)
+
+Origem: https://www.nbot.work/agv-26230 (página de produto de terceiro, não é arquivo do projeto; lida por busca na web, sem baixar nada). A página descreve a **roda motriz horizontal TZ08-D15S04-FS** (o mesmo código do projeto elétrico, seção 4q). **Não** traz modelo 3D, arquivo STEP, desenho, dimensões de altura/largura/curso, peso nem ângulo de direção; só 5 imagens e os dados abaixo.
+
+| Dado da página | Valor | Comparação com o projeto |
+|---|---|---|
+| Diâmetro da roda | 200 mm | **Coincide** com `drivingWheelDiameter` = 200,0 do DB (confirma a unidade mm) |
+| Tração: potência / tensão / corrente | 1500 W (S2-60 min) / 48 V / 39 A | Coincide com o elétrico (p.99) |
+| Tração: relação de transmissão | **27,48** | **Diverge** de `drivingGearRatio` = 44,57 do DB |
+| Tração: torque nominal | 4,77 Nm | sem comparação |
+| Direção: potência / tensão | 400 W / 48 V | Coincide com o elétrico (p.101) |
+| Direção: corrente nominal | **23 A** | **Diverge** do elétrico (12 A, p.101) e do DB (12) |
+| Direção: velocidade nominal | 3000 rpm | sem comparação |
+| Direção: pulsos do encoder | 2500 | 2500 × 4 (quadratura) = **10000**, igual a `PulsesPerRevolution` do DB (hipótese; a página não fala em quadratura) |
+| Direção: relação de transmissão | **122,5** | **Diverge** de `steeringGearRatio` = 140 do DB |
+| Direção: torque nominal | 1,27 Nm | sem comparação |
+
+- **Confirmado (projeto):** os valores do DB (44,57 e 140) e do elétrico (12 A) são os que o PLC e o desenho do AMR usam.
+- **Hipótese (a validar):** a página é de um catálogo geral do fabricante e pode descrever outra versão do conjunto, ou a redução do projeto inclui um estágio extra (por exemplo, correia). Não se sabe qual está certa para o AMR.
+- **Decisão de projeto:** o simulador **não foi alterado** (continua com 44,57 e 140, do DB). Mudar para 27,48 e 122,5 só com confirmação do usuário. **A conferir:** plaqueta do conjunto de roda no AMR ou consulta ao fornecedor (TZBOT) sobre a redução e a corrente de direção da versão usada.

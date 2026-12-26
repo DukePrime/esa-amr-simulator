@@ -2,6 +2,8 @@
 // Uso: node scripts/gen-plc-scl.mjs
 import { writeFileSync } from 'node:fs';
 
+// v4 (26/12/2026): controle de ângulo da direção (TL2 dianteira e TL4 traseira). O encoder simulado vem em %IB49..52 (TL2) e %IB53..56 (TL4), 6004 U32, centro 32768, 1440 graus em 65536 (DECISÃO DE PROJETO).
+//     Malha proporcional como no AMR real (LSimoveC SteeringControl): RPM = kP x (alvo - ângulo), limitado por RpmMax; kP, RpmMax e zona morta são ESTIMADOS (os do AMR real não foram lidos). O drive segue em modo velocidade (3), como no AMR real.
 // v3 (26/12/2026): contador de vida da ponte em %IB63 (recurso só do simulador, fora do mapa real dos drives): se parar de mudar por 1 s -> Erro 5 / Estado 90 nos drives em operação e partida bloqueada.
 // v2 (26/12/2026): em Estado 40, se o drive sair de operação habilitada -> Erro 4, Estado 90 (comando e velocidade a zero). Não religa sozinho: exige ReconhecerFalha e nova borda de Iniciar.
 const DB = 'DB_Drives_Real';
@@ -34,6 +36,16 @@ for (let d = 1; d <= 4; d++) {
   L(`      ${p}VelocidadePps : DInt;      // enviada ao drive (pulsos/s)`);
   L(`      ${p}VelocidadeRealPps : DInt;  // lida do drive (pulsos/s)`);
   L(`      ${p}CodigoErro : Word;         // ErrorCode do drive (603F)`);
+  if (d === 2 || d === 4) {
+    L(`      ${p}ControleAngulo : Bool;     // COMANDO (v4): TRUE = o PLC calcula VelocidadeRpm para levar a roda ao AnguloAlvoGraus`);
+    L(`      ${p}AnguloAlvoGraus : Real;    // COMANDO (v4): ângulo pedido da roda, graus (limitado a +-90)`);
+    L(`      ${p}AnguloGraus : Real;        // lido do encoder simulado, graus da roda`);
+    L(`      ${p}AnguloRaw : UDInt;         // 6004 Position Value do encoder simulado (centro 32768)`);
+    L(`      ${p}ErroAnguloGraus : Real;    // alvo - ângulo`);
+    L(`      ${p}KpRpmPorGrau : Real := 20.0;  // ESTIMADO (kP do AMR real NÃO lido)`);
+    L(`      ${p}RpmMax : Int := 200;       // ESTIMADO (omegaMax do AMR real NÃO lido)`);
+    L(`      ${p}ZonaMortaGraus : Real := 0.2; // ESTIMADO`);
+  }
   L(`      ${p}EstadoAnt : Int;           // uso interno`);
   L(`      ${p}Tempo : TON_TIME;          // uso interno: tempo limite de cada passo`);
 }
@@ -118,6 +130,25 @@ for (let d = 1; d <= 4; d++) {
   L('   END_CASE;');
   L();
   L(`   ${S('IniciarAnt')} := ${S('Iniciar')};`);
+  if (d === 2 || d === 4) {
+    const e = d === 2 ? 49 : 53;
+    L(`   // Encoder simulado %IB${e}..%IB${e + 3} (6004 U32, centro 32768, 1440 graus em 65536) e malha proporcional de ângulo (v4)`);
+    L(`   ${S('AnguloRaw')} := DWORD_TO_UDINT(SHL(IN := BYTE_TO_DWORD(%IB${e + 3}), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB${e + 2}), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB${e + 1}), N := 8) OR BYTE_TO_DWORD(%IB${e}));`);
+    L(`   ${S('AnguloGraus')} := (UDINT_TO_REAL(${S('AnguloRaw')}) - 32768.0) * 1440.0 / 65536.0;`);
+    L(`   IF ${S('AnguloAlvoGraus')} > 90.0 THEN ${S('AnguloAlvoGraus')} := 90.0; END_IF;`);
+    L(`   IF ${S('AnguloAlvoGraus')} < -90.0 THEN ${S('AnguloAlvoGraus')} := -90.0; END_IF;`);
+    L(`   ${S('ErroAnguloGraus')} := ${S('AnguloAlvoGraus')} - ${S('AnguloGraus')};`);
+    L(`   IF ${S('ControleAngulo')} AND (${S('Estado')} = 40) THEN`);
+    L(`      IF ABS(${S('ErroAnguloGraus')}) < ${S('ZonaMortaGraus')} THEN`);
+    L(`         ${S('VelocidadeRpm')} := 0;`);
+    L('      ELSE');
+    L(`         ${S('VelocidadeRpm')} := REAL_TO_INT(${S('KpRpmPorGrau')} * ${S('ErroAnguloGraus')});`);
+    L(`         IF ${S('VelocidadeRpm')} > ${S('RpmMax')} THEN ${S('VelocidadeRpm')} := ${S('RpmMax')}; END_IF;`);
+    L(`         IF ${S('VelocidadeRpm')} < -${S('RpmMax')} THEN ${S('VelocidadeRpm')} := -${S('RpmMax')}; END_IF;`);
+    L('      END_IF;');
+    L('   END_IF;');
+    L();
+  }
   L('   // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação');
   L(`   IF ${S('Estado')} = 40 THEN`);
   L(`      ${S('VelocidadePps')} := LREAL_TO_DINT(INT_TO_LREAL(${S('VelocidadeRpm')}) * DINT_TO_LREAL(${S('PulsosPorVolta')}) / 60.0);`);
