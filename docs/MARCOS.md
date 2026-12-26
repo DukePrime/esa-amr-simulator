@@ -26,4 +26,4 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 ## Pendências do movimento (26/12/2026)
 - Aviso 70B1_0300: causa identificada no bloco original (só sinaliza; dispara com giro acima de cerca de 2,3 °/s). Por ora fica como no original (escolha da coordenação, pode ser revista pelo usuário). Em revisão.
 - Fim de curso com o programa novo: erro 6 nos 4 drives. Validado (teste no simulador).
-- Prints da lógica para o treinamento: aguardam autorização de controle de tela.
+- Prints da lógica para o treinamento: 7 capturas no PC do usuário, citadas no tutorial. Em revisão.
