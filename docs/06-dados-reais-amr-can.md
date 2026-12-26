@@ -277,4 +277,4 @@ Origem: https://www.nbot.work/agv-26230 (página de produto de terceiro, não é
 
 - **Confirmado (projeto):** os valores do DB (44,57 e 140) e do elétrico (12 A) são os que o PLC e o desenho do AMR usam.
 - **Hipótese (a validar):** a página é de um catálogo geral do fabricante e pode descrever outra versão do conjunto, ou a redução do projeto inclui um estágio extra (por exemplo, correia). Não se sabe qual está certa para o AMR.
-- **Decisão de projeto:** o simulador **não foi alterado** (continua com 44,57 e 140, do DB). Mudar para 27,48 e 122,5 só com confirmação do usuário.
+- **Decisão de projeto:** o simulador **não foi alterado** (continua com 44,57 e 140, do DB). Mudar para 27,48 e 122,5 só com confirmação do usuário. **A conferir:** plaqueta do conjunto de roda no AMR ou consulta ao fornecedor (TZBOT) sobre a redução e a corrente de direção da versão usada.
