@@ -71,7 +71,7 @@ function Test-Local($ctx) {
 }
 
 try {
-  Write-Host "Ponte ESA - parte 2. Para parar: Ctrl+C." -ForegroundColor Cyan
+  Write-Host "Ponte ESA - parte 3 (mapa real, 4 drives). Para parar: Ctrl+C." -ForegroundColor Cyan
   $dll = Get-ChildItem -Path @("${env:ProgramFiles(x86)}\Common Files\Siemens\PLCSIMADV\API") -Recurse -Filter 'Siemens.Simatic.Simulation.Runtime.Api.x64.dll' -ErrorAction SilentlyContinue |
     Sort-Object FullName -Descending | Select-Object -First 1
   if (-not $dll) { throw "Não achei a API do PLCSIM Advanced (Siemens.Simatic.Simulation.Runtime.Api.x64.dll)." }
