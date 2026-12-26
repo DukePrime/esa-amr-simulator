@@ -112,7 +112,12 @@ function setupModeloReal() {
     if (buf) aplicar(buf, 'servido pela ponte');
     else msg.textContent = 'não encontrado automaticamente (abra pela ponte com amr-leve.glb na pasta, ou use o botão). Vista com modelo simplificado de caixas.';
   });
-  $('v3raiox').addEventListener('change', (e) => view3 && view3.chassis.raioX(e.target.checked));
+  // lembra a escolha entre recargas; o armazenamento pode não existir (arquivo local, modo privado)
+  try { $('v3raiox').checked = localStorage.getItem('esa.raiox') === '1'; } catch { /* sem armazenamento */ }
+  $('v3raiox').addEventListener('change', (e) => {
+    try { localStorage.setItem('esa.raiox', e.target.checked ? '1' : '0'); } catch { /* sem armazenamento */ }
+    if (view3) view3.chassis.raioX(e.target.checked);
+  });
   $('glbFile').addEventListener('change', (e) => {
     const f = e.target.files[0]; if (!f) return;
     f.arrayBuffer().then((b) => aplicar(b, f.name));

@@ -12,6 +12,6 @@
 2. Gerar a página: `node scripts/build-standalone.mjs`.
 3. Usar na ponte: copiar `amr-leve.glb` para a pasta da ponte (`Ponte_PLC_real`), junto de `drive-virtual.html` e do `plcsim-ponte-parte3.ps1` novo (rota `/modelo/amr-leve.glb`), reiniciar a ponte e abrir `http://127.0.0.1:8402/`.
 4. Sem a ponte: abrir `drive-virtual.html` e clicar em **Carregar modelo (.glb)** no quadro 5, escolhendo `amr-leve.glb`.
-5. Conferir: marcar **Corpo transparente (ver rodas e direção)**. A roda motriz aparece em azul e a roda em laranja. Com ângulo positivo o módulo gira para a esquerda; com velocidade, a marca amarela da roda gira. Também dá para arrastar a câmera e olhar por baixo.
+5. Conferir: marcar **Corpo transparente (ver rodas e direção)**, logo abaixo do título do quadro 5. A roda motriz aparece em azul e a roda em laranja. Com ângulo positivo o módulo gira para a esquerda; com velocidade, a marca amarela da roda gira. Também dá para arrastar a câmera e olhar por baixo.
 
 **Teste registrado (26/12/2026):** primeira versão no PC com `AMR_Test`: modelo carregado, 4 drives em operação, 29,8° e 100 rpm. Versão corrigida no PC (26/12, `AMR_Test`): direção ±30° e 100 rpm, módulo gira com o ângulo e a marca da roda muda entre prints. Sentido conferido no PC: ângulo positivo vira a roda para a esquerda. Paralamas fixos: uma comparação de prints indica que sim; falta o usuário confirmar a olho. `npm test`: 60 passam.

@@ -213,11 +213,12 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 
   <section class="card wide" id="view3d">
     <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
+    <label class="hint" style="display:inline-block;cursor:pointer;font-weight:bold"><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label>
     <div class="v3row">
-      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso, com os dois módulos</figcaption></figure>
+      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima</figcaption></figure>
       <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
     </div>
-    <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label> <label><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label></div>
+    <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label></div>
     <div class="hint" id="v3custo"></div>
     <div class="hint" id="v3msg">Sem PLC, comande pelo quadro 4; ligado ao PLC, pelo Painel de operação. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
   </section>
@@ -1700,7 +1701,12 @@ function setupModeloReal() {
     if (buf) aplicar(buf, 'servido pela ponte');
     else msg.textContent = 'não encontrado automaticamente (abra pela ponte com amr-leve.glb na pasta, ou use o botão). Vista com modelo simplificado de caixas.';
   });
-  $('v3raiox').addEventListener('change', (e) => view3 && view3.chassis.raioX(e.target.checked));
+  // lembra a escolha entre recargas; o armazenamento pode não existir (arquivo local, modo privado)
+  try { $('v3raiox').checked = localStorage.getItem('esa.raiox') === '1'; } catch { /* sem armazenamento */ }
+  $('v3raiox').addEventListener('change', (e) => {
+    try { localStorage.setItem('esa.raiox', e.target.checked ? '1' : '0'); } catch { /* sem armazenamento */ }
+    if (view3) view3.chassis.raioX(e.target.checked);
+  });
   $('glbFile').addEventListener('change', (e) => {
     const f = e.target.files[0]; if (!f) return;
     f.arrayBuffer().then((b) => aplicar(b, f.name));
