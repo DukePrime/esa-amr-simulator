@@ -29,7 +29,7 @@
 
 <main>
   <section class="card" id="link">
-    <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">1 · Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
+    <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
     <div class="row">
       <button id="takeBtn" hidden data-help="Assume a ponte mesmo com outra página conectada: a outra é desconectada e não reconecta sozinha. Use quando aparecer «outra página conectada».">Usar esta página</button>
       <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte3.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
@@ -42,7 +42,7 @@
   </section>
 
   <section class="card" id="drive">
-    <h2 data-help="O que o PLC lê de volta do drive (TPDOs): status, velocidade, posição e erro.">2 · Resposta do drive <small>o que o PLC lê</small></h2>
+    <h2 data-help="O que o PLC lê de volta do drive (TPDOs): status, velocidade, posição e erro.">Resposta do drive <small>o que o PLC lê</small></h2>
     <div class="state" id="state"><span id="stateName" data-help="Estado da máquina CiA 402. Caminho normal: Ligação bloqueada, Pronto para ligar, Ligado, Operação habilitada. Só em Operação habilitada o eixo se move.">—</span><span id="online" class="pill ok" data-help="Na rede = o drive responde. Sem resposta = drive fora da rede: o PLC não recebe nada e o drive ignora comandos novos.">na rede</span></div>
     <div class="grid">
       <div class="kv"><span data-help="Objeto 6041: resposta do drive em 16 bits. Compare no PLC com máscara 16#006F, não com igualdade, porque o bit 10 muda.">Statusword (6041)</span><b id="sw" class="mono">0x0000</b></div>
@@ -119,7 +119,7 @@
   </section>
 
   <section class="card" id="faults">
-    <h2 data-help="Criam problemas para o aluno diagnosticar no programa do PLC.">3 · Falhas para a aula</h2>
+    <h2 data-help="Criam problemas para o aluno diagnosticar no programa do PLC.">Falhas para a aula</h2>
     <button id="fDrive" data-help="Coloca o drive em Falha (603F = FF01) e o eixo freia. Saia enviando 0080 e refaça a partida." class="danger">Drive em falha</button>
     <button id="fNoResp" data-help="Simula drive fora da rede (cabo, nó desligado): os TPDOs somem e comandos novos são ignorados. O eixo segue o último alvo." class="danger">Sem resposta na rede</button>
     <button id="fNoEn" data-help="O drive aceita 0006 e 0007, mas não passa de Ligado para Operação habilitada. No PLC o status fica em 0233." class="danger">Drive não habilita</button>
@@ -128,7 +128,7 @@
   </section>
 
   <section class="card wide" id="vehicle">
-    <h2 data-help="Vista de cima do módulo de tração e direção ligado aos dois drives virtuais. A roda esterça pela posição real do drive de direção (TL2) e gira pela velocidade real do drive de tração (TL1). Desenho simplificado, não é o 3D real do AMR.">4 · AMR com dois módulos de tração e direção <small>vista de cima, desenho simplificado</small></h2>
+    <h2 data-help="Vista de cima do módulo de tração e direção ligado aos dois drives virtuais. A roda esterça pela posição real do drive de direção (TL2) e gira pela velocidade real do drive de tração (TL1). Desenho simplificado, não é o 3D real do AMR.">AMR com dois módulos de tração e direção <small>vista de cima, desenho simplificado</small></h2>
     <div class="vrow">
       <div class="vctl">
         <button id="startBoth" class="primary" data-help="Envia 0006, 0007 e 000F aos QUATRO drives (TL1 a TL4), um passo a cada 0,4 s.">Partida dos quatro drives</button>
@@ -160,7 +160,7 @@
   </section>
 
   <section class="card wide" id="view3d">
-    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado. Com o arquivo carregado, o quadro do módulo mostra o CAD do conjunto de tração e direção; as cores são ilustrativas.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
+    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado. Com o arquivo carregado, o quadro do módulo mostra o CAD do conjunto de tração e direção; as cores são ilustrativas.">Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
     <label class="hint" style="display:inline-block;cursor:pointer;font-weight:bold"><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label>
     <div class="v3row">
       <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas><div class="hud">Status: <b id="v3status">Parado</b><div class="cab">Velocidade e ângulo</div><div id="v3valores"></div></div></div><figcaption>Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima</figcaption></figure>
@@ -168,7 +168,7 @@
     </div>
     <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label></div>
     <div class="hint" id="v3custo"></div>
-    <div class="hint" id="v3msg">Sem PLC, comande pelo quadro 4; ligado ao PLC, pelo Painel de operação. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
+    <div class="hint" id="v3msg">Sem PLC, comande pelo quadro "AMR com dois módulos"; ligado ao PLC, pelo Painel de operação. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
   </section>
 
   <section class="card wide" id="charts">
