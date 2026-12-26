@@ -91,6 +91,7 @@
       <button id="pnLigar" class="primary" data-help="Liga os 4 drives (partida 0006, 0007, 000F). Não gira a direção: o ângulo pedido passa a ser o ângulo atual.">Ligar</button>
       <button id="pnParar" data-help="Zera as velocidades e desliga os 4 drives (controlword 0000).">Parar</button>
       <button id="pnReconhecer" class="ghost" data-help="Reconhece a falha (reset 0080) e tira o PLC do estado de erro. Depois, clique em Ligar.">Reconhecer falha</button>
+      <button id="pnFimCurso" class="ghost" data-help="Ensaio didático: gira a direção dianteira (TL2) para a esquerda até passar de 90°. O PLC (programa v5) deve parar os 4 drives com erro 6. Leva cerca de 10 segundos.">Testar fim de curso</button>
     </div>
     <div class="row">
       <label data-help="Velocidade das duas tração (TL1 e TL3), de −300 a +300 rpm do motor. Só vale com os drives em operação.">Tração (TL1 e TL3) <input id="pnRpm" type="range" min="-300" max="300" step="10" value="0"> <b id="pnRpmV">0 rpm</b></label>

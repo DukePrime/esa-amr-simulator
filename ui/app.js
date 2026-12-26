@@ -131,6 +131,7 @@ function setupPainel() {
   $('pnLigar').addEventListener('click', () => painelCmd('ligar'));
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
   $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
+  $('pnFimCurso').addEventListener('click', () => painelCmd('testarFimDeCurso'));
   const enviar = async (id, acao, extra) => { try { await painelCmd(acao, extra); } finally { mexendoNoPainel.delete(id); } };
   $('pnRpm').addEventListener('input', () => { mexendoNoPainel.add('pnRpm'); $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
   $('pnRpm').addEventListener('change', () => enviar('pnRpm', 'velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));

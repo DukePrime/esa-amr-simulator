@@ -12,6 +12,7 @@ const ERROS = {
   3: ['Sem resposta do drive', 'confira se a página está conectada e o drive "na rede", depois Reconhecer falha e Ligar'],
   4: ['O drive saiu de operação', 'clique em Reconhecer falha e depois em Ligar'],
   5: ['Ponte sem vida (a ponte parou)', 'confirme a ponte rodando e a página conectada, depois Reconhecer falha e Ligar'],
+  6: ['Fim de curso da direção (passou de 90°)', 'clique em Reconhecer falha e depois em Ligar; a direção volta sozinha para 90°'],
 };
 
 /** Estado e erro do programa do PLC (DB_Drives_Real) em português simples, com o que fazer. */

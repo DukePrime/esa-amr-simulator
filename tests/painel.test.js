@@ -33,3 +33,9 @@ test('comando e painelStatus: só com a página conectada; manda id e ação; 40
   status = 409;
   assert.match((await link.comando('ligar')).msg, /Outra página/);
 });
+
+test('erro 6: fim de curso da direção em português', () => {
+  const d = describeDrive(90, 6);
+  assert.match(d.texto, /Fim de curso/);
+  assert.match(d.acao, /Reconhecer falha/);
+});
