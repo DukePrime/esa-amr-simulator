@@ -80,11 +80,11 @@ export class PlcLink {
   async exchangeAll(drives) {
     if (!this.enabled || this.busy) return false;
     this.busy = true;
-    const ib = [];
-    for (let i = 0; i < DRIVES; i++) ib.push(...packInputs(drives[i]));
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
+    const ib = [];
     try {
+      for (let i = 0; i < DRIVES; i++) ib.push(...packInputs(drives[i]));
       const res = await this.fetchFn(`${this.url}/io4`, {
         method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib }), signal: ctrl.signal,
       });
