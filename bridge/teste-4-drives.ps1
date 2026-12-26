@@ -25,8 +25,8 @@ try {
   function RdD($d, $n) { $r = $null; try { $r = [int]$inst.ReadInt32((T $d $n $false)) } catch { $r = [int]$inst.ReadInt32((T $d $n $true)) }; return $r }
   function WrB($d, $n, $v) { try { $inst.WriteBool((T $d $n $false), $v) } catch { $inst.WriteBool((T $d $n $true), $v) } }
   function WrI($d, $n, $v) { try { $inst.WriteInt16((T $d $n $false), [int16]$v) } catch { $inst.WriteInt16((T $d $n $true), [int16]$v) } }
-  function RdF($d, $n) { $r = $null; try { $r = [double]$inst.ReadSingle((T $d $n $false)) } catch { $r = [double]$inst.ReadSingle((T $d $n $true)) }; return $r }
-  function WrF($d, $n, $v) { try { $inst.WriteSingle((T $d $n $false), [single]$v) } catch { $inst.WriteSingle((T $d $n $true), [single]$v) } }
+  function RdF($d, $n) { $r = $null; try { $r = [double]$inst.ReadFloat((T $d $n $false)) } catch { $r = [double]$inst.ReadFloat((T $d $n $true)) }; return $r }
+  function WrF($d, $n, $v) { try { $inst.WriteFloat((T $d $n $false), [single]$v) } catch { $inst.WriteFloat((T $d $n $true), [single]$v) } }
   function ShowAng($t) {
     Write-Host "--- $t"
     foreach ($d in 2, 4) { Write-Host ("TL{0}: Estado={1} Erro={2} alvo={3:N2} graus, encoder={4:N2} graus, erro_ang={5:N2}, rpm_cmd={6}, vel_real_pps={7}" -f $d, (RdI $d 'Estado'), (RdI $d 'Erro'), (RdF $d 'AnguloAlvoGraus'), (RdF $d 'AnguloGraus'), (RdF $d 'ErroAnguloGraus'), (RdI $d 'VelocidadeRpm'), (RdD $d 'VelocidadeRealPps')) }
