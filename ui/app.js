@@ -62,6 +62,8 @@ function renderLink() {
 }
 
 function renderPainel(st) {
+  const msg = $('pnMsg');
+  if (st && msg.textContent.startsWith('Conecte a página')) msg.textContent = 'Conectado. Use os botões e controles acima.';
   const box = $('pnDrives');
   if (!st || !st.tl) { box.textContent = ''; return; }
   box.textContent = '';
