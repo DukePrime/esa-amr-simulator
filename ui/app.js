@@ -29,6 +29,8 @@ let history = [];
 let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
+let mexendoNoPainel = new Set(); // controles do painel sendo arrastados ou com comando a caminho
+let ultimo3d = 0, custo3d = 0, ultimoAvisoCusto = 0; // ritmo do desenho 3D
 const link = new PlcLink();
 
 // Relógio que não é freado quando a aba fica em segundo plano: um Web Worker manda os "tiques".
@@ -43,7 +45,16 @@ function ticker(ms, fn) {
   setInterval(fn, ms);
 }
 
+// Com a página ligada ao PLC, quem manda nos drives é o PLC: os atalhos locais seriam sobrescritos a cada troca.
+function travarAtalhos(travado) {
+  const independente = $('steerMode').value === 'independent';
+  for (const id of ['qv', 'qa', 'steerMode', 'centerWheel', 'stopWheel', 'autostart', 'startBoth']) if ($(id)) $(id).disabled = travado;
+  for (const id of ['qv2', 'qa2']) $(id).disabled = travado || !independente;
+  $('travaAviso').hidden = !travado;
+}
+
 function renderLink() {
+  travarAtalhos(link.enabled);
   const st = link.state;
   const pill = $('linkPill');
   const on = link.enabled;
@@ -67,6 +78,12 @@ function renderPainel(st) {
   const box = $('pnDrives');
   if (!st || !st.tl) { box.textContent = ''; return; }
   box.textContent = '';
+  // os controles mostram o que está pedido no PLC (Ligar e Parar zeram a velocidade)
+  const pedido = (n) => st.tl.find((t) => t.tl === n);
+  for (const [id, valor, un] of [['pnRpm', pedido(1)?.rpm, ' rpm'], ['pnAf', pedido(2)?.alvo, '°'], ['pnAt', pedido(4)?.alvo, '°']]) {
+    if (valor === undefined || mexendoNoPainel.has(id)) continue;
+    $(id).value = Math.round(valor); $(id + 'V').textContent = `${$(id).value}${un}`;
+  }
   for (const t of st.tl) {
     const d = describeDrive(t.estado, t.erro);
     const div = document.createElement('div'); div.className = 'kv';
@@ -95,7 +112,12 @@ function setupModeloReal() {
     if (buf) aplicar(buf, 'servido pela ponte');
     else msg.textContent = 'não encontrado automaticamente (abra pela ponte com amr-leve.glb na pasta, ou use o botão). Vista com modelo simplificado de caixas.';
   });
-  $('v3raiox').addEventListener('change', (e) => view3 && view3.chassis.raioX(e.target.checked));
+  // lembra a escolha entre recargas; o armazenamento pode não existir (arquivo local, modo privado)
+  try { $('v3raiox').checked = localStorage.getItem('esa.raiox') === '1'; } catch { /* sem armazenamento */ }
+  $('v3raiox').addEventListener('change', (e) => {
+    try { localStorage.setItem('esa.raiox', e.target.checked ? '1' : '0'); } catch { /* sem armazenamento */ }
+    if (view3) view3.chassis.raioX(e.target.checked);
+  });
   $('glbFile').addEventListener('change', (e) => {
     const f = e.target.files[0]; if (!f) return;
     f.arrayBuffer().then((b) => aplicar(b, f.name));
@@ -106,11 +128,12 @@ function setupPainel() {
   $('pnLigar').addEventListener('click', () => painelCmd('ligar'));
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
   $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
-  $('pnRpm').addEventListener('input', () => { $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
-  $('pnRpm').addEventListener('change', () => painelCmd('velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));
+  const enviar = async (id, acao, extra) => { try { await painelCmd(acao, extra); } finally { mexendoNoPainel.delete(id); } };
+  $('pnRpm').addEventListener('input', () => { mexendoNoPainel.add('pnRpm'); $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
+  $('pnRpm').addEventListener('change', () => enviar('pnRpm', 'velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));
   for (const id of ['pnAf', 'pnAt']) {
-    $(id).addEventListener('input', () => { $(id + 'V').textContent = `${$(id).value}°`; });
-    $(id).addEventListener('change', () => painelCmd('angulo', { frente: limitar($('pnAf').value, -LIMITES.anguloMax, LIMITES.anguloMax), tras: limitar($('pnAt').value, -LIMITES.anguloMax, LIMITES.anguloMax) }));
+    $(id).addEventListener('input', () => { mexendoNoPainel.add(id); $(id + 'V').textContent = `${$(id).value}°`; });
+    $(id).addEventListener('change', () => enviar(id, 'angulo', { frente: limitar($('pnAf').value, -LIMITES.anguloMax, LIMITES.anguloMax), tras: limitar($('pnAt').value, -LIMITES.anguloMax, LIMITES.anguloMax) }));
   }
   let busy = false;
   setInterval(async () => {
@@ -325,7 +348,15 @@ function init() {
   setupHelp();
   setupPainel();
   selectDrive('TL1');
-  ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
+  // A simulação anda pelo relógio real; o desenho pede um quadro por vez ao navegador. Antes, cada tique de
+  // 20 ms desenhava tudo e, com o modelo 3D real, os tiques se acumulavam na fila (tela e PLC atrasados).
+  let ultimoTique = performance.now(), sobra = 0, quadroPedido = false;
+  ticker(20, () => {
+    const agora = performance.now(), dt = Math.min(0.25, (agora - ultimoTique) / 1000);
+    ultimoTique = agora;
+    if (!paused) { sobra += dt * speed; const passos = Math.floor(sobra / DT); if (passos) { sobra -= passos * DT; advance(passos * DT); } }
+    if (!quadroPedido) { quadroPedido = true; requestAnimationFrame(() => { quadroPedido = false; render(); }); }
+  });
   $('takeBtn').addEventListener('click', () => { link.takeOver(); renderLink(); });
   $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
   ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives), [amr.steerAngleDeg(0), amr.steerAngleDeg(1)]); if (link.enabled) syncControls(false); renderLink(); });
@@ -357,10 +388,15 @@ function renderVehicle() {
   });
   const mods = amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), rollRad: m.rollAngle }));
   drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip });
-  if (view3) {
+  const agora = performance.now(), quadro = $('view3d').getBoundingClientRect();
+  // o 3D é o desenho caro: só quando está na tela e, no máximo, ~30 vezes por segundo (menos se cada quadro custar caro)
+  if (view3 && quadro.bottom > 0 && quadro.top < window.innerHeight && agora - ultimo3d >= Math.max(33, custo3d * 2)) {
+    ultimo3d = agora;
     try {
       view3.chassis.render({ pose: amr.pose, modules: mods, cfg: amr.config, trail });
       view3.module.render({ angleDeg: angle, rollRad: mod.rollAngle, names, colors: { traction: appStateColor(tr.state), steering: appStateColor(st.state) } });
+      custo3d = custo3d * 0.8 + (performance.now() - agora) * 0.2;
+      if (agora - ultimoAvisoCusto > 1000) { ultimoAvisoCusto = agora; $('v3custo').textContent = `Desenho 3D: ${custo3d.toFixed(0)} ms por quadro.`; }
     } catch (e) { view3 = null; $('v3msg').textContent = 'Vista 3D desativada por erro: ' + e.message; }
   }
   $('qvOut').textContent = `${$('qv').value} rpm`;
