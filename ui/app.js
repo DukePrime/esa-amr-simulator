@@ -29,6 +29,7 @@ let history = [];
 let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
+let mexendoNoPainel = new Set(); // controles do painel sendo arrastados ou com comando a caminho
 let ultimo3d = 0, custo3d = 0, ultimoAvisoCusto = 0; // ritmo do desenho 3D
 const link = new PlcLink();
 
@@ -77,6 +78,12 @@ function renderPainel(st) {
   const box = $('pnDrives');
   if (!st || !st.tl) { box.textContent = ''; return; }
   box.textContent = '';
+  // os controles mostram o que está pedido no PLC (Ligar e Parar zeram a velocidade)
+  const pedido = (n) => st.tl.find((t) => t.tl === n);
+  for (const [id, valor, un] of [['pnRpm', pedido(1)?.rpm, ' rpm'], ['pnAf', pedido(2)?.alvo, '°'], ['pnAt', pedido(4)?.alvo, '°']]) {
+    if (valor === undefined || mexendoNoPainel.has(id)) continue;
+    $(id).value = Math.round(valor); $(id + 'V').textContent = `${$(id).value}${un}`;
+  }
   for (const t of st.tl) {
     const d = describeDrive(t.estado, t.erro);
     const div = document.createElement('div'); div.className = 'kv';
@@ -116,11 +123,12 @@ function setupPainel() {
   $('pnLigar').addEventListener('click', () => painelCmd('ligar'));
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
   $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
-  $('pnRpm').addEventListener('input', () => { $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
-  $('pnRpm').addEventListener('change', () => painelCmd('velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));
+  const enviar = async (id, acao, extra) => { try { await painelCmd(acao, extra); } finally { mexendoNoPainel.delete(id); } };
+  $('pnRpm').addEventListener('input', () => { mexendoNoPainel.add('pnRpm'); $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
+  $('pnRpm').addEventListener('change', () => enviar('pnRpm', 'velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));
   for (const id of ['pnAf', 'pnAt']) {
-    $(id).addEventListener('input', () => { $(id + 'V').textContent = `${$(id).value}°`; });
-    $(id).addEventListener('change', () => painelCmd('angulo', { frente: limitar($('pnAf').value, -LIMITES.anguloMax, LIMITES.anguloMax), tras: limitar($('pnAt').value, -LIMITES.anguloMax, LIMITES.anguloMax) }));
+    $(id).addEventListener('input', () => { mexendoNoPainel.add(id); $(id + 'V').textContent = `${$(id).value}°`; });
+    $(id).addEventListener('change', () => enviar(id, 'angulo', { frente: limitar($('pnAf').value, -LIMITES.anguloMax, LIMITES.anguloMax), tras: limitar($('pnAt').value, -LIMITES.anguloMax, LIMITES.anguloMax) }));
   }
   let busy = false;
   setInterval(async () => {
