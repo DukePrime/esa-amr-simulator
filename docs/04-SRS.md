@@ -1,6 +1,6 @@
 # ESA — Especificação de Requisitos de Software (SRS)
 
-Versão: **0.2 (rascunho para revisão)** · Data: 25/12/2026 (0.1 em 24/12/2026) · Marco: M7 (ver `MARCOS.md`)
+Versão: **0.3 (rascunho para revisão)** · Data: 26/12/2026 (0.2 em 25/12, 0.1 em 24/12/2026) · Marco: M7 (ver `MARCOS.md`)
 Status: **Em revisão.** Nada aqui vira "Validado" sem confirmação do usuário (regra do `CLAUDE.md`).
 
 ## Como ler este documento
@@ -57,6 +57,49 @@ O aluno usa o **TIA Portal e o PLCSIM do próprio computador**, com licença pr�
 - **Escopo da primeira versão (v1) [D]:** **começar só com tração e direção** (fatia 1), do programa no TIA até o AMR reagir na tela, no ciclo programar → simular → observar. Decisão do usuário em 25/12/2026. O restante dos requisitos segue como proposta, sem aprovação. A **arquitetura** (seção 5) cobre o AMR completo desde o início; só o **conteúdo** entra por fatias (seção 8).
 - **Data da v1: não existe [A]** (resposta do usuário, 24/12/2026). Não definir prazo antes de validar este escopo (RoadMap seção 17).
 
+### 2.4.1 Revisão de escopo de 26/12/2026 (ESA parecido com o Factory I/O) **[D + P]**
+
+**Decisão do usuário (26/12/2026, texto literal):** "No escopo deveria ser algo parecido com o Factory IO com as funcionalidades a mais para aprendizagem."
+
+**Leitura (minha, a confirmar):** o ESA é um **ambiente 3D de simulação ligado ao PLC do aluno**, no estilo do Factory I/O: o aluno programa o CLP no TIA e o mundo virtual (aqui, o AMR) responde por sensores e atuadores virtuais. O ESA acrescenta o que o Factory I/O não tem para este caso: o AMR real do SL250905, o CAN, a rastreabilidade componente a circuito a tag, falhas de diagnóstico e exercícios com critério de aceite.
+
+**O que o SRS já cobria e continua valendo:** ciclo programar → simular → observar (§2.2); modo integrado como núcleo (RF-PLC); sensores e atuadores virtuais respondendo no endereço que o PLC espera (RF-PLC-02, 03); fatia 1 tração e direção (decisão de 25/12); falhas injetáveis (RF-DIA); exercícios com critério (RF-ENS).
+
+**O que muda ou fica mais forte:**
+
+| Tema | SRS v0.2 | Com o escopo estilo Factory I/O |
+|---|---|---|
+| Papel do ESA | simulador do AMR **mais** base de rastreabilidade e diagnóstico | **ambiente de simulação 3D conectado ao PLC** vem em primeiro lugar; rastreabilidade e diagnóstico são recursos de aprendizagem em cima dele |
+| Interação | o aluno observa e injeta falhas | o aluno **opera o mundo virtual** (acionar botões, joystick, seletoras, forçar sensores) como num painel de simulação, **com o PLC no controle** |
+| Cenas | um AMR, sem cenário | **cenas** com piso, o AMR e, mais adiante, elementos do entorno (estação, carregador, obstáculos, fio no piso); **a lista de cenas é dúvida aberta** |
+| Conexão com o PLC | uma ponte para o PLCSIM Advanced | **configuração de ligação** (tabela de sinais ↔ endereços) visível e editável, como o "Drivers" do Factory I/O; mais de um tipo de driver é opcional |
+| Controle da simulação | relógio (RF-PLC-08) | botões **Executar / Pausar / Passo / Reiniciar** ao estilo Factory I/O, também para o 3D |
+| Aprendizagem | exercícios e critérios | igual, **mais** modos guiados (demonstração, laboratório, desafio, RoadMap 14) já na v1 ou depois: **dúvida aberta** |
+| Fidelidade | funcional | funcional continua; **movimento do AMR no piso** (odometria simples) passa a importar para a cena |
+| Elevação, navegação, MC, energia, segurança | fatias 2 a 6 | **sem mudança** de ordem; a v1 segue só com tração e direção |
+
+**Novos requisitos propostos [P], todos para a v1 salvo indicação:**
+
+| ID | Requisito | Critério de aceite |
+|---|---|---|
+| RF-CEN-01 | O ESA **deve** ter uma **cena 3D** com piso e o AMR, onde o movimento comandado pelo PLC aparece em tempo de simulação | AMR percorre o piso conforme velocidade e ângulo vindos do PLC (reta, caranguejo, curva e giro no lugar já testados na ponte, 26/12) |
+| RF-CEN-02 | O aluno **deve** poder **acionar controles virtuais** (joystick, seletora manual/automático, botões de reset e de partida, fins de curso, disjuntores) | Acionar o controle muda a entrada do PLC no endereço correto |
+| RF-CEN-03 | **Deve** haver uma **tela de ligação** com a tabela sinal ↔ endereço ↔ origem (ESA ou PLC), com estado da conexão | A tela lista todos os sinais da fatia 1 e mostra o valor atual |
+| RF-CEN-04 | **Deve** haver controle **Executar / Pausar / Passo / Reiniciar** da simulação | Pausar congela o 3D e a escrita nas entradas do PLC; Reiniciar volta ao estado inicial |
+| RF-CEN-05 | **Pode** haver **mais de uma cena** (ex.: pista com fio no piso, estação) | FUT; lista de cenas depende de decisão do usuário |
+| RF-CEN-06 | Os **recursos de aprendizagem** (ficha do componente, rastreio a circuito e tag, selo de origem do dado, falhas, critérios) **devem** estar disponíveis dentro da cena, sem trocar de programa | Selecionar uma roda na cena abre ficha, circuito, tag e falhas dela |
+
+**Dúvidas que só o Nagabe pode resolver:**
+
+1. **Referência:** "parecido com o Factory I/O" significa só o **estilo** (cena 3D, controles virtuais, ligação por driver) ou também **vender/usar como biblioteca de cenas** de várias máquinas? Meu SRS assume só o AMR do SL250905.
+2. **Cenas da v1:** basta **um piso vazio com o AMR**, ou a primeira versão já precisa de **estação, carregador ou obstáculos**?
+3. **Modos de aprendizagem:** a v1 tem só **laboratório** (programar e observar) ou também **demonstração** e **desafio** com pontuação?
+4. **Instrutor:** gestão de turma, relatórios e exercícios cadastrados entram na v1 ou ficam depois?
+5. **Quem usa:** o aluno programa em **um PLC próprio** (TIA e PLCSIM Advanced dele). Isso exige a **licença do Advanced para cada aluno**. Confirma que é esse o modelo, ou o ESA deve também rodar **sem PLC** (modo autônomo, RF-PLC-07) na v1?
+6. **Plataforma:** **desktop Windows** ou **web**? O Factory I/O é desktop Windows. Decide RNF-08 e a escolha de tecnologia (RA-06).
+7. **Nome e identidade:** o ESA deve parecer Factory I/O na interface (menus, paleta de peças) ou ter identidade própria?
+8. **Edição e distribuição:** o aluno recebe o projeto-modelo do TIA derivado do SL250905. A decisão de 26/12/2026 diz que os blocos originais ficam **só no PC do usuário**, fora do GitHub. Como o aluno os recebe, então? **Aberto (jurídico e de distribuição).**
+
 ### 2.5 Fora de escopo **[E/D]**
 - Substituir TIA Portal, PLCSIM ou produtos SIMOVE.
 - Certificar PL/SIL ou validar função de segurança (RoadMap seção 16). Safety é **didática**.
@@ -69,7 +112,7 @@ O aluno usa o **TIA Portal e o PLCSIM do próprio computador**, com licença pr�
 | # | Premissa | Estado |
 |---|---|---|
 | PR-1 | O aluno tem TIA Portal V20 e PLCSIM | **[D]** |
-| PR-2 | O aluno tem **PLCSIM Advanced**, a ponte principal do ESA com o PLC | **[A]** o usuário disse "já temos licença" sem nomear o produto. Captura de tela de 25/12/2026 mostra o **S7-PLCSIM V20 Upd2** instalado; **não mostra o Advanced**, então a licença segue em aberto. (A captura de 24/12 citava Advanced V7.0 Upd1 instalado, o que não prova licença.) Os testes de CAN rodaram no PLCSIM V20 comum |
+| PR-2 | O aluno tem **PLCSIM Advanced**, a ponte principal do ESA com o PLC | **[E] no PC do usuário:** a ponte roda com o **PLCSIM Advanced V8.0 Upd1** (instância `AMR_Test` em RUN, 25 e 26/12/2026; ver `MARCOS.md` M4c). **[A] para o aluno:** a licença do aluno segue sem confirmação |
 | PR-3 | O módulo CM CAN funciona no PLCSIM | **[E] parcial (25/12/2026):** no PLCSIM V20 comum, os bytes de comando e status do módulo passam nos dois sentidos, mas a **rede CANopen não é simulada** (ver R-01 e `KF002_erro_compilacao.md`) |
 | PR-4 | Direitos sobre o código do SL250905 | **[D]** o usuário declara autorização incondicional; **não há documento** no repositório. Registrar a fonte antes de distribuir |
 | PR-5 | Tecnologia de implementação | **[A]** Unity/C#, OPC UA e SQLite são *candidatas*, não decididas (CLAUDE.md) |
@@ -145,7 +188,7 @@ O aluno **deve aprender a configurar o CAN** (CM CAN, DB de configuração, NMT,
 | RF-CAN-01 | O ESA **deve** simular os **escravos CANopen** do AMR: 8 drives MOONS (TL1 a TL8), encoders TZBOT e sensor Götting HG G-19370ZC **[E]** (`03-drives-moons-eds.md`) | Cada nó responde a NMT, heartbeat, PDO e SDO conforme o perfil CiA 402 e o EDS | V1 (drives TL1 a TL4 e encoders BS1 a BS3 da fatia 1; demais FUT) |
 | RF-CAN-02 | O mapeamento de PDO usado **deve vir do projeto TIA** (FB14 `sys - MoonsBLDV`, FB5 `sys - CIA402`), **não** do padrão do EDS **[E]** | Mapa de PDO extraído do TIA; divergências do EDS listadas | V1 |
 | RF-CAN-03 | A **configuração errada** do aluno (ID de nó, baud rate, PDO ausente) **deve** produzir **sintoma observável** coerente: nó não responde, heartbeat perdido, drive não habilita | Cada erro de configuração do catálogo produz o sintoma esperado, repetível | V1 |
-| RF-CAN-04 | **Estratégia de entrega do CAN: [A]**. Opção 1: CM CAN com escravos simulados por trás **(inviável como imaginada: o PLCSIM V20 não simula a rede CANopen; só os bytes do módulo trafegam)**. Opção 2 (**plano B**): o ESA faz o papel dos drives **pelos endereços de I/O do módulo** (ex.: `%IB1/%IB2` e `%QB1/%QB2` no teste) e o aluno configura o CAN no TIA **sem ver a rede rodar**. A opção 2 é a que o teste sustenta; **o usuário ainda não decidiu** | Decisão registrada pelo usuário em `MARCOS.md` (M4b) **antes** de projetar a ponte CAN | V1 (decisão) |
+| RF-CAN-04 | **Estratégia de entrega do CAN:** o **drive virtual** (plano B, M4c) já existe e foi **validado por teste registrado** (4 drives TL1 a TL4, partida, velocidade, falhas, vigilância da ponte e controle de ângulo, 25 e 26/12/2026). **A decisão formal de adotar o plano B ainda não foi dada pelo usuário [A]**. Opção 1: CM CAN com escravos simulados por trás **(inviável como imaginada: o PLCSIM V20 não simula a rede CANopen; só os bytes do módulo trafegam)**. Opção 2 (**plano B**): o ESA faz o papel dos drives **pelos endereços de I/O do módulo** (ex.: `%IB1/%IB2` e `%QB1/%QB2` no teste) e o aluno configura o CAN no TIA **sem ver a rede rodar**. A opção 2 é a que o teste sustenta; **o usuário ainda não decidiu** | Decisão registrada pelo usuário em `MARCOS.md` (M4b) **antes** de projetar a ponte CAN | V1 (decisão) |
 | RF-CAN-05 | O ESA **deve** ter **três barramentos** (CAN 1: TL1 a TL4, Götting, BS1; CAN 2: TL5 a TL8 e encoders; CAN 3: folha 76, **sem conteúdo lido ainda**) **[E]** | Modelo de dados comporta 3 redes; CAN 3 marcado "a levantar" | V1 (modelo) |
 | RF-CAN-06 | **Deve** exibir diagnóstico CAN (estado NMT de cada nó, heartbeat, erros), espelhando a tela "status CAN" da IHM real **[E]** | Tela lista nós com estado e tempo desde o último heartbeat | V1 |
 | RF-CAN-07 | O ID de nó de cada drive **deve** vir do projeto TIA; **não** do PDF (chaves SW1 a SW5 sem valor legível) **[E]** | ID de cada nó rastreado ao hardware do TIA ou marcado "pendente" | V1 |
@@ -284,7 +327,7 @@ A v1 está aceita quando **todos** forem verdadeiros **[P]**:
 | ID | Risco | Impacto | Mitigação | Estado |
 |---|---|---|---|---|
 | R-01 | **A rede CANopen não é simulada no PLCSIM V20.** Teste de 25/12/2026 com `-KF002` (CPU 1505SP F V30.1, projeto de teste `Teste_CM_CAN`): download sem erros; bytes do módulo CM CAN passam **nos dois sentidos** (PLCSIM→TIA e TIA→PLCSIM). Isso prova o caminho da imagem de processo, **não** a comunicação CAN com drive, e os avisos de COB ID persistem **[E]**. A carga anterior no CPU V20.8 F tinha sido bloqueada por incompatibilidade de módulo simulado | A ponte CAN passa a ser por bytes de I/O; escravos CANopen não rodam "por trás" do módulo | Decidir o plano B (RF-CAN-04); mapear no TIA quais bytes são status, controle e PDO | **Parcialmente respondido; decisão aberta** |
-| R-02 | Aluno só tem PLCSIM V20, sem o Advanced | Ponte sem API do Advanced | Confirmar a edição; definir suporte mínimo | **Aberto** |
+| R-02 | Aluno só tem PLCSIM V20, sem o Advanced | Sem API de co-simulação; ponte não funciona | Ponte validada **só** com o Advanced V8.0 Upd1; decidir suporte mínimo para o aluno | **Aberto** (dúvida 5, §2.4.1) |
 | R-03 | **Licença dos blocos Siemens** (LSimoveC, ANS+, FB1515) e do código do cliente | Não poder repassar o projeto-modelo | Parecer; blocos didáticos próprios | **Aberto (jurídico)** |
 | R-04 | GLB pesado e sem hierarquia | Baixo desempenho; árvore de sistemas por regra, sujeita a erro | LOD, agrupamento, tabela de-para | Aberto |
 | R-05 | Projeto TIA aberto traz alterações de simulação | Extração errada de comportamento | Extrair do original | Aberto |
