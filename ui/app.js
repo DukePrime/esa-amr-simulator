@@ -2,7 +2,7 @@
 import { FaultKind } from '../src/drive/virtual-drive.js';
 import { CONFIG_FIELDS } from '../src/drive/config.js';
 import { Amr, FIELDS_AMR } from '../src/amr/amr.js';
-import { drawWheel, drawFloor } from './vehicle-view.js';
+import { drawTop, drawFloor } from './vehicle-view.js';
 import { createModuleView, createChassisView } from './view3d.js';
 import { lerGlb, baixarModeloLeve } from './modelo-glb.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
@@ -450,9 +450,9 @@ function renderVehicle() {
   const tr = mod.traction, st = mod.steering;
   const names = { traction: tr.name, steering: st.name };
   const angle = amr.steerAngleDeg(idx), speedM = amr.wheelSpeedMps(idx);
-  drawWheel($('cWheel').getContext('2d'), {
-    angleDeg: angle, rollRad: mod.rollAngle, speedMps: speedM, wheelDiameterM: amr.config.wheelDiameterM,
-    tractionState: tr.state, steeringState: st.state, tractionRpm: tr.outputs.velocityActual, names,
+  drawTop($('cWheel').getContext('2d'), {
+    cfg: amr.config,
+    modules: amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), speedMps: amr.wheelSpeedMps(i), state: m.traction.state })),
   });
   const mods = amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), rollRad: m.rollAngle }));
   drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip, pxPorMetro: zoomPiso });
