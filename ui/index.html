@@ -158,7 +158,7 @@
         <button id="resetPose" class="ghost" data-help="Leva o veículo de volta à origem do piso e apaga o rastro. Não mexe nos drives.">Voltar à origem</button>
         <div class="hint" id="vInfo"></div>
       </div>
-      <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>AMR visto de cima (CAD, transparente): ângulo e sentido de cada roda, frente para a direita</figcaption></figure>
+      <figure><canvas id="cWheel" width="360" height="460"></canvas><figcaption>AMR visto de cima (CAD, transparente): ângulo e sentido de cada roda, frente para cima</figcaption></figure>
       <figure class="piso"><canvas id="cFloor" width="640" height="330"></canvas><span class="zoom"><button type="button" id="zoomMenos" title="Afastar" aria-label="afastar">−</button><button type="button" id="zoomMais" title="Aproximar" aria-label="aproximar">+</button></span><figcaption>Piso: o veículo anda e curva conforme os drives (rastro em azul). Vista superior transparente gerada do CAD; rodas em destaque</figcaption></figure>
     </div>
     <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção são <b>estimados</b>; a distância entre módulos (1,47 m) foi lida do CAD.</div>

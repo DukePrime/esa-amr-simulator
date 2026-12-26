@@ -271,7 +271,7 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
         <button id="resetPose" class="ghost" data-help="Leva o veículo de volta à origem do piso e apaga o rastro. Não mexe nos drives.">Voltar à origem</button>
         <div class="hint" id="vInfo"></div>
       </div>
-      <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>AMR visto de cima (CAD, transparente): ângulo e sentido de cada roda, frente para a direita</figcaption></figure>
+      <figure><canvas id="cWheel" width="360" height="460"></canvas><figcaption>AMR visto de cima (CAD, transparente): ângulo e sentido de cada roda, frente para cima</figcaption></figure>
       <figure class="piso"><canvas id="cFloor" width="640" height="330"></canvas><span class="zoom"><button type="button" id="zoomMenos" title="Afastar" aria-label="afastar">−</button><button type="button" id="zoomMais" title="Aproximar" aria-label="aproximar">+</button></span><figcaption>Piso: o veículo anda e curva conforme os drives (rastro em azul). Vista superior transparente gerada do CAD; rodas em destaque</figcaption></figure>
     </div>
     <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção são <b>estimados</b>; a distância entre módulos (1,47 m) foi lida do CAD.</div>
@@ -1261,7 +1261,7 @@ function badge(ctx, x, y, text, color) {
 }
 
 // AMR visto de cima (imagem do CAD) com as rodas dos dois módulos em movimento. Origem = centro do veículo, frente = +x.
-function desenhaAmr(ctx, S, modules, cfg) {
+function desenhaAmr(ctx, S, modules, cfg, giro = 0) { // giro: rotação já aplicada ao contexto, para o número do módulo ficar em pé
   const half = cfg.moduleSpacingM / 2;
   if (amrTopo && amrTopo.complete && amrTopo.naturalWidth) {
     const { wM, hM, cxM, cyM } = AMR_TOPO;
@@ -1279,20 +1279,21 @@ function desenhaAmr(ctx, S, modules, cfg) {
     ctx.rotate(-(m.angleDeg * Math.PI) / 180);
     ctx.fillStyle = cor; ctx.beginPath(); ctx.roundRect(-comp / 2, -larg / 2, comp, larg, larg / 3); ctx.fill();
     ctx.restore();
-    ctx.fillStyle = '#e6edf5'; ctx.font = 'bold 12px "Segoe UI",sans-serif'; ctx.fillText(String(i + 1), x - 3, -comp * 0.72 - 5);
+    ctx.fillStyle = '#e6edf5'; ctx.font = 'bold 12px "Segoe UI",sans-serif'; ctx.save(); ctx.translate(x, 0); ctx.rotate(-giro); // número em pé, acima do aro (no referencial da tela)
+    ctx.fillText(String(i + 1), -3, -comp * 0.72 - 5); ctx.restore();
   });
 }
 
-/** Vista superior fixa (frente para a direita): ângulo e velocidade de cada módulo. */
+/** Vista superior fixa (frente para cima): ângulo e velocidade de cada módulo. */
 function drawTop(ctx, { modules, cfg }) {
   const { width: W, height: H } = ctx.canvas;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
-  const S = (W - 36) / AMR_TOPO.wM, cy = H / 2 - 22;
-  ctx.fillStyle = COLORS.line; ctx.font = '11px "Segoe UI",sans-serif'; ctx.textAlign = 'right';
-  ctx.fillText('frente do veículo →', W - 10, 16); ctx.textAlign = 'left';
-  ctx.save(); ctx.translate(W / 2, cy);
-  desenhaAmr(ctx, S, modules, cfg);
+  const S = (H - 100) / AMR_TOPO.wM, cy = (H - 100) / 2 + 24; // espaço em cima para o texto e embaixo para os valores
+  ctx.fillStyle = COLORS.line; ctx.font = '11px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('↑ frente do veículo', W / 2, 16); ctx.textAlign = 'left';
+  ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-Math.PI / 2);
+  desenhaAmr(ctx, S, modules, cfg, -Math.PI / 2);
   // seta de deslocamento de cada roda, no sentido em que ela empurra o veículo
   modules.forEach((m, i) => {
     const v = Math.max(-1, Math.min(1, m.speedMps / 0.5)) * 62;
