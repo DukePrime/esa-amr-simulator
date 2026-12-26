@@ -30,8 +30,8 @@ test('sem habilitar os drives o veículo não anda', () => {
 });
 
 test('reta: dois módulos à frente, sem arraste', () => {
-  const a = new Amr(); enableAll(a); drive(a, 600); run(a, 3);
-  const v = (600 / 10) * Math.PI * 0.2 / 60;
+  const a = new Amr(); enableAll(a); drive(a, 2700); run(a, 4);
+  const v = (2700 / AMR_CONFIG.tractionGearRatio) * Math.PI * AMR_CONFIG.wheelDiameterM / 60;
   assert.ok(Math.abs(a.velocity.vx - v) < 1e-3);
   assert.ok(a.pose.x > 1.5 && Math.abs(a.pose.y) < 1e-9 && Math.abs(a.pose.theta) < 1e-9);
   assert.ok(a.slip < 1e-6);
@@ -66,7 +66,7 @@ test('só o módulo 1 esterça: curva de triciclo e módulo 2 reto gera arraste 
 });
 
 test('falha em um drive de tração gera arraste e perde velocidade', () => {
-  const a = new Amr(); enableAll(a); drive(a, 600); run(a, 2);
+  const a = new Amr(); enableAll(a); drive(a, 2700); run(a, 2);
   a.drives.TL3.injectFault(FaultKind.DRIVE_FAULT); run(a, 2);
   assert.ok(a.slip > 0.1, `arraste=${a.slip}`);
   assert.ok(a.wheelSpeedMps(1) === 0 && a.wheelSpeedMps(0) > 0.5);
