@@ -46,6 +46,14 @@ Entradas (12 bytes): `StatusWord` Word (+0), `VelocityActualValue` DInt (+2), `E
 - Proposta anterior: 6 B por drive de cada lado, a partir de %QB1. Sugestão: adotar o **mesmo mapa do AMR real** no teste (bases 2000, 2016…), em vez do nosso.
 - Há **byte de gerenciamento** do Manager no endereço base (1999), não no 0.
 
+## 4b. Print do TIA (cópia do AMR) — CANopen Manager do -KF001.70, nó M1 (25/12/2026, enviado pelo usuário)
+
+![M1 no -KF001.70](img/16-tia-amr-kf001-70-m1-node.png)
+
+Lido no print (**C**, fonte: print do usuário): nós do -KF001.70 = M1, M2, M3, M4, ENC1, ENC2, ANT1 (disabled). M1: EDS fabricante "Shanghai AMP & Moons' Automation", produto "MDB CANopen Drive", revisão 0.0, ordem 0, versão do arquivo 0.0; **Node ID 2**; "Node is mandatory in the network" desmarcado; "No NMT / Layer 2 slave" desmarcado; **"Loose configuration" marcado**.
+
+Observações: (1) o Node ID real de M1 é **2**; os IDs 1–4 do nosso mapa eram provisórios e **não** servem como valor do AMR. (2) A relação M1–M4 ↔ TL1–TL4 continua **H** (ordem dos endereços); não aparece no print. (3) Baud rate (aba General do CANopen Manager), Node ID de M2–M4 e PDOs do M1 ainda pendentes.
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
 1. Baud rate da rede CAN de cada módulo (.70, .71).
