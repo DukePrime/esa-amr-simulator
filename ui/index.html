@@ -138,16 +138,16 @@
       <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>Roda ampliada do módulo do drive selecionado (frente para cima)</figcaption></figure>
       <figure><canvas id="cFloor" width="640" height="330"></canvas><figcaption>Piso: o veículo anda e curva conforme os drives (rastro em azul)</figcaption></figure>
     </div>
-    <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção e distância entre módulos são <b>estimados</b>.</div>
+    <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção são <b>estimados</b>; a distância entre módulos (1,47 m) foi lida do CAD.</div>
   </section>
 
   <section class="card wide" id="view3d">
-    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. Modelo simplificado feito de formas básicas, inspirado em um conjunto roda + motor de tração + motor de direção; não é o CAD real do AMR nem o GLB.">5 · Vista 3D <small>modelo simplificado · arraste para girar, roda do mouse aproxima</small></h2>
+    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
     <div class="v3row">
       <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso, com os dois módulos</figcaption></figure>
       <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
     </div>
-    <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label></div>
+    <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label> <label><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label></div>
     <div class="hint" id="v3msg">Comandos pelo quadro 4. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
   </section>
 

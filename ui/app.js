@@ -84,7 +84,8 @@ function setupModeloReal() {
   const aplicar = (buf, origem) => {
     try {
       const ok = view3.chassis.usarModelo(lerGlb(buf));
-      msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Rodas e direção animadas por hipótese de agrupamento; frente = +X do CAD (a confirmar).` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
+      view3.chassis.raioX($('v3raiox').checked);
+      msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Frente = lado da chapa frontal do CAD; marca amarela na roda é só para ver a rolagem.` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
     } catch (e) { msg.textContent = 'não foi possível ler o arquivo: ' + e.message; }
   };
   if (!view3) { msg.textContent = 'indisponível sem WebGL.'; return; }
@@ -92,6 +93,7 @@ function setupModeloReal() {
     if (buf) aplicar(buf, 'servido pela ponte');
     else msg.textContent = 'não encontrado automaticamente (abra pela ponte com amr-leve.glb na pasta, ou use o botão). Vista com modelo simplificado de caixas.';
   });
+  $('v3raiox').addEventListener('change', (e) => view3 && view3.chassis.raioX(e.target.checked));
   $('glbFile').addEventListener('change', (e) => {
     const f = e.target.files[0]; if (!f) return;
     f.arrayBuffer().then((b) => aplicar(b, f.name));

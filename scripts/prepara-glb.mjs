@@ -1,8 +1,8 @@
 // Gera o modelo 3D leve (ui/modelo/amr-leve.glb) a partir do GLB real do AMR (CAD exportado, ~70 MB).
 // Uso: node scripts/prepara-glb.mjs "<caminho do GLB real>" [saida.glb]
 // Requer (fora do package.json do projeto): npm i --no-save @gltf-transform/core meshoptimizer
-// O que faz: remove parafusos/arruelas, adesivos e o pedestal do carregador; separa os conjuntos que giram
-// com a direção (abaixo da placa-base de cada módulo) e o rotor da roda; simplifica as malhas; grava sem normais
+// O que faz: remove parafusos/arruelas, adesivos e o pedestal do carregador; separa o que gira com a direção
+// (a roda motriz TZ08) e a roda; simplifica as malhas; grava sem normais
 // (a vista usa sombreamento chapado). É uma HIPÓTESE de agrupamento: o CAD é plano, sem grupos de roda/direção.
 import { NodeIO } from '@gltf-transform/core';
 import { MeshoptSimplifier } from 'meshoptimizer';
@@ -42,15 +42,9 @@ for (const n of nos) {
 }
 console.log('malhas mantidas', mantidos.length, 'removidas', removidos);
 
-// ---- grupos de direção: tudo abaixo da placa-base (y < 281 mm) dentro de 260 mm do centro de cada módulo
+// ---- grupo de direção: só a roda motriz TZ08. Paralamas, barras e suportes em volta são fixos no chassi.
 const grupos = { Frente: [], Tras: [] };
-for (const { n, b } of mantidos) {
-  const cx = (b.lo[0] + b.hi[0]) / 2, cz = (b.lo[2] + b.hi[2]) / 2, cy = (b.lo[1] + b.hi[1]) / 2;
-  if (Math.abs(cz) < 260 && cy < 273 && b.hi[1] <= 281 && !/RODIZIO|BASE_TRAÇÃO_DIREÇÃO/.test(n.getName())) {
-    if (Math.abs(cx - MODULO_X) < 260) grupos.Frente.push(n);
-    else if (Math.abs(cx + MODULO_X) < 260) grupos.Tras.push(n);
-  }
-}
+for (const { n, b } of mantidos) if (n.getName().startsWith('TZ08')) grupos[b.lo[0] + b.hi[0] > 0 ? 'Frente' : 'Tras'].push(n);
 console.log('direção frente', grupos.Frente.length, 'trás', grupos.Tras.length);
 
 const raiz = doc.createNode('ESA_AMR'); cena.addChild(raiz);
@@ -62,17 +56,17 @@ for (const [nome, lista] of Object.entries(grupos)) {
   for (const n of lista) { const m = n.getWorldMatrix(); m[12] -= cx; g.addChild(n); n.setMatrix(m); }
 }
 
-// ---- separa o rotor da roda do TZ08 (componentes redondos e coaxiais em torno de local (21,18))
+// ---- separa a roda (Ø200 x 60 mm) do TZ08: faces do CAD a até 101 mm do eixo e dentro da largura da roda
+const EIXO = [21.7, 18.6], RAIO_MAX = 101, Z_RODA = [-25.5, 37]; // coordenadas locais do TZ08 (mm), medidas na malha
 function componentes(prim) {
   const P = prim.getAttribute('POSITION').getArray(), I = prim.getIndices().getArray(), cnt = prim.getAttribute('POSITION').getCount();
-  const mapa = new Map(), rep = new Int32Array(cnt);
-  for (let i = 0; i < cnt; i++) { const k = `${Math.round(P[3 * i] * 100)},${Math.round(P[3 * i + 1] * 100)},${Math.round(P[3 * i + 2] * 100)}`; if (!mapa.has(k)) mapa.set(k, i); rep[i] = mapa.get(k); }
+  const rep = new Int32Array(cnt).map((_, i) => i); // sem soldar: cada componente é uma face do CAD
   const pai = new Int32Array(cnt).map((_, i) => i); const achar = (a) => { while (pai[a] !== a) { pai[a] = pai[pai[a]]; a = pai[a]; } return a; };
   for (let t = 0; t < I.length; t += 3) { const a = achar(rep[I[t]]); pai[achar(rep[I[t + 1]])] = a; pai[achar(rep[I[t + 2]])] = a; }
   const cs = new Map();
   for (let t = 0; t < I.length; t += 3) {
-    const r = achar(rep[I[t]]); let c = cs.get(r); if (!c) { c = { tris: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }; cs.set(r, c); }
-    c.tris.push(t); for (let k = 0; k < 3; k++) { const v = I[t + k]; for (let d = 0; d < 3; d++) { c.lo[d] = Math.min(c.lo[d], P[3 * v + d]); c.hi[d] = Math.max(c.hi[d], P[3 * v + d]); } }
+    const r = achar(rep[I[t]]); let c = cs.get(r); if (!c) { c = { tris: [], r: 0, lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }; cs.set(r, c); }
+    c.tris.push(t); for (let k = 0; k < 3; k++) { const v = I[t + k]; c.r = Math.max(c.r, Math.hypot(P[3 * v] - EIXO[0], P[3 * v + 1] - EIXO[1])); for (let d = 0; d < 3; d++) { c.lo[d] = Math.min(c.lo[d], P[3 * v + d]); c.hi[d] = Math.max(c.hi[d], P[3 * v + d]); } }
   }
   return [...cs.values()];
 }
@@ -82,9 +76,9 @@ for (const [nome, g] of Object.entries(gDir)) {
   if (!tz) { console.warn('TZ08 não achado em', nome); continue; }
   const prim = tz.getMesh().listPrimitives()[0];
   const cs = componentes(prim);
-  const sel = cs.filter((c) => { const sx = c.hi[0] - c.lo[0], sy = c.hi[1] - c.lo[1]; const ex = (c.lo[0] + c.hi[0]) / 2, ey = (c.lo[1] + c.hi[1]) / 2; return Math.abs(sx - sy) < 8 && sx > 60 && Math.hypot(ex - 21, ey - 18.3) < 3.5; });
-  console.log(nome, 'rotor: componentes', sel.length, 'de', cs.length, 'triângulos', sel.reduce((s, c) => s + c.tris.length, 0));
-  const piv = [21.7, 18.5, 0];
+  const sel = cs.filter((c) => c.r <= RAIO_MAX && c.lo[2] >= Z_RODA[0] && c.hi[2] <= Z_RODA[1]);
+  console.log(nome, 'roda: faces', sel.length, 'de', cs.length, 'triângulos', sel.reduce((s, c) => s + c.tris.length, 0));
+  const piv = [...EIXO, 0];
   const P = prim.getAttribute('POSITION').getArray(), I = prim.getIndices().getArray(); const mat = prim.getMaterial();
   const emRotor = new Set(); for (const c of sel) for (const t of c.tris) emRotor.add(t);
   const faz = (pred, deslocar) => {

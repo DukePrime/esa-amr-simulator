@@ -207,16 +207,16 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
       <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>Roda ampliada do módulo do drive selecionado (frente para cima)</figcaption></figure>
       <figure><canvas id="cFloor" width="640" height="330"></canvas><figcaption>Piso: o veículo anda e curva conforme os drives (rastro em azul)</figcaption></figure>
     </div>
-    <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção e distância entre módulos são <b>estimados</b>.</div>
+    <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção são <b>estimados</b>; a distância entre módulos (1,47 m) foi lida do CAD.</div>
   </section>
 
   <section class="card wide" id="view3d">
-    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. Modelo simplificado feito de formas básicas, inspirado em um conjunto roda + motor de tração + motor de direção; não é o CAD real do AMR nem o GLB.">5 · Vista 3D <small>modelo simplificado · arraste para girar, roda do mouse aproxima</small></h2>
+    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
     <div class="v3row">
       <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso, com os dois módulos</figcaption></figure>
       <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
     </div>
-    <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label></div>
+    <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label> <label><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label></div>
     <div class="hint" id="v3msg">Comandos pelo quadro 4. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
   </section>
 
@@ -1417,7 +1417,7 @@ function orbitable(canvas, state) {
   canvas.addEventListener('pointermove', (e) => {
     if (!drag) return;
     state.az -= (e.clientX - drag.x) * 0.008;
-    state.el = Math.max(0.08, Math.min(1.5, state.el + (e.clientY - drag.y) * 0.006));
+    state.el = Math.max(state.elMin ?? 0.08, Math.min(1.5, state.el + (e.clientY - drag.y) * 0.006));
     drag = { x: e.clientX, y: e.clientY };
   });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); state.dist = Math.max(state.min, Math.min(state.max, state.dist * (1 + Math.sign(e.deltaY) * 0.1))); }, { passive: false });
@@ -1531,7 +1531,7 @@ function createChassisView(canvas, overlay) {
   const tmpC = new THREE.Vector3();
   const qz = new THREE.Quaternion(), eixoZ = new THREE.Vector3(0, 0, 1);
   return {
-    /** Troca o chassi de caixas pelo modelo real (grupo lido de amr-leve.glb, em mm). Frente = +X do CAD (hipótese). */
+    /** Troca o chassi de caixas pelo modelo real (grupo lido de amr-leve.glb, em mm). Frente = +X do CAD (lado da CHAPA_FRONTAL). */
     usarModelo(grupo) {
       if (real) vehicle.remove(real.root);
       grupo.scale.setScalar(0.001);
@@ -1539,8 +1539,28 @@ function createChassisView(canvas, overlay) {
       const pega = (n) => grupo.getObjectByName(n);
       real = { root, dir: [pega('ESA_Direcao_Frente'), pega('ESA_Direcao_Tras')], roda: [pega('ESA_Roda_Frente'), pega('ESA_Roda_Tras')] };
       real.rodaQ0 = real.roda.map((r) => r && r.quaternion.clone());
-      body.visible = false; orbit.dist = 4.8; orbit.min = 1.5; orbit.max = 14; orbit.el = 0.35;
+      body.visible = false; orbit.dist = 4.8; orbit.min = 1.5; orbit.max = 14; orbit.el = 0.35; orbit.elMin = -1.4; // permite olhar por baixo
+      const girando = new Set();
+      real.dir.forEach((g) => g && g.traverse((o) => girando.add(o)));
+      real.corpo = [];
+      grupo.traverse((o) => { if (o.isMesh && !girando.has(o)) { o.material = o.material.clone(); real.corpo.push({ m: o.material, op: o.material.opacity, tr: o.material.transparent }); } });
+      real.destaque = [];
+      real.dir.forEach((g, i) => g && g.traverse((o) => { // cores de destaque (não são do CAD) só na vista transparente
+        if (!o.isMesh) return;
+        o.material = o.material.clone();
+        real.destaque.push({ m: o.material, cor: o.material.color.getHex(), alvo: o.parent === real.roda[i] ? 0xff8a1f : C.blue });
+      }));
+      real.roda.forEach((r) => { // marca amarela (não existe no CAD) para enxergar a rolagem da roda lisa
+        if (!r) return;
+        const marca = new THREE.Mesh(new THREE.BoxGeometry(45, 14, 64), mat(C.yellow)); marca.position.set(80, 0, 5.7); r.add(marca);
+      });
       return real.dir.every(Boolean) && real.roda.every(Boolean);
+    },
+    /** Deixa o corpo do modelo real quase transparente para ver rodas e direção. */
+    raioX(ligado) {
+      if (!real) return;
+      for (const d of real.destaque) d.m.color.setHex(ligado ? d.alvo : d.cor);
+      for (const c of real.corpo) { c.m.transparent = ligado || c.tr; c.m.opacity = ligado ? 0.02 : c.op; c.m.depthWrite = !ligado; c.m.needsUpdate = true; }
     },
     render({ pose, modules, cfg, trail }) {
       const key = [cfg.moduleSpacingM, cfg.bodyLengthM, cfg.bodyWidthM].join();
@@ -1649,7 +1669,8 @@ function setupModeloReal() {
   const aplicar = (buf, origem) => {
     try {
       const ok = view3.chassis.usarModelo(lerGlb(buf));
-      msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Rodas e direção animadas por hipótese de agrupamento; frente = +X do CAD (a confirmar).` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
+      view3.chassis.raioX($('v3raiox').checked);
+      msg.textContent = ok ? `carregado (${origem}, ${(buf.byteLength / 1048576).toFixed(1)} MB). Frente = lado da chapa frontal do CAD; marca amarela na roda é só para ver a rolagem.` : `carregado (${origem}), mas sem os grupos de direção/roda esperados.`;
     } catch (e) { msg.textContent = 'não foi possível ler o arquivo: ' + e.message; }
   };
   if (!view3) { msg.textContent = 'indisponível sem WebGL.'; return; }
@@ -1657,6 +1678,7 @@ function setupModeloReal() {
     if (buf) aplicar(buf, 'servido pela ponte');
     else msg.textContent = 'não encontrado automaticamente (abra pela ponte com amr-leve.glb na pasta, ou use o botão). Vista com modelo simplificado de caixas.';
   });
+  $('v3raiox').addEventListener('change', (e) => view3 && view3.chassis.raioX(e.target.checked));
   $('glbFile').addEventListener('change', (e) => {
     const f = e.target.files[0]; if (!f) return;
     f.arrayBuffer().then((b) => aplicar(b, f.name));
