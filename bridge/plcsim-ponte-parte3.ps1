@@ -56,7 +56,7 @@ function Read-Outputs() {
 }
 
 # ---- Painel de operação do SIMULADOR (v4c): lê/escreve comandos na DB_Drives_Real (só AMR_Test). O PLC continua no comando. ----
-function PTag($d, $n, $q) { $db = if ($d -lt 0) { 'DB_Movimento_Cmd' } else { 'DB_Drives_Real' }; $nm = if ($d -gt 0) { "TL${d}_$n" } else { $n }; if ($q) { "`"$db`".$nm" } else { "$db.$nm" } }
+function PTag($d, $n, $q) { $d = [int]$d; $db = if ($d -lt 0) { 'DB_Movimento_Cmd' } else { 'DB_Drives_Real' }; $nm = if ($d -gt 0) { "TL${d}_$n" } else { $n }; if ($q) { "`"$db`".$nm" } else { "$db.$nm" } }
 # Depois de reiniciar o PC ou baixar o programa, a lista de tags da instância fica vazia (erro NotUpToDate).
 # UpdateTagList só LÊ os símbolos do programa carregado; não muda o estado da CPU.
 function Update-Tags { try { $inst.UpdateTagList() } catch { $inst.UpdateTagList([Siemens.Simatic.Simulation.Runtime.ETagListDetails]::IOMDB, $true) } }
