@@ -87,7 +87,7 @@ try {
   $listener.Prefixes.Add("http://127.0.0.1:$Port/")
   $listener.Start()
   Write-Host "Escutando em http://127.0.0.1:$Port/ (somente esta máquina)."
-  Write-Host "Abra dist\drive-virtual.html do disco, clique em 'Conectar ao PLC' no painel da ponte." -ForegroundColor Green
+  Write-Host "Abra http://127.0.0.1:$Port/ no navegador (a ponte entrega a página) e clique em 'Conectar ao PLC'." -ForegroundColor Green
 
   $pending = $listener.GetContextAsync()
   $linked = $false
@@ -112,6 +112,17 @@ try {
           $ctx.Response.AddHeader('Access-Control-Allow-Headers', 'content-type')
           $ctx.Response.AddHeader('Access-Control-Allow-Private-Network', 'true')
           $ctx.Response.Close()
+        }
+        elseif (($path -eq '/' -or $path -eq '/drive-virtual.html') -and $ctx.Request.HttpMethod -eq 'GET') {
+          # Serve a página a partir da própria ponte: mesma origem, sem pedir permissão de rede local ao navegador.
+          $htmlFile = Join-Path $PSScriptRoot 'drive-virtual.html'
+          if (Test-Path $htmlFile) {
+            $bytes = [System.IO.File]::ReadAllBytes($htmlFile)
+            $ctx.Response.StatusCode = 200
+            $ctx.Response.ContentType = 'text/html; charset=utf-8'
+            $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+            $ctx.Response.Close()
+          } else { Send-Json $ctx 404 @{ error = 'drive-virtual.html não está na pasta da ponte' } $origin }
         }
         elseif ($path -eq '/status' -and $ctx.Request.HttpMethod -eq 'GET') {
           Send-Json $ctx 200 @{ ok = $true; instance = $inst.Name; plc = "$($inst.OperatingState)" } $origin
