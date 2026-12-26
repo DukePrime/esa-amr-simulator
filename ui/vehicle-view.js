@@ -1,10 +1,12 @@
 // Desenhos 2D (vista de cima) do módulo de tração e direção. DESENHO SIMPLIFICADO:
 // não é o modelo 3D real do AMR nem do drive MOONS.
 
-import { AMR_TOPO } from './amr-topo.js';
+import { AMR_TOPO, MODULO_TOPO } from './amr-topo.js';
 
 // vista superior transparente, gerada do CAD (scripts/gera-vista-superior.mjs)
 const amrTopo = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: AMR_TOPO.src });
+
+const moduloTopo = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: MODULO_TOPO.src });
 
 const COLORS = { bg: '#0e141b', grid: '#1d2836', body: '#243146', line: '#8fa1b5', wheel: '#33455f', tread: '#52688a', blue: '#4da3ff', green: '#3ddc84', red: '#ff5c5c', amber: '#f5b942' };
 const stateColor = (s) => (s === 'OPERATION_ENABLED' ? COLORS.green : s === 'FAULT' ? COLORS.red : s === 'QUICK_STOP_ACTIVE' ? COLORS.amber : COLORS.line);
@@ -23,13 +25,13 @@ export function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tr
   const { width: W, height: H } = ctx.canvas;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, W, H);
-  const cx = W / 2, cy = H / 2 + 6;
-  const pxPerM = 560; // ampliação só para ver a roda
-  const len = wheelDiameterM * pxPerM, wid = 0.08 * pxPerM;
+  const cx = W / 2, cy = H / 2 - 18;
+  const lado = 262, pxPerM = lado / MODULO_TOPO.ladoM; // módulo do CAD visto de cima
+  const len = wheelDiameterM * pxPerM, wid = 0.058 * pxPerM;
 
   // referência fixa do veículo (frente = para cima)
   ctx.strokeStyle = COLORS.line; ctx.setLineDash([6, 5]); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(cx, cy + len); ctx.lineTo(cx, cy - len - 30); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(cx, cy + lado / 2 + 6); ctx.lineTo(cx, 20); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = COLORS.line; ctx.font = '11px "Segoe UI",sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('frente do veículo', cx, 14); ctx.textAlign = 'left';
 
@@ -37,15 +39,16 @@ export function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tr
   const a = (angleDeg * Math.PI) / 180;
   if (Math.abs(a) > 0.01) {
     ctx.strokeStyle = COLORS.blue; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, len * 0.75, -Math.PI / 2, -Math.PI / 2 - a, a > 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, lado * 0.43, -Math.PI / 2, -Math.PI / 2 - a, a > 0); ctx.stroke();
   }
 
   // roda
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(-a);
-  ctx.fillStyle = COLORS.wheel; ctx.strokeStyle = stateColor(tractionState); ctx.lineWidth = 2.5;
+  if (moduloTopo && moduloTopo.complete && moduloTopo.naturalWidth) ctx.drawImage(moduloTopo, -lado / 2, -lado / 2, lado, lado);
+  ctx.fillStyle = 'rgba(51,69,95,0.55)'; ctx.strokeStyle = stateColor(tractionState); ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.roundRect(-wid / 2, -len / 2, wid, len, 8); ctx.fill(); ctx.stroke();
   ctx.save(); ctx.beginPath(); ctx.roundRect(-wid / 2, -len / 2, wid, len, 8); ctx.clip();
-  const gap = 18, off = (((rollRad * (len / 2)) % gap) + gap) % gap; // sentido de rolagem para frente = para cima
+  const gap = 14, off = (((rollRad * (len / 2)) % gap) + gap) % gap; // sentido de rolagem para frente = para cima
   ctx.strokeStyle = COLORS.tread; ctx.lineWidth = 3;
   for (let y = len / 2 + gap; y > -len / 2 - gap; y -= gap) { const yy = y - off; ctx.beginPath(); ctx.moveTo(-wid / 2, yy); ctx.lineTo(wid / 2, yy); ctx.stroke(); }
   ctx.restore();
@@ -61,7 +64,7 @@ export function drawWheel(ctx, { angleDeg, rollRad, speedMps, wheelDiameterM, tr
 
   // eixo de giro
   ctx.fillStyle = '#0b1118'; ctx.strokeStyle = stateColor(steeringState); ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 7); ctx.fill(); ctx.stroke();
 
   badge(ctx, 10, H - 64, `Direção (${names.steering}): ${angleDeg.toFixed(1)}°`, stateColor(steeringState));
   badge(ctx, 10, H - 34, `Tração (${names.traction}): ${tractionRpm} rpm · ${speedMps.toFixed(2)} m/s`, stateColor(tractionState));
