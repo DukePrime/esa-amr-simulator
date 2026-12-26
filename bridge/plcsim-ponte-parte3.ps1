@@ -161,6 +161,8 @@ try {
   Write-Host "Instância $($inst.Name): $($inst.OperatingState)"
   if ("$($inst.OperatingState)" -ne 'Run') { Write-Host "AVISO: a CPU não está em RUN." -ForegroundColor Yellow }
 
+  try { Update-Tags; Write-Host "Lista de tags do programa atualizada." }
+  catch { Write-Host "AVISO: não atualizei a lista de tags: $($_.Exception.Message)" -ForegroundColor Yellow }
   Write-Inputs $zeros   # começa dizendo "sem resposta" até a página conectar
   $listener = New-Object System.Net.HttpListener
   $listener.Prefixes.Add("http://127.0.0.1:$Port/")
