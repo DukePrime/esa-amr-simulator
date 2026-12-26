@@ -66,6 +66,12 @@ Lido no print (**C**, fonte: print do usuário): M1 envia heartbeat a cada **100
 
 Lido no print (**C**, fonte: print do usuário): M2 usa o mesmo EDS "MDB CANopen Drive" (Moons); **Node ID 3**; "mandatory", "No NMT / Layer 2 slave" e "Disable this node temporarily" desmarcados; "Loose configuration" marcado. Até aqui: Manager = 1, M1 = 2, M2 = 3 (M3 e M4 pendentes; sequência 4 e 5 é **H**).
 
+## 4e. Print do TIA — nó M3 (-KF001.70), 26/12/2026
+
+![M3 no -KF001.70](img/19-tia-amr-kf001-70-m3-node.png)
+
+Lido no print (**C**, fonte: print do usuário): M3 usa o mesmo EDS (Moons "MDB CANopen Drive"); **Node ID 4**; "mandatory" e "No NMT / Layer 2 slave" desmarcados; "Loose configuration" marcado. Até aqui: Manager = 1, M1 = 2, M2 = 3, M3 = 4 (M4 pendente; 5 é **H**).
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
 1. Baud rate da rede CAN de cada módulo (.70, .71).
