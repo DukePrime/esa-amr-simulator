@@ -94,3 +94,18 @@ test('exchangeAll com encoders: manda 56 B (48 dos drives + 8 dos encoders); sem
   await link.exchangeAll(ds);
   assert.equal(sent[1].i.length, 48);
 });
+
+test('"Usar esta página": manda take uma vez; quem estava conectada e leva 409 se desconecta e não reconecta', async () => {
+  const amr = new Amr(); const ds = drivesOf(amr);
+  const bodies = []; let status = 200;
+  const link = new PlcLink({ fetchFn: async (u, o) => { bodies.push(JSON.parse(o.body)); return { ok: status === 200, status, json: async () => ({ q: new Array(Q_TOTAL).fill(0) }) }; } });
+  link.takeOver();
+  await link.exchangeAll(ds);
+  await link.exchangeAll(ds);
+  assert.equal(bodies[0].take, true); assert.equal(bodies[1].take, undefined);
+  status = 409;
+  assert.equal(await link.exchangeAll(ds), false);
+  assert.equal(link.enabled, false);
+  assert.match(link.state.error, /assumiu/);
+  const n = bodies.length; await link.exchangeAll(ds); assert.equal(bodies.length, n); // desligada: não tenta de novo
+});

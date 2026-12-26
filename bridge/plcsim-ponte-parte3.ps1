@@ -141,9 +141,10 @@ try {
           $ib = @($msg.i)
           # Página única: outra página só assume se a anterior ficou 3 s sem falar (evita dois conjuntos de drives virtuais).
           $pageId = [string]$msg.id
-          if ($script:activeId -and $pageId -ne $script:activeId -and ((Get-Date) - $lastPost).TotalMilliseconds -lt $TimeoutMs) {
+          if ($script:activeId -and $pageId -ne $script:activeId -and ((Get-Date) - $lastPost).TotalMilliseconds -lt $TimeoutMs -and ($msg.take -ne $true)) {
             Send-Json $ctx 409 @{ error = 'outra página já está conectada à ponte; feche-a antes' } $origin; continue
           }
+          if ($script:activeId -and $pageId -ne $script:activeId) { Write-Host '  Outra página assumiu a ponte (Usar esta página).' -ForegroundColor Yellow }
           $script:activeId = $pageId
           if (($ib.Count -ne 48) -and ($ib.Count -ne 56)) { Send-Json $ctx 400 @{ error = 'esperava 48 ou 56 bytes em i' } $origin; continue }
           Write-Inputs $ib

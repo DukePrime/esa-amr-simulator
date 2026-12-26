@@ -35,6 +35,9 @@ export class PlcLink {
 
   enable() { this.enabled = true; this.state.error = ''; }
 
+  /** "Usar esta página": na próxima troca, assume a ponte mesmo com outra página conectada (a outra é desconectada e NÃO reconecta sozinha). */
+  takeOver() { this.takeNext = true; this.enable(); }
+
   disable() {
     this.enabled = false;
     this.state = { ...this.state, connected: false };
@@ -89,10 +92,18 @@ export class PlcLink {
       for (let i = 0; i < DRIVES; i++) ib.push(...packInputs(drives[i]));
       if (encAngles) ib.push(...packEncoders(encAngles[0], encAngles[1]));
       const res = await this.fetchFn(`${this.url}/io4`, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib, id: this.id }), signal: ctrl.signal,
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib, id: this.id, ...(this.takeNext ? { take: true } : {}) }), signal: ctrl.signal,
       });
-      if (res.status === 409) throw new Error('outra página já está conectada à ponte; feche-a antes');
+      if (res.status === 409) {
+        if (this.state.connected) { // estava conectada e perdeu a ponte: outra página assumiu; não reconecta sozinha
+          this.enabled = false;
+          this.state = { ...this.state, connected: false, error: 'outra página assumiu a ponte; esta foi desconectada' };
+          return false;
+        }
+        throw new Error('outra página já está conectada à ponte; use "Usar esta página" ou feche a outra');
+      }
       if (!res.ok) throw new Error(`ponte respondeu ${res.status}`);
+      this.takeNext = false;
       const j = await res.json();
       if (j.q && !Array.isArray(j.q) && Array.isArray(j.q.value)) j.q = j.q.value; // PowerShell 5.1 pode embrulhar o vetor
       if (!Array.isArray(j.q) || j.q.length < Q_TOTAL) throw new Error('resposta da ponte sem os 64 bytes de saída');

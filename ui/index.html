@@ -75,6 +75,7 @@
   <section class="card" id="link">
     <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
     <div class="row">
+      <button id="takeBtn" hidden data-help="Assume a ponte mesmo com outra página conectada: a outra é desconectada e não reconecta sozinha. Use quando aparecer «outra página conectada».">Usar esta página</button>
       <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte3.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
     </div>
     <div class="grid">

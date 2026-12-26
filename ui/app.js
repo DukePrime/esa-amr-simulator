@@ -45,16 +45,18 @@ function renderLink() {
   const st = link.state;
   const pill = $('linkPill');
   const on = link.enabled;
-  const outra = on && !st.connected && /outra página/.test(st.error || '');
+  const outra = on && !st.connected && /outra página já/.test(st.error || '');
   pill.textContent = !on ? 'desligada' : st.connected ? `conectada · ${st.instance || 'PLC'} ${st.plcState}` : outra ? 'outra página conectada' : 'sem ponte';
   pill.className = 'pill ' + (!on ? 'warn' : st.connected ? 'ok' : outra ? 'warn' : 'bad');
   $('linkBtn').textContent = on ? 'Desconectar do PLC' : 'Conectar ao PLC';
+  const perdida = !on && /assumiu/.test(st.error || '');
+  $('takeBtn').hidden = !(outra || perdida);
   const h = (n) => n.toString(16).toUpperCase().padStart(2, '0');
   const k = Object.keys(amr.drives).indexOf(selectedKey);
   const hx = (arr) => arr.map(h).join(' ');
   $('lkQb').textContent = st.connected && st.q && k >= 0 ? `${selectedKey}: ${hx(st.q.slice(k * 16, k * 16 + 16))}` : '—';
   $('lkIb').textContent = st.connected && st.ib && k >= 0 ? `${selectedKey}: ${hx(st.ib.slice(k * 12, k * 12 + 12))}` : '—';
-  $('linkMsg').textContent = outra ? 'Outra página (aba ou navegador) já está conectada à ponte: feche-a e depois desconecte/conecte aqui. Só uma página pode comandar os drives virtuais.' : on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte3.bat e abra esta página do disco.` : 'Mapa real do AMR no módulo de teste: o PLC comanda os 4 drives (TL1–TL4 = M1–M4): controlword, velocidade em pulsos/s, modo e rampas; corrente e temperatura vão como 0 (não simulados).';
+  $('linkMsg').textContent = outra ? 'Outra página (aba ou navegador) já está conectada à ponte. Clique em "Usar esta página" para assumir (a outra é desconectada) ou feche a outra. Só uma página pode comandar os drives virtuais.' : !on && /assumiu/.test(st.error || '') ? 'Outra página assumiu a ponte e esta foi desconectada. Clique em "Usar esta página" para voltar a comandar daqui.' : on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte3.bat e abra esta página do disco.` : 'Mapa real do AMR no módulo de teste: o PLC comanda os 4 drives (TL1–TL4 = M1–M4): controlword, velocidade em pulsos/s, modo e rampas; corrente e temperatura vão como 0 (não simulados).';
 }
 
 function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }
@@ -261,6 +263,7 @@ function init() {
   setupHelp();
   selectDrive('TL1');
   ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
+  $('takeBtn').addEventListener('click', () => { link.takeOver(); renderLink(); });
   $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
   ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives), [amr.steerAngleDeg(0), amr.steerAngleDeg(1)]); if (link.enabled) syncControls(false); renderLink(); });
   render();
