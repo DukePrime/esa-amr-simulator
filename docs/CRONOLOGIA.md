@@ -109,6 +109,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 14:27 (Brasília) | Fins de curso de ±90° com erro 6 (programa v5) baixado e testado pelo usuário | Usuário, depois da carga, do reinício da ponte e do botão Testar fim de curso: "esta funcionando corretamente" (sem detalhar o que viu) | Validado (usuário) |
 | 26/12/2026 14:30 (Brasília) | Merge do PR 9 e início da etapa "mover o AMR inteiro" | Usuário: "sim para 1 e 2" (1: merge; 2: mover o AMR em linha reta, curva e caranguejo com um comando único, com limite de velocidade maior) | Validado (usuário) |
 | 26/12/2026 14:34 (Brasília) | Mover o AMR inteiro (programa v6) | Usuário: "prossiga". Lidos do AMR real (só leitura, `Parameters`): pivôs ±735 mm, modo manual 500/350/25, direção 128 e ganho 2,5 (unidades presumidas). Comando vXYA no PLC (reta, caranguejo, curva), limite ±90°, painel até 0,5 m/s. `npm test` 62/62 e conferência numérica da cinemática no simulador; SCL ainda a compilar e baixar. Instrução 12 | Em revisão |
+| 26/12/2026 14:36 (Brasília) | Decisão: lógica original do AMR é o padrão | Usuário: "Podemos copiar os blocos é nossa referencia de programação é obrigatório esse padrão. Poderá haver erros pequenos que vamos arrumar se preciso." Blocos ficam só no PC. A cinemática própria do v6 não será carregada; avaliação e cópia dos blocos originais em andamento | Validado (decisão) |
 
 ## Estado em 24/12/2026
 

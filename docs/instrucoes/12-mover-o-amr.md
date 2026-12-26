@@ -1,6 +1,6 @@
 # 12 — Mover o AMR inteiro: reta, caranguejo e curva (programa v6)
 
-Status: **Em revisão**.
+Status: **Em revisão — não carregar no PLC.** Em 26/12/2026 o usuário definiu a lógica original do AMR como padrão obrigatório; a cinemática própria abaixo será substituída pelos blocos originais.
 
 ## Como comandar (Painel de operação → "Mover o AMR")
 Primeiro **Ligar**. Depois:
