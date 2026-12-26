@@ -94,11 +94,12 @@
       </div>
       <div class="sub">
         <h3>Comandos</h3>
-        <div class="pilha">
+        <div class="pnbtns">
           <button id="pnLigar" class="primary" data-help="Liga os 4 drives (partida 0006, 0007, 000F). Não gira a direção: o ângulo pedido passa a ser o ângulo atual.">Ligar</button>
           <button id="pnParar" data-help="Zera as velocidades e desliga os 4 drives (controlword 0000).">Parar</button>
           <button id="pnReconhecer" class="ghost" data-help="Reconhece a falha (reset 0080) e tira o PLC do estado de erro. Depois, clique em Ligar.">Reconhecer falha</button>
           <button id="pnFimCurso" class="ghost" data-help="Ensaio didático: gira a direção dianteira (TL2) para a esquerda até passar de 90°. O PLC (programa v5) deve parar os 4 drives com erro 6. Leva cerca de 10 segundos.">Testar fim de curso</button>
+          <button id="mvZero">Zerar movimento</button>
         </div>
         <h3>Valores por módulo</h3>
         <div class="pilha">
@@ -111,7 +112,6 @@
           <span class="campo">Frente/trás <span class="num"><button type="button" data-alvo="mvX" data-dir="-1" aria-label="diminuir">−</button><input id="mvX" type="number" min="-0.5" max="0.5" step="any" data-passo="0.05" value="0"><button type="button" data-alvo="mvX" data-dir="1" aria-label="aumentar">+</button> m/s</span></span>
           <span class="campo">Lado (esquerda +) <span class="num"><button type="button" data-alvo="mvY" data-dir="-1" aria-label="diminuir">−</button><input id="mvY" type="number" min="-0.35" max="0.35" step="any" data-passo="0.05" value="0"><button type="button" data-alvo="mvY" data-dir="1" aria-label="aumentar">+</button> m/s</span></span>
           <span class="campo">Giro (esquerda +) <span class="num"><button type="button" data-alvo="mvA" data-dir="-1" aria-label="diminuir">−</button><input id="mvA" type="number" min="-25" max="25" step="any" data-passo="1" value="0"><button type="button" data-alvo="mvA" data-dir="1" aria-label="aumentar">+</button> °/s</span></span>
-          <button id="mvZero">Zerar movimento</button>
         </div>
       </div>
     </div>

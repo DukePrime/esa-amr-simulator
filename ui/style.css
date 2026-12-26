@@ -76,7 +76,7 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 .num input{width:6.5em;text-align:right;padding:5px 6px}
 
 /* Painel de operação: dois quadros (status e comandos), itens um abaixo do outro */
-.pncols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:8px}
+.pncols{display:grid;grid-template-columns:2fr 3fr;gap:12px;align-items:start;margin-bottom:8px}
 .sub{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .sub h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}
 .pilha{display:flex;flex-direction:column;gap:8px}
@@ -84,3 +84,7 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 .pilha .campo{display:grid;grid-template-columns:minmax(0,1fr) 14.5em 18px;align-items:center;gap:6px}
 .pilha .num{flex-wrap:nowrap}
 @media(max-width:1000px){.pncols{grid-template-columns:1fr}}
+.pnbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pnbtns button{padding:5px 4px;font-size:11.5px;line-height:1.25;margin:0}
+.pnbtns+h3{margin-top:14px}
+@media(max-width:600px){.pnbtns{grid-template-columns:repeat(3,minmax(0,1fr))}}
