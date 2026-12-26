@@ -55,3 +55,11 @@ test('exchangeAll: resposta curta da ponte vira erro sem lançar', async () => {
   assert.equal(await link.exchangeAll(ds), false);
   assert.match(link.state.error, /64 bytes/);
 });
+
+test('exchangeAll: aceita o vetor embrulhado {value,Count} do PowerShell 5.1', async () => {
+  const ds = drivesOf(new Amr());
+  const q = new Array(64).fill(0);
+  const link = new PlcLink({ fetchFn: async () => ({ ok: true, json: async () => ({ q: { value: q, Count: 64 }, plc: 'Run' }) }) });
+  link.enable();
+  assert.equal(await link.exchangeAll(ds), true);
+});

@@ -46,7 +46,7 @@ function Write-Inputs($bytes) {
 function Read-Outputs() {
   $q = New-Object 'int[]' 64
   for ($k = 0; $k -lt 64; $k++) { $q[$k] = [int]$inst.OutputArea.ReadByte([uint32](1 + $k)) }
-  return ,$q
+  return $q
 }
 $zeros = @(0) * 48
 
@@ -133,7 +133,7 @@ try {
           $ib = @($msg.i)
           if ($ib.Count -ne 48) { Send-Json $ctx 400 @{ error = 'esperava 48 bytes em i' } $origin; continue }
           Write-Inputs $ib
-          $q = Read-Outputs
+          $q = @(Read-Outputs | ForEach-Object { [int]$_ })   # vetor simples (evita o JSON {value,Count} do PowerShell 5.1)
           $lastPost = Get-Date
           if (-not $linked) { $linked = $true; Write-Host "  Página conectada." -ForegroundColor Green }
           Send-Json $ctx 200 @{ q = $q; plc = "$($inst.OperatingState)"; instance = $inst.Name } $origin

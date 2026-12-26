@@ -90,6 +90,7 @@ export class PlcLink {
       });
       if (!res.ok) throw new Error(`ponte respondeu ${res.status}`);
       const j = await res.json();
+      if (j.q && !Array.isArray(j.q) && Array.isArray(j.q.value)) j.q = j.q.value; // PowerShell 5.1 pode embrulhar o vetor
       if (!Array.isArray(j.q) || j.q.length < Q_TOTAL) throw new Error('resposta da ponte sem os 64 bytes de saída');
       const parsed = [];
       for (let i = 0; i < DRIVES; i++) { const p = parseOutputs(j.q, i); parsed.push(p); applyOutputs(drives[i], p); }
