@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESA · Drive virtual MOONS (CiA 402)</title>
+<meta name="claude:search" content="Simulador didático de um drive de servo CANopen (CiA 402). Tela escura com botões de comando, estado do drive, gráficos de velocidade e posição e botões de falha. Também chamado de drive virtual ou simulador de servo drive.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>ESA · Drive virtual MOONS</h1>
+    <p>Comporta-se como um drive CANopen (CiA 402) visto pelo PLC. <span class="pill warn" data-help="Nesta etapa só existe o drive e esta tela. Você faz o papel do PLC. A ligação com o PLCSIM Advanced vem na etapa 3.">Etapa 1: sem PLC, sem PLCSIM</span></p>
+  </div>
+  <div class="toolbar">
+    <label data-help="Escolha qual dos quatro drives mostrar e comandar nas colunas 1 a 3. TL1 e TL3 são tração (modo velocidade); TL2 e TL4 são direção (modo posição).">Drive
+      <select id="preset"></select>
+    </label>
+    <label data-help="Endereço do drive na rede CANopen (1 a 127). PROVISÓRIO: o real vem do projeto TIA. Só muda os COB-IDs mostrados nos bytes de rede.">Nó CANopen
+      <input id="nodeId" type="number" min="1" max="127" value="1">
+    </label>
+    <label data-help="Acelera o tempo da simulação para você não esperar as rampas.">Velocidade da simulação
+      <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
+    </label>
+    <button id="reset" class="ghost" data-help="Volta o drive ao estado inicial (posição zero, sem falhas).">Reiniciar drive</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="plc">
+    <h2 data-help="Aqui você faz o papel do PLC: são as ordens que o seu programa no TIA escreveria nos endereços do drive.">1 · Comando do PLC <small>o que o programa do TIA enviaria</small></h2>
+    <div class="row">
+      <label data-help="Palavra de comando (objeto 6040): cada bit é uma ordem ao drive. A sequência 0006, 0007, 000F liga e habilita. Digite em hexadecimal e clique Enviar.">Controlword (6040), hex
+        <input id="cw" value="0000" maxlength="4" spellcheck="false">
+      </label>
+      <button id="sendCw">Enviar</button>
+    </div>
+    <div class="buttons" id="cmds"></div>
+    <button id="autostart" class="primary" data-help="Envia 0006, 0007 e 000F, um a cada 0,4 s, como faria o programa do PLC.">Partida automática (0006 → 0007 → 000F)</button>
+    <div class="row">
+      <label data-help="Objeto 6060. 3 = velocidade (tração). 1 = posição (direção). O drive confirma o modo aceito no objeto 6061.">Modo de operação (6060)
+        <select id="mode"></select>
+      </label>
+    </div>
+    <label class="slider" data-help="Objeto 60FF: velocidade pedida pelo PLC, em rpm. Só vale no modo 3 e com operação habilitada. Fica limitada à velocidade máxima.">Velocidade desejada (60FF) <output id="tvOut">0 rpm</output>
+      <input id="tv" type="range" min="-3000" max="3000" step="10" value="0">
+    </label>
+    <label class="slider" data-help="Objeto 607A: posição pedida pelo PLC, em contagens do encoder. Só vale no modo 1 e com operação habilitada. Fica limitada aos limites de curso.">Posição desejada (607A) <output id="tpOut">0 cnt</output>
+      <input id="tp" type="range" min="-50000" max="50000" step="500" value="0">
+    </label>
+    <div class="hint">Dica: passe o mouse ou toque nos ícones <span class="help" aria-hidden="true">?</span> para ver a explicação. Na tração use o modo velocidade; na direção, o modo posição.</div>
+  </section>
+
+  <section class="card" id="drive">
+    <h2 data-help="O que o PLC lê de volta do drive (TPDOs): status, velocidade, posição e erro.">2 · Resposta do drive <small>o que o PLC lê</small></h2>
+    <div class="state" id="state"><span id="stateName" data-help="Estado da máquina CiA 402. Caminho normal: Ligação bloqueada, Pronto para ligar, Ligado, Operação habilitada. Só em Operação habilitada o eixo se move.">—</span><span id="online" class="pill ok" data-help="Na rede = o drive responde. Sem resposta = drive fora da rede: o PLC não recebe nada e o drive ignora comandos novos.">na rede</span></div>
+    <div class="grid">
+      <div class="kv"><span data-help="Objeto 6041: resposta do drive em 16 bits. Compare no PLC com máscara 16#006F, não com igualdade, porque o bit 10 muda.">Statusword (6041)</span><b id="sw" class="mono">0x0000</b></div>
+      <div class="kv"><span data-help="Objeto 606C: velocidade real do eixo, em rpm. Sobe em rampa até a velocidade desejada.">Velocidade real (606C)</span><b id="vel" class="mono">0 rpm</b></div>
+      <div class="kv"><span data-help="Objeto 6064: posição real em contagens do encoder. Na tração só acumula; na direção chega ao alvo.">Posição real (6064)</span><b id="pos" class="mono">0 cnt</b></div>
+      <div class="kv"><span data-help="Objeto 603F: 0 = sem erro. FF01 é um código didático da falha injetada, não um código da MOONS.">Código de erro (603F)</span><b id="err" class="mono">0x0000</b></div>
+      <div class="kv"><span data-help="Objeto 6061: modo que o drive aceitou. Se não bater com o pedido (6060), o modo não é suportado.">Modo exibido (6061)</span><b id="modeD" class="mono">—</b></div>
+      <div class="kv"><span data-help="Bit 10 da statusword. Velocidade: real igual à desejada. Posição: eixo parado no alvo.">Alvo atingido (bit 10)</span><b id="reached">não</b></div>
+    </div>
+    <div class="subhead" data-help="b0 pronto para ligar, b1 ligado, b2 operação habilitada, b3 falha, b4 tensão presente, b5 parada rápida (1 = normal), b6 ligação bloqueada, b9 remoto, b10 alvo atingido, b12 setpoint reconhecido (modo posição).">Bits da statusword (verde = 1)</div>
+    <div class="bits" id="bits"></div>
+    <div class="subhead" data-help="É o que trafegaria no CAN. COB-ID é o endereço da mensagem (base + nó). O byte menos significativo vai primeiro: controlword 000F e velocidade 1500 viram 0F 00 DC 05 00 00.">Bytes na rede</div>
+    <div class="bytes">
+      <div><span>PLC → drive</span> <code id="rpdo"></code></div>
+      <div><span>drive → PLC</span> <code id="tpdo"></code></div>
+    </div>
+  </section>
+
+  <section class="card" id="link">
+    <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
+    <div class="row">
+      <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte3.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
+    </div>
+    <div class="grid">
+      <div class="kv" data-help="Os 16 bytes de saída do drive selecionado (ControlWord, velocidade em pulsos/s, modo, cópia do modo, aceleração e desaceleração), na ordem CANopen. Vêm do PLC e são aplicados ao drive."><span>PLC → drive · 16 B</span><b id="lkQb">—</b></div>
+      <div class="kv" data-help="Os 12 bytes de entrada do drive selecionado (StatusWord, velocidade real em pulsos/s, erro, corrente, temperatura). Tudo 00 significa sem resposta."><span>drive → PLC · 12 B</span><b id="lkIb">—</b></div>
+    </div>
+    <div class="hint" id="linkMsg">Dados do PLC: <b>simulados</b> (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.</div>
+  </section>
+
+  <section class="card" id="faults">
+    <h2 data-help="Criam problemas para o aluno diagnosticar no programa do PLC.">3 · Falhas para a aula</h2>
+    <button id="fDrive" data-help="Coloca o drive em Falha (603F = FF01) e o eixo freia. Saia enviando 0080 e refaça a partida." class="danger">Drive em falha</button>
+    <button id="fNoResp" data-help="Simula drive fora da rede (cabo, nó desligado): os TPDOs somem e comandos novos são ignorados. O eixo segue o último alvo." class="danger">Sem resposta na rede</button>
+    <button id="fNoEn" data-help="O drive aceita 0006 e 0007, mas não passa de Ligado para Operação habilitada. No PLC o status fica em 0233." class="danger">Drive não habilita</button>
+    <button id="fClear" data-help="Remove &quot;sem resposta&quot; e &quot;não habilita&quot;. A falha do drive só sai com o reset 0080." class="ghost">Remover condições de rede/habilitação</button>
+    <div class="hint">As falhas valem para o drive selecionado em "Drive" (no alto). A falha do drive só sai com o reset: envie 0080 (borda de subida do bit 7).</div>
+  </section>
+
+  <section class="card wide" id="vehicle">
+    <h2 data-help="Vista de cima do módulo de tração e direção ligado aos dois drives virtuais. A roda esterça pela posição real do drive de direção (TL2) e gira pela velocidade real do drive de tração (TL1). Desenho simplificado, não é o 3D real do AMR.">4 · AMR com dois módulos de tração e direção <small>vista de cima, desenho simplificado</small></h2>
+    <div class="vrow">
+      <div class="vctl">
+        <button id="startBoth" class="primary" data-help="Envia 0006, 0007 e 000F aos QUATRO drives (TL1 a TL4), um passo a cada 0,4 s.">Partida dos quatro drives</button>
+        <label data-help="Como o módulo 2 acompanha o módulo 1. Paralelo: mesmo ângulo, o veículo anda de lado (caranguejo). Oposto: ângulos contrários, o veículo gira em curva fechada. Independente: você comanda cada módulo.">Direção dos módulos
+          <select id="steerMode"><option value="parallel">Paralelo (caranguejo)</option><option value="opposite">Oposto (curva fechada)</option><option value="independent">Independente</option></select>
+        </label>
+        <label class="slider" data-help="Atalho que escreve a velocidade desejada (60FF) no drive de TRAÇÃO do módulo 1 (TL1), em rpm do motor. Fora do modo independente, o módulo 2 (TL3) recebe o mesmo valor.">Velocidade · módulo 1 (TL1) <output id="qvOut">0 rpm</output>
+          <input id="qv" type="range" min="-1500" max="1500" step="10" value="0">
+        </label>
+        <label class="slider" data-help="Atalho que escreve a posição desejada (607A) no drive de DIREÇÃO do módulo 1 (TL2). O ângulo vira contagens pela relação estimada. Positivo = esquerda.">Ângulo · módulo 1 (TL2) <output id="qaOut">0°</output>
+          <input id="qa" type="range" min="-90" max="90" step="1" value="0">
+        </label>
+        <label class="slider" data-help="Velocidade desejada do módulo 2 (TL3). Só editável no modo independente; nos outros modos segue o módulo 1.">Velocidade · módulo 2 (TL3) <output id="qv2Out">0 rpm</output>
+          <input id="qv2" type="range" min="-1500" max="1500" step="10" value="0" disabled>
+        </label>
+        <label class="slider" data-help="Ângulo desejado do módulo 2 (TL4). Só editável no modo independente; paralelo copia o módulo 1 e oposto inverte o sinal.">Ângulo · módulo 2 (TL4) <output id="qa2Out">0°</output>
+          <input id="qa2" type="range" min="-90" max="90" step="1" value="0" disabled>
+        </label>
+        <button id="centerWheel" data-help="Volta as direções para 0° (rodas retas).">Centralizar direções</button>
+        <button id="stopWheel" data-help="Zera a velocidade desejada das trações. O veículo freia pelas rampas.">Parar tração</button>
+        <button id="resetPose" class="ghost" data-help="Leva o veículo de volta à origem do piso e apaga o rastro. Não mexe nos drives.">Voltar à origem</button>
+        <div class="hint" id="vInfo"></div>
+      </div>
+      <figure><canvas id="cWheel" width="360" height="330"></canvas><figcaption>Roda ampliada do módulo do drive selecionado (frente para cima)</figcaption></figure>
+      <figure><canvas id="cFloor" width="640" height="330"></canvas><figcaption>Piso: o veículo anda e curva conforme os drives (rastro em azul)</figcaption></figure>
+    </div>
+    <div class="hint">Módulo 1 = TL1 (tração) + TL2 (direção), módulo 2 = TL3 + TL4. A posição dos módulos (1 na frente, 2 atrás) é <b>suposição</b>. Comandos só valem com os drives em <b>Operação habilitada</b>. Se as rodas discordarem (um drive parado, por exemplo), aparece o <b>arraste</b>. Se o drive estiver em falha, sem resposta ou sem habilitar, a roda não obedece. Redução, diâmetro da roda, relação da direção e distância entre módulos são <b>estimados</b>.</div>
+  </section>
+
+  <section class="card wide" id="view3d">
+    <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. Modelo simplificado feito de formas básicas, inspirado em um conjunto roda + motor de tração + motor de direção; não é o CAD real do AMR nem o GLB.">5 · Vista 3D <small>modelo simplificado · arraste para girar, roda do mouse aproxima</small></h2>
+    <div class="v3row">
+      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi em transparente andando no piso, com os dois módulos</figcaption></figure>
+      <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
+    </div>
+    <div class="hint" id="v3msg">Comandos pelo quadro 4. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado.</div>
+  </section>
+
+  <section class="card wide" id="charts">
+    <h2 data-help="Linha cheia = valor real do drive. Linha tracejada = valor desejado pelo PLC. Mostra os últimos 12 s.">Gráficos <small>últimos 12 s</small></h2>
+    <div class="charts">
+      <figure><canvas id="cVel" width="560" height="170"></canvas><figcaption>Velocidade: real (azul) e desejada (tracejado), em rpm</figcaption></figure>
+      <figure><canvas id="cPos" width="560" height="170"></canvas><figcaption>Posição: real (verde) e desejada (tracejado), em contagens</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="card" id="cfg">
+    <h2 data-help="Parâmetros do modelo. ESTIMADOS: ainda não vêm do manual da MOONS nem do AMR real. Mudanças valem na hora.">Parâmetros <span class="pill warn">ESTIMADOS</span></h2>
+    <p class="hint">Rampas e limites ainda não vêm do AMR real. Edite aqui, ou em <code>src/drive/config.js</code>.</p>
+    <div id="cfgFields"></div>
+  </section>
+
+  <section class="card" id="logCard">
+    <h2 data-help="Cada mudança de estado do drive, com o tempo de simulação em segundos.">Registro de eventos</h2>
+    <ol id="log"></ol>
+  </section>
+</main>
+<footer>ESA · material didático. Valores de statusword são típicos do CiA 402 e ainda não foram conferidos com o manual da MOONS.</footer>
+<div id="tip" role="tooltip" hidden></div>
+<script src="../vendor/three.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

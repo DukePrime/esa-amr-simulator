@@ -1,1 +1,26 @@
-CLAUDE.md
+# CLAUDE.md — ESA
+
+## Projeto
+ESA (Engineering Simulator for AMRs): simulador 3D e plataforma de ensino de AMRs industriais. A fonte de verdade é `docs/roadmap/ESA_Projeto_Visao_Arquitetura_Roadmap_NEMS_Solutions_v1.1.md`. Leia as seções 1, 17, 18, 20 e 24 antes de propor trabalho.
+
+## Regras de engenharia (do documento mestre)
+- Nenhum componente, parâmetro, frequência, tolerância ou endereço é atribuído ao AMR de referência sem evidência nos arquivos reais (projeto TIA, elétrica, 3D, BOM).
+- Separar sempre: informação confirmada, hipótese e decisão de projeto. Citar a origem.
+- O componente é uma entidade única (ID) ligada a 3D, circuito, I/O, tag, bloco PLC, comportamento simulado, alarme e exercício.
+- O ESA é didático: não certifica PL/SIL, não valida funções de segurança. Identificar visualmente dado real, simulado e não validado.
+- Unity/C#, OPC UA e SQLite são tecnologias candidatas, ainda não decididas.
+- PGV: fabricante e modelo ainda a confirmar; não presumir.
+
+## Fase atual
+Fase 1 — Descoberta: inventário, versões TIA/firmware, análise do projeto-fonte S7-1500, pendências da seção 20.
+
+## Idioma
+Documentação e comunicação em português (Brasil).
+
+## Contexto local
+Pasta de trabalho do usuário: `D:\! Selettra IA\ESA`. Projetos paralelos: AutoTIA (`D:\! Selettra IA\AutoTIA`) e REA.
+
+## Documentação viva (regra do usuário, 24/12/2026)
+- **Sempre** criar e atualizar: `docs/CRONOLOGIA.md` (etapas com data, evidência e status), `docs/MARCOS.md` (marcos e estado) e `docs/instrucoes/` (passo a passo reproduzível). A equipe do usuário depende disso para entender etapas e cronologia.
+- Status só vira **Validado** com confirmação do usuário ou teste registrado; caso contrário, **Em revisão**.
+- Toda etapa nova gera uma linha na cronologia no mesmo commit que o resultado.
