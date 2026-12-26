@@ -107,6 +107,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 14:13 (Brasília) | Status, velocidade e ângulo na vista 3D do AMR | Pedido do usuário: quadro no canto superior esquerdo com status geral (inclui falha de fim de curso) e velocidade e ângulo dos dois módulos (valores dos drives virtuais; redução estimada). `npm test` 62/62 | Em revisão |
 | 26/12/2026 14:21 (Brasília) | Quadro de status na vista 3D aprovado | Usuário: "Otimo", com print mostrando 0,07 m/s nos dois módulos e 22,8° no dianteiro. O erro 6 do fim de curso ainda não foi testado/confirmado | Validado (usuário: quadro de status) |
 | 26/12/2026 14:27 (Brasília) | Fins de curso de ±90° com erro 6 (programa v5) baixado e testado pelo usuário | Usuário, depois da carga, do reinício da ponte e do botão Testar fim de curso: "esta funcionando corretamente" (sem detalhar o que viu) | Validado (usuário) |
+| 26/12/2026 14:30 (Brasília) | Merge do PR 9 e início da etapa "mover o AMR inteiro" | Usuário: "sim para 1 e 2" (1: merge; 2: mover o AMR em linha reta, curva e caranguejo com um comando único, com limite de velocidade maior) | Validado (usuário) |
 
 ## Estado em 24/12/2026
 
