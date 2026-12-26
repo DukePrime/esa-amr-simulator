@@ -89,6 +89,8 @@ O aluno usa o **TIA Portal e o PLCSIM do próprio computador**, com licença pr�
 | RF-CEN-05 | **Pode** haver **mais de uma cena** (ex.: pista com fio no piso, estação) | FUT; lista de cenas depende de decisão do usuário |
 | RF-CEN-06 | Os **recursos de aprendizagem** (ficha do componente, rastreio a circuito e tag, selo de origem do dado, falhas, critérios) **devem** estar disponíveis dentro da cena, sem trocar de programa | Selecionar uma roda na cena abre ficha, circuito, tag e falhas dela |
 
+**Comparação com o Factory I/O (levantada na conversa do drive virtual, a partir de docs.factoryio.com; não reverificada aqui):** o Factory I/O tem editor de cenas, drivers de PLC, painel de tags e injeção de falhas. O ESA já tem ligação com o PLC, AMR em 3D e algumas falhas. **Faltam** editor de cenários e painel de tags (este último coberto por RF-CEN-03). Diferenciais **sugeridos, ainda não confirmados pelo usuário [P]:** exercícios guiados, diagnóstico ligado ao elétrico e ao TIA, avaliação do aluno. O **editor de cenários** não está nos requisitos: é a dúvida 2 abaixo.
+
 **Dúvidas que só o Nagabe pode resolver:**
 
 1. **Referência:** "parecido com o Factory I/O" significa só o **estilo** (cena 3D, controles virtuais, ligação por driver) ou também **vender/usar como biblioteca de cenas** de várias máquinas? Meu SRS assume só o AMR do SL250905.
