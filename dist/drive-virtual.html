@@ -71,6 +71,10 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 .cv3{position:relative;height:420px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0e141b}
 .cv3 canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
 .cv3 .ov{cursor:grab}
+.cv3 .hud{position:absolute;top:8px;left:8px;pointer-events:none;background:#0b1118cc;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.5;color:#e6edf5}
+.hud .cab{opacity:.7;font-size:11px}
+#v3valores{white-space:pre;font-variant-numeric:tabular-nums}
+#v3status.ok{color:#3ddc84}#v3status.warn{color:#f5b942}#v3status.bad{color:#ff5c5c}
 @media(max-width:1000px){.v3row{grid-template-columns:1fr}}
 .cv3 canvas.ov{background:transparent}
 #vInfo{white-space:pre-line}
@@ -216,7 +220,7 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
     <h2 data-help="Vista 3D animada pelos mesmos drives. Arraste para girar a câmera e use a roda do mouse para aproximar. O chassi usa o CAD real reduzido quando amr-leve.glb é carregado; sem ele, e no quadro do módulo, o desenho é simplificado. Com o arquivo carregado, o quadro do módulo mostra o CAD do conjunto de tração e direção; as cores são ilustrativas.">5 · Vista 3D <small>arraste para girar, roda do mouse aproxima</small></h2>
     <label class="hint" style="display:inline-block;cursor:pointer;font-weight:bold"><input type="checkbox" id="v3raiox"> Corpo transparente (ver rodas e direção)</label>
     <div class="v3row">
-      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas></div><figcaption>Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima</figcaption></figure>
+      <figure><div class="cv3"><canvas id="g3c"></canvas><canvas id="g3co" class="ov"></canvas><div class="hud">Status: <b id="v3status">Parado</b><div class="cab">Velocidade e ângulo</div><div id="v3valores"></div></div></div><figcaption>Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima</figcaption></figure>
       <figure><div class="cv3"><canvas id="g3m"></canvas><canvas id="g3mo" class="ov"></canvas></div><figcaption>Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração</figcaption></figure>
     </div>
     <div class="hint" id="v3modelo">Modelo real do AMR (CAD simplificado, <b>em revisão</b>): <span id="v3modeloMsg">procurando…</span> <label class="btn" style="display:inline-block;cursor:pointer;margin-left:.5rem">Carregar modelo (.glb)<input type="file" id="glbFile" accept=".glb" hidden></label></div>
@@ -1147,6 +1151,20 @@ const ERROS = {
   6: ['Fim de curso da direção (passou de 90°)', 'clique em Reconhecer falha e depois em Ligar; a direção volta sozinha para 90°'],
 };
 
+/** Status geral do AMR para a vista 3D. Com PLC: pelos drives lidos na DB; sem PLC (tls nulo): pelos drives virtuais. */
+function statusGeral(tls, estadosDrives = []) {
+  if (tls) {
+    const falha = tls.find((t) => t.estado === 90);
+    if (falha) return { texto: `Falha (erro ${falha.erro}${falha.erro === 6 ? ': fim de curso' : ''})`, nivel: 'bad' };
+    if (tls.every((t) => t.estado === 40)) return { texto: 'Operacional', nivel: 'ok' };
+    if (tls.some((t) => t.estado >= 10 && t.estado <= 30)) return { texto: 'Ligando…', nivel: 'warn' };
+    return { texto: 'Parado', nivel: 'warn' };
+  }
+  if (estadosDrives.includes('FAULT')) return { texto: 'Falha', nivel: 'bad' };
+  if (estadosDrives.length && estadosDrives.every((e) => e === 'OPERATION_ENABLED')) return { texto: 'Operacional', nivel: 'ok' };
+  return { texto: 'Parado', nivel: 'warn' };
+}
+
 /** Estado e erro do programa do PLC (DB_Drives_Real) em português simples, com o que fazer. */
 function describeDrive(estado, erro) {
   if (estado === 90) {
@@ -1676,6 +1694,7 @@ let history = [];
 let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
+let tlsDoPlc = null; // último estado dos drives lido do PLC (null = sem PLC)
 let mexendoNoPainel = new Set(); // controles do painel sendo arrastados ou com comando a caminho
 let ultimo3d = 0, custo3d = 0, ultimoAvisoCusto = 0; // ritmo do desenho 3D
 const link = new PlcLink();
@@ -1723,6 +1742,7 @@ function renderPainel(st) {
   const msg = $('pnMsg');
   if (st && msg.textContent.startsWith('Conecte a página')) msg.textContent = 'Conectado. Use os botões e controles acima.';
   const box = $('pnDrives');
+  tlsDoPlc = st && st.tl ? st.tl : null;
   if (!st || !st.tl) { box.textContent = ''; return; }
   box.textContent = '';
   // os controles mostram o que está pedido no PLC (Ligar e Parar zeram a velocidade)
@@ -2039,6 +2059,10 @@ function renderVehicle() {
   });
   const mods = amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), rollRad: m.rollAngle }));
   drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip });
+  const geral = statusGeral(tlsDoPlc, amr.modules.flatMap((m) => [m.traction.state, m.steering.state]));
+  $('v3status').textContent = geral.texto;
+  $('v3status').className = geral.nivel;
+  $('v3valores').textContent = [0, 1].map((i) => `${i ? 'Traseiro ' : 'Dianteiro'}  ${amr.wheelSpeedMps(i).toFixed(2).replace('.', ',')} m/s  ${mods[i].angleDeg.toFixed(1).replace('.', ',')}°`).join('\n');
   const agora = performance.now(), quadro = $('view3d').getBoundingClientRect();
   // o 3D é o desenho caro: só quando está na tela e, no máximo, ~30 vezes por segundo (menos se cada quadro custar caro)
   if (view3 && quadro.bottom > 0 && quadro.top < window.innerHeight && agora - ultimo3d >= Math.max(33, custo3d * 2)) {

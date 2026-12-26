@@ -15,6 +15,20 @@ const ERROS = {
   6: ['Fim de curso da direção (passou de 90°)', 'clique em Reconhecer falha e depois em Ligar; a direção volta sozinha para 90°'],
 };
 
+/** Status geral do AMR para a vista 3D. Com PLC: pelos drives lidos na DB; sem PLC (tls nulo): pelos drives virtuais. */
+export function statusGeral(tls, estadosDrives = []) {
+  if (tls) {
+    const falha = tls.find((t) => t.estado === 90);
+    if (falha) return { texto: `Falha (erro ${falha.erro}${falha.erro === 6 ? ': fim de curso' : ''})`, nivel: 'bad' };
+    if (tls.every((t) => t.estado === 40)) return { texto: 'Operacional', nivel: 'ok' };
+    if (tls.some((t) => t.estado >= 10 && t.estado <= 30)) return { texto: 'Ligando…', nivel: 'warn' };
+    return { texto: 'Parado', nivel: 'warn' };
+  }
+  if (estadosDrives.includes('FAULT')) return { texto: 'Falha', nivel: 'bad' };
+  if (estadosDrives.length && estadosDrives.every((e) => e === 'OPERATION_ENABLED')) return { texto: 'Operacional', nivel: 'ok' };
+  return { texto: 'Parado', nivel: 'warn' };
+}
+
 /** Estado e erro do programa do PLC (DB_Drives_Real) em português simples, com o que fazer. */
 export function describeDrive(estado, erro) {
   if (estado === 90) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeDrive, limitar, LIMITES, FUNCAO_TL } from '../src/bridge/painel.js';
+import { describeDrive, statusGeral, limitar, LIMITES, FUNCAO_TL } from '../src/bridge/painel.js';
 import { PlcLink } from '../src/bridge/plc-link.js';
 
 test('textos do painel: parado manda ligar; erro manda reconhecer; operação é ok', () => {
@@ -38,4 +38,12 @@ test('erro 6: fim de curso da direção em português', () => {
   const d = describeDrive(90, 6);
   assert.match(d.texto, /Fim de curso/);
   assert.match(d.acao, /Reconhecer falha/);
+});
+
+test('status geral da vista 3D', () => {
+  const t = (...e) => e.map((estado) => ({ estado, erro: estado === 90 ? 6 : 0 }));
+  assert.equal(statusGeral(t(40, 40, 40, 40)).texto, 'Operacional');
+  assert.match(statusGeral(t(40, 90, 40, 40)).texto, /fim de curso/);
+  assert.equal(statusGeral(t(0, 0, 0, 0)).texto, 'Parado');
+  assert.equal(statusGeral(null, ['OPERATION_ENABLED', 'FAULT']).texto, 'Falha');
 });

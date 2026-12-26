@@ -8,7 +8,7 @@ import { lerGlb, baixarModeloLeve } from './modelo-glb.js';
 import { Cmd, Mode, MODE_LABEL_PT } from '../src/drive/cia402.js';
 import { cobId, encodeRpdo, buildTpdos } from '../src/drive/pdo.js';
 import { PlcLink } from '../src/bridge/plc-link.js';
-import { describeDrive, FUNCAO_TL, LIMITES, limitar } from '../src/bridge/painel.js';
+import { describeDrive, statusGeral, FUNCAO_TL, LIMITES, limitar } from '../src/bridge/painel.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n, w = 4) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(w, '0');
@@ -29,6 +29,7 @@ let history = [];
 let lastSample = 0;
 let lastLogCount = -1;
 let autoTimer = null;
+let tlsDoPlc = null; // último estado dos drives lido do PLC (null = sem PLC)
 let mexendoNoPainel = new Set(); // controles do painel sendo arrastados ou com comando a caminho
 let ultimo3d = 0, custo3d = 0, ultimoAvisoCusto = 0; // ritmo do desenho 3D
 const link = new PlcLink();
@@ -76,6 +77,7 @@ function renderPainel(st) {
   const msg = $('pnMsg');
   if (st && msg.textContent.startsWith('Conecte a página')) msg.textContent = 'Conectado. Use os botões e controles acima.';
   const box = $('pnDrives');
+  tlsDoPlc = st && st.tl ? st.tl : null;
   if (!st || !st.tl) { box.textContent = ''; return; }
   box.textContent = '';
   // os controles mostram o que está pedido no PLC (Ligar e Parar zeram a velocidade)
@@ -392,6 +394,10 @@ function renderVehicle() {
   });
   const mods = amr.modules.map((m, i) => ({ angleDeg: amr.steerAngleDeg(i), rollRad: m.rollAngle }));
   drawFloor($('cFloor').getContext('2d'), { pose: amr.pose, modules: mods, cfg: amr.config, trail, slip: amr.slip });
+  const geral = statusGeral(tlsDoPlc, amr.modules.flatMap((m) => [m.traction.state, m.steering.state]));
+  $('v3status').textContent = geral.texto;
+  $('v3status').className = geral.nivel;
+  $('v3valores').textContent = [0, 1].map((i) => `${i ? 'Traseiro ' : 'Dianteiro'}  ${amr.wheelSpeedMps(i).toFixed(2).replace('.', ',')} m/s  ${mods[i].angleDeg.toFixed(1).replace('.', ',')}°`).join('\n');
   const agora = performance.now(), quadro = $('view3d').getBoundingClientRect();
   // o 3D é o desenho caro: só quando está na tela e, no máximo, ~30 vezes por segundo (menos se cada quadro custar caro)
   if (view3 && quadro.bottom > 0 && quadro.top < window.innerHeight && agora - ultimo3d >= Math.max(33, custo3d * 2)) {
