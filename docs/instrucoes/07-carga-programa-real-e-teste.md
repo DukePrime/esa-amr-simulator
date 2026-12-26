@@ -44,3 +44,11 @@ Estimados (não lidos no AMR): `PulsosPorVolta` = 10000 (no DB e em `countsPerRe
 - Download: "Hardware and software (only changes)" ou só software; a DB muda (campo novo), então os valores atuais dos comandos voltam ao inicial.
 - Depois: fechar a ponte, rodar `EXECUTAR-parte3.bat` (versão com página única) e abrir **uma só** página em http://127.0.0.1:8402/.
 - Testes a fazer: Ligar; fechar a página (esperado Erro 3/Estado 90); reabrir, `Reiniciar` e `Ligar`; derrubar o drive virtual (falha injetada na página) e conferir Erro 2 ou 4.
+
+## Resultado dos testes da v2 (26/12/2026)
+
+- Falha de comunicação (ponte fechada, que zera as entradas): os 4 drives foram a Estado 90 com velocidade 0 (TL1 Erro 4, TL2–TL4 Erro 3). Não religam sozinhos.
+- Recuperação: `Reiniciar` (ReconhecerFalha, Iniciar 0) leva a Estado 0/Erro 0; depois `Ligar` volta a Estado 40, sw 0637, 300 rpm = 50000 pps.
+- Queda de um drive (botão de falha na página, só em TL2): Erro 2, Estado 90, sw 0218, velocidade 0; os outros 3 continuam. `Reiniciar` recupera.
+- **Limitação:** se o processo da ponte for encerrado à força (sem zerar), as entradas ficam congeladas e o CLP segue comandando. Melhoria v3: contador de vida da ponte monitorado pelo CLP.
+- Nota: com a ponte encerrada normalmente, TL1 apareceu com Erro 4 e os demais com Erro 3 (depende de qual ciclo percebe a mudança primeiro); a causa exata não foi investigada.
