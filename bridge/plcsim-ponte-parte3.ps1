@@ -104,6 +104,7 @@ function Painel-Cmd($m) {
       foreach ($t in $st.tl) { if ($t.tl -eq 2 -or $t.tl -eq 4) { PWr 'f' $t.tl 'AnguloAlvoGraus' $t.angulo; PWr 'b' $t.tl 'ControleAngulo' $true } }   # Ligar não gira a direção: alvo = ângulo atual
       SleepHb 200
       foreach ($d in 1..4) { PWr 'b' $d 'Iniciar' $true }   # nova borda de Iniciar
+      try { PWr 'b' -1 'Manual' $true; PWr 'b' -1 'Habilitar' $true } catch { }   # o FB_Movimento_AMR escreve Iniciar/Parar dos drives a partir de Habilitar (vNorm = 0 até o 'mover')
       return @{ ok = $true; msg = 'Ligando os 4 drives.' }
     }
     'parar' {
@@ -130,7 +131,7 @@ function Painel-Cmd($m) {
     }
     'angulo' {
       if (Mov-Ativo) { return @{ ok = $false; msg = 'O movimento do AMR está habilitado: clique em Parar e depois em Ligar para comandar um módulo sozinho.' } }
-      $f = [math]::Max(-90, [math]::Min(90, [double]$m.frente)); $t = [math]::Max(-90, [math]::Min(90, [double]$m.tras))
+      $f = [math]::Max(-90.0, [math]::Min(90.0, [double]$m.frente)); $t = [math]::Max(-90.0, [math]::Min(90.0, [double]$m.tras))
       PWr 'f' 2 'AnguloAlvoGraus' $f; PWr 'f' 4 'AnguloAlvoGraus' $t
       foreach ($d in 2, 4) { PWr 'b' $d 'ControleAngulo' $true }
       return @{ ok = $true; msg = "Ângulo pedido: frente ${f} graus, trás ${t} graus." }
@@ -147,7 +148,8 @@ function Painel-Cmd($m) {
       $st = Painel-Status
       if ($null -eq $st.veiculo) { return @{ ok = $false; msg = 'O PLC não tem a DB_Movimento_Cmd: baixe o programa novo no TIA.' } }
       if (@($st.tl | Where-Object { $_.estado -ne 40 }).Count -gt 0) { return @{ ok = $false; msg = 'Ligue os 4 drives antes de mover o AMR.' } }
-      $x = [math]::Max(-1, [math]::Min(1, [double]$m.x / 0.5)); $y = [math]::Max(-1, [math]::Min(1, [double]$m.y / 0.35)); $a = [math]::Max(-1, [math]::Min(1, [double]$m.a / 25))
+      # -1.0 / 1.0 (double): com inteiros o PowerShell escolhe Min(int,int) e arredonda 0,6 para 1
+      $x = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.x / 0.5)); $y = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.y / 0.35)); $a = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.a / 25.0))
       PWr 'f' -1 'vNormX' $x; PWr 'f' -1 'vNormY' $y; PWr 'f' -1 'vNormA' $a
       PWr 'b' -1 'Habilitar' $true
       return @{ ok = $true; msg = ('Movimento: frente {0} m/s, lado {1} m/s, giro {2} graus/s.' -f $m.x, $m.y, $m.a) }
