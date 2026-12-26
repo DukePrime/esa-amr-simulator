@@ -23,7 +23,7 @@ export class PlcLink {
   /**
    * @param {{url?:string, fetchFn?:Function, timeoutMs?:number}} opts
    */
-  constructor({ url = BRIDGE_URL, fetchFn = (...a) => globalThis.fetch(...a), timeoutMs = 400 } = {}) {
+  constructor({ url = BRIDGE_URL, fetchFn = (...a) => globalThis.fetch(...a), timeoutMs = 1500 } = {}) {
     this.url = url;
     this.fetchFn = fetchFn;
     this.timeoutMs = timeoutMs;
