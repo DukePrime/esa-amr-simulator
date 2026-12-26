@@ -58,7 +58,7 @@ export const PRESETS = Object.freeze({
     id: 'steering',
     label: 'Direção (TL2 / TL4)',
     defaultMode: Mode.PROFILE_POSITION,
-    maxVelocity: 500,
+    maxVelocity: 3000,
     profileVelocity: 200,
     accel: 400,
     decel: 400,

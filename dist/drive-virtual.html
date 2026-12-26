@@ -167,9 +167,16 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
       <button id="pnFimCurso" class="ghost" data-help="Ensaio didático: gira a direção dianteira (TL2) para a esquerda até passar de 90°. O PLC (programa v5) deve parar os 4 drives com erro 6. Leva cerca de 10 segundos.">Testar fim de curso</button>
     </div>
     <div class="row">
-      <label data-help="Velocidade das duas tração (TL1 e TL3), de −300 a +300 rpm do motor. Só vale com os drives em operação.">Tração (TL1 e TL3) <input id="pnRpm" type="range" min="-300" max="300" step="10" value="0"> <b id="pnRpmV">0 rpm</b></label>
+      <label data-help="Velocidade das duas tração (TL1 e TL3), de −2130 a +2130 rpm do motor (cerca de 0,5 m/s). Só vale com os drives em operação.">Tração (TL1 e TL3) <input id="pnRpm" type="range" min="-2130" max="2130" step="10" value="0"> <b id="pnRpmV">0 rpm</b></label>
       <label data-help="Ângulo pedido da roda dianteira (TL2), de −90° a +90°. O PLC leva a roda até lá pelo encoder simulado.">Direção dianteira (TL2) <input id="pnAf" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAfV">0°</b></label>
       <label data-help="Ângulo pedido da roda traseira (TL4), de −90° a +90°.">Direção traseira (TL4) <input id="pnAt" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAtV">0°</b></label>
+    </div>
+    <div class="row" data-help="Comando único do AMR (programa v6): o PLC calcula ângulo e velocidade dos dois módulos, como a cinemática N-Pivot do SIMOVE. Reta: só Frente. Caranguejo: Lado. Curva: Frente e Giro.">
+      <b>Mover o AMR:</b>
+      <label>Frente/trás <input id="mvX" type="range" min="-0.5" max="0.5" step="0.05" value="0"> <b id="mvXV">0 m/s</b></label>
+      <label>Lado (esquerda +) <input id="mvY" type="range" min="-0.35" max="0.35" step="0.05" value="0"> <b id="mvYV">0 m/s</b></label>
+      <label>Giro (esquerda +) <input id="mvA" type="range" min="-25" max="25" step="1" value="0"> <b id="mvAV">0 °/s</b></label>
+      <button id="mvZero">Zerar movimento</button>
     </div>
     <div id="pnDrives" class="grid"></div>
     <div class="hint" id="pnMsg">Conecte a página ao PLC para usar o painel.</div>
@@ -446,7 +453,7 @@ const PRESETS = Object.freeze({
     id: 'steering',
     label: 'Direção (TL2 / TL4)',
     defaultMode: Mode.PROFILE_POSITION,
-    maxVelocity: 500,
+    maxVelocity: 3000,
     profileVelocity: 200,
     accel: 400,
     decel: 400,
@@ -1137,7 +1144,7 @@ class PlcLink {
 // Painel de operação do simulador (IHM do SIMULADOR, não do AMR real): textos em português simples e limites seguros.
 // Os comandos vão pela ponte para a DB_Drives_Real do PLC de teste (AMR_Test); o PLC continua no comando.
 
-const LIMITES = Object.freeze({ rpmMax: 300, anguloMax: 90 }); // faixas seguras do simulador
+const LIMITES = Object.freeze({ rpmMax: 2130, anguloMax: 90, vxMax: 0.5, vyMax: 0.35, aMax: 25 }); // faixas seguras do simulador
 const FUNCAO_TL = Object.freeze({ 1: 'TL1 · tração dianteira', 2: 'TL2 · direção dianteira', 3: 'TL3 · tração traseira', 4: 'TL4 · direção traseira' });
 
 const limitar = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(+v) ? +v : 0));
@@ -1747,6 +1754,11 @@ function renderPainel(st) {
   box.textContent = '';
   // os controles mostram o que está pedido no PLC (Ligar e Parar zeram a velocidade)
   const pedido = (n) => st.tl.find((t) => t.tl === n);
+  const vc = st.veiculo; // comando do veículo (programa v6), de -1..1 para m/s e graus/s
+  for (const [id, valor, un] of [['mvX', vc && vc.x * LIMITES.vxMax, ' m/s'], ['mvY', vc && vc.y * LIMITES.vyMax, ' m/s'], ['mvA', vc && vc.a * LIMITES.aMax, ' °/s']]) {
+    if (!vc || mexendoNoPainel.has(id)) continue;
+    $(id).value = Math.round(valor * 100) / 100; $(id + 'V').textContent = `${$(id).value}${un}`;
+  }
   for (const [id, valor, un] of [['pnRpm', pedido(1)?.rpm, ' rpm'], ['pnAf', pedido(2)?.alvo, '°'], ['pnAt', pedido(4)?.alvo, '°']]) {
     if (valor === undefined || mexendoNoPainel.has(id)) continue;
     $(id).value = Math.round(valor); $(id + 'V').textContent = `${$(id).value}${un}`;
@@ -1799,6 +1811,12 @@ function setupPainel() {
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
   $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
   $('pnFimCurso').addEventListener('click', () => painelCmd('testarFimDeCurso'));
+  const mover = () => ({ x: Number($('mvX').value), y: Number($('mvY').value), a: Number($('mvA').value) });
+  for (const [id, un] of [['mvX', ' m/s'], ['mvY', ' m/s'], ['mvA', ' °/s']]) {
+    $(id).addEventListener('input', () => { mexendoNoPainel.add(id); $(id + 'V').textContent = `${$(id).value}${un}`; });
+    $(id).addEventListener('change', async () => { try { await painelCmd('mover', mover()); } finally { mexendoNoPainel.delete(id); } });
+  }
+  $('mvZero').addEventListener('click', () => { for (const id of ['mvX', 'mvY', 'mvA']) { $(id).value = 0; $(id + 'V').textContent = $(id + 'V').textContent.replace(/^\S+/, '0'); } painelCmd('mover', mover()); });
   const enviar = async (id, acao, extra) => { try { await painelCmd(acao, extra); } finally { mexendoNoPainel.delete(id); } };
   $('pnRpm').addEventListener('input', () => { mexendoNoPainel.add('pnRpm'); $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
   $('pnRpm').addEventListener('change', () => enviar('pnRpm', 'velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));

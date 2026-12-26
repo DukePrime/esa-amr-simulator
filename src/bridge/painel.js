@@ -1,7 +1,7 @@
 // Painel de operação do simulador (IHM do SIMULADOR, não do AMR real): textos em português simples e limites seguros.
 // Os comandos vão pela ponte para a DB_Drives_Real do PLC de teste (AMR_Test); o PLC continua no comando.
 
-export const LIMITES = Object.freeze({ rpmMax: 300, anguloMax: 90 }); // faixas seguras do simulador
+export const LIMITES = Object.freeze({ rpmMax: 2130, anguloMax: 90, vxMax: 0.5, vyMax: 0.35, aMax: 25 }); // faixas seguras do simulador
 export const FUNCAO_TL = Object.freeze({ 1: 'TL1 · tração dianteira', 2: 'TL2 · direção dianteira', 3: 'TL3 · tração traseira', 4: 'TL4 · direção traseira' });
 
 export const limitar = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(+v) ? +v : 0));

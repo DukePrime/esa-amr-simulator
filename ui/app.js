@@ -82,6 +82,11 @@ function renderPainel(st) {
   box.textContent = '';
   // os controles mostram o que está pedido no PLC (Ligar e Parar zeram a velocidade)
   const pedido = (n) => st.tl.find((t) => t.tl === n);
+  const vc = st.veiculo; // comando do veículo (programa v6), de -1..1 para m/s e graus/s
+  for (const [id, valor, un] of [['mvX', vc && vc.x * LIMITES.vxMax, ' m/s'], ['mvY', vc && vc.y * LIMITES.vyMax, ' m/s'], ['mvA', vc && vc.a * LIMITES.aMax, ' °/s']]) {
+    if (!vc || mexendoNoPainel.has(id)) continue;
+    $(id).value = Math.round(valor * 100) / 100; $(id + 'V').textContent = `${$(id).value}${un}`;
+  }
   for (const [id, valor, un] of [['pnRpm', pedido(1)?.rpm, ' rpm'], ['pnAf', pedido(2)?.alvo, '°'], ['pnAt', pedido(4)?.alvo, '°']]) {
     if (valor === undefined || mexendoNoPainel.has(id)) continue;
     $(id).value = Math.round(valor); $(id + 'V').textContent = `${$(id).value}${un}`;
@@ -134,6 +139,12 @@ function setupPainel() {
   $('pnParar').addEventListener('click', () => painelCmd('parar'));
   $('pnReconhecer').addEventListener('click', () => painelCmd('reconhecer'));
   $('pnFimCurso').addEventListener('click', () => painelCmd('testarFimDeCurso'));
+  const mover = () => ({ x: Number($('mvX').value), y: Number($('mvY').value), a: Number($('mvA').value) });
+  for (const [id, un] of [['mvX', ' m/s'], ['mvY', ' m/s'], ['mvA', ' °/s']]) {
+    $(id).addEventListener('input', () => { mexendoNoPainel.add(id); $(id + 'V').textContent = `${$(id).value}${un}`; });
+    $(id).addEventListener('change', async () => { try { await painelCmd('mover', mover()); } finally { mexendoNoPainel.delete(id); } });
+  }
+  $('mvZero').addEventListener('click', () => { for (const id of ['mvX', 'mvY', 'mvA']) { $(id).value = 0; $(id + 'V').textContent = $(id + 'V').textContent.replace(/^\S+/, '0'); } painelCmd('mover', mover()); });
   const enviar = async (id, acao, extra) => { try { await painelCmd(acao, extra); } finally { mexendoNoPainel.delete(id); } };
   $('pnRpm').addEventListener('input', () => { mexendoNoPainel.add('pnRpm'); $('pnRpmV').textContent = `${$('pnRpm').value} rpm`; });
   $('pnRpm').addEventListener('change', () => enviar('pnRpm', 'velocidade', { rpm: limitar($('pnRpm').value, -LIMITES.rpmMax, LIMITES.rpmMax) }));

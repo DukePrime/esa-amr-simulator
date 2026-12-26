@@ -278,3 +278,11 @@ Origem: https://www.nbot.work/agv-26230 (página de produto de terceiro, não é
 - **Confirmado (projeto):** os valores do DB (44,57 e 140) e do elétrico (12 A) são os que o PLC e o desenho do AMR usam.
 - **Hipótese (a validar):** a página é de um catálogo geral do fabricante e pode descrever outra versão do conjunto, ou a redução do projeto inclui um estágio extra (por exemplo, correia). Não se sabe qual está certa para o AMR.
 - **Decisão de projeto:** o simulador **não foi alterado** (continua com 44,57 e 140, do DB). Mudar para 27,48 e 122,5 só com confirmação do usuário. **A conferir:** plaqueta do conjunto de roda no AMR ou consulta ao fornecedor (TZBOT) sobre a redução e a corrente de direção da versão usada.
+
+## 4s. Parâmetros de movimento do veículo (leitura em 26/12/2026)
+
+Origem: `Parameters.xml` exportado da cópia `AMR_copia_leitura`, `Siemens/undercarriage` (valores iniciais offline; o arquivo não traz unidades).
+
+- **Confirmado:** pivôs Front x = +735, Rear x = −735, y = 0; roda 200; reduções 44,57 (tração) e 140 (direção); `maxVelocity` automático 600/350/25 e manual 500/350/25 (x, y, a); aceleração 500/350/25; direção: velocidade 128, aceleração 128, ganho 2,5; rotação de referência dos motores 2600 (tração) e 3870 (direção); ângulos proibidos de ±110° a ±180°.
+- **Hipótese:** unidades mm/s, °/s e rpm.
+- **Não lido:** lógica do modo manual (`MoveCtrl_XYA_Manual`, `NP_V2W_II`).
