@@ -62,8 +62,8 @@ export const PRESETS = Object.freeze({
     profileVelocity: 200,
     accel: 400,
     decel: 400,
-    positionMin: -50000,
-    positionMax: 50000,
+    positionMin: -350000, // ±90° da roda com 3888,9 cnt/° (calculado)
+    positionMax: 350000,
   }),
 });
 

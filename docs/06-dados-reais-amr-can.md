@@ -199,5 +199,37 @@ Fonte: telas do TIA Portal na cópia de leitura `AMR_copia_leitura` (somente vis
 | M1, M2, M3, M4 | Node IDs **2, 3, 4, 5**; EDS "MDB CANopen Drive" (Shanghai AMP & Moons' Automation); loose configuration; EMCY ativo; heartbeat de **200 ms** (M1) e **100 ms** (M2); Manager monitora 250 ms | Confirmado (M3/M4: só Node ID) |
 | ENC1, ENC2, ENC3, ENC4 | Node IDs **6, 7, 8, 9**; fabricante **TZBOT**, produto "TZBOT_Multi" rev. 2.1, EDS versão 1.1; heartbeat 100 ms; Manager monitora 250 ms; loose configuration; EMCY ativo | Confirmado |
 
-Observações: (1) os nós M1–M4 do `.71` repetem os Node IDs 2–5 do `.70`, em outro barramento; qual TL cada um comanda **não** foi confirmado (pendente, não presumir TL5–TL8); (2) o conteúdo dos PDOs de M1–M4 do `.71` não foi aberto, só a visão geral; (3) quem são os encoders (ângulo de direção?) segue **hipótese**: a leitura de `sys - Steer` indica um encoder separado para o ângulo, mas a ligação ENCn ↔ roda não foi vista no projeto.
+Observações: (1) os nós M1–M4 do `.71` repetem os Node IDs 2–5 do `.70`, em outro barramento; a ligação deles aos TL está na seção 4n (DB `Parameters`); (2) o conteúdo dos PDOs de M1–M4 do `.71` não foi aberto, só a visão geral; (3) quem são os encoders (ângulo de direção?) segue **hipótese**: a leitura de `sys - Steer` indica um encoder separado para o ângulo, mas a ligação ENCn ↔ roda não foi vista no projeto.
 
+## 4n. Quem é quem na rede CAN: DB `Parameters` (leitura em 26/12/2026)
+
+Fonte: `Parameters.xml` exportado da cópia `AMR_copia_leitura` (somente leitura), DB global `Parameters`, grupo `CanOpen`, valores iniciais (offline). Liga cada nó CAN a um rótulo elétrico (TLn = drive, BSn = encoder).
+
+| Grupo (`CanOpen/...`) | Nó (Node ID) → rótulo | Obrigatório p/ o grupo |
+|---|---|---|
+| `Powertrain` | 2 → **TL1**, 3 → **TL2**, 4 → **TL3**, 5 → **TL4**, 6 → **BS1**, 7 → **BS2** | sim (todos) |
+| `Lift` | 2 → **TL5**, 3 → **TL6**, 4 → **TL7**, 5 → **TL8**, 6 → **BS2**, 7 → **BS3**, 8 → **BS5**, 9 → **BS6** | sim (todos) |
+
+- **Confirmado (DB):** TL1–TL4 = Node IDs 2–5 do grupo `Powertrain` (reforça a ligação M1–M4 = TL1–TL4); TL5–TL8 e quatro encoders (BS2, BS3, BS5, BS6) no grupo `Lift`; os freios (`BrakerDependent`) valem para TL1–TL8; nenhum nó é `SafetyDependent`.
+- **Inferência (a confirmar):** `Powertrain` = módulo `-KF001.70` (4 drives + 2 encoders) e `Lift` = módulo `-KF001.71` (4 drives + 4 encoders), pois os Node IDs e as quantidades coincidem com a tela do TIA (seções 4g e 4m). O `-KF001.71` seria então o **elevador (Lift)**, com 4 fusos FL/FR/RL/RR, e não tração/direção.
+- **Encoders (confirmado no DB, grupo `Wheels`):** `Wheels/Front/Steer` e `Wheels/Rear/Steer` têm encoder TZBOT: resolução **12 bits** por volta, **16 voltas** no total, escala **−720 a +720**, preset 0, modo centro. Os dois encoders BS1/BS2 do `Powertrain` são provavelmente os da direção (hipótese: o DB não liga BS1/BS2 à roda).
+- **Encoders do Lift (DB):** TZBOT 12 bits, **1200 voltas**, escala −175 a +175, preset 78; curso do fuso 3 a 150; redução do fuso 24.
+- **Drives (DB):** corrente nominal **12** nos drives de direção e **40** nos de tração e do fuso (unidade não exportada, provável A); `InvertDirection` = TRUE nos 4 drives de roda (Front/Rear, Steer/Train) e nos encoders de direção; no Lift: FL e RR invertidos, FR e RL não.
+- **Mapa das rodas (lido no programa, cópia somente leitura, 26/12/2026):** no bloco `Wheels/FB - Wheels` (Openness `DescribeBlockLogic`, sem salvar nem compilar), os títulos dos alarmes ligam cada TL ao sinal de segurança da roda: **TL1 = Front/Train (tração dianteira), TL2 = Front/Steer (direção dianteira), TL3 = Rear/Train (tração traseira), TL4 = Rear/Steer (direção traseira)** (redes 36–43: "Brake TL1" = `BrakeFront`, "Brake TL3" = `BrakeRear`; "STO Failure Drive TL1…TL4" = `SFT.Front|Rear.FromSafety.FeedbackError.Train|Steering`). Origem: títulos de rede escritos por quem programou. **Não** verificado pelo cabeamento elétrico; o drive virtual já usa essa mesma ordem (módulo 1 = TL1 tração + TL2 direção; módulo 2 = TL3 + TL4), então **não há correção de função por TL**.
+- **Decisão de projeto (26/12/2026, calculado, não medido):** a direção do drive virtual passa a usar `steeringCountsPerDeg` = 10000 × 140 ÷ 360 ≈ **3888,9 cnt/°** (±90° = ±350000 cnt) no lugar de 50000 cnt = 90° (hipótese dos testes). Hipóteses: contagem = pulsos do motor, sentido e unidade a confirmar. Efeito: a direção fica mais lenta (200 rpm do motor ≈ 8,6°/s da roda). Desfaz-se voltando `50000 / 90` em `src/amr/amr.js` e ±50000 em `src/drive/config.js`.
+
+
+## 4o. PDOs de M1 e ENC2 do `-KF001.71` (leitura na cópia, só visualização, 26/12/2026 04:00)
+
+Origem: tela do TIA na cópia `AMR_copia_leitura` (propriedades do `-KF001.71`, Transmit PDO definition); nada alterado, projeto fechado sem salvar (`IsModified` = false).
+
+| Nó | PDO (COB-ID) | Ativo | Transmissão | Conteúdo |
+|---|---|---|---|---|
+| M1 (Node ID 2) | PDO-001 (0x182) | sim | síncrono cíclico, a cada 1 SYNC | 6041 Statusword (U16) + 606C Velocity value calculated (I32) |
+| M1 | PDO-002 (0x282) | sim | por evento, inhibit 200 (×100 µs = 20 ms), timer 0 | 603F Error code (U16) + 6078 Current actual value (I16) + 2019.01 Drive temperature (U16) |
+| M1 | PDO-003 (0x382) | **não** | (síncrono, inativo) | 603F + 2019.01 + 6078 (inativo) |
+| ENC2 (Node ID 7) | PDO-001 (0x187) | sim | síncrono cíclico, a cada 1 SYNC | 6004 Position Value (U32) |
+
+- **Confirmado:** o M1 do `.71` envia o mesmo conteúdo do M1 do `.70` (seção 4i): statusword + velocidade, e erro + corrente + temperatura por evento. Isso bate com os 12 bytes de entrada por drive do mapa do drive virtual.
+- **Ainda não lido:** PDO-004 (0x482) do M1; PDOs de M2–M4 e ENC1/ENC3/ENC4 neste módulo (ENC1 já estava na seção 4m). Hipótese: M2–M4 e ENC3/ENC4 seguem o mesmo padrão; não verificado.
+- **Para o drive virtual (decisão de projeto, não implementada):** o encoder envia só a posição (6004, U32, 12 bits por volta); a posição de direção simulada poderia ser entregue nesse formato.
