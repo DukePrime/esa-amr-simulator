@@ -48,6 +48,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 25/12/2026 20:37–20:40 (Brasília) | **Dados reais do AMR (CAN) lidos da cópia do projeto TIA**, somente leitura: endereços dos CM CAN (.70/.71/.72), mapa de bytes de TL1–TL8, Götting e encoders, e estrutura dos dados por drive (16 B saída / 12 B entrada). Node IDs, baud e PDOs **não** são expostos pelo Openness: pendentes (print do TIA) | `docs/06-dados-reais-amr-can.md`; cópia `Projetos_TIA\AMR_copia_leitura` | Em revisão |
 | 26/12/2026 (Brasília) | **Primeiro print do CANopen Manager do -KF001.70 (cópia do AMR):** M1 com EDS MDB CANopen Drive (Moons), Node ID 2, Loose configuration marcado. Registrado em `docs/06-dados-reais-amr-can.md` (seção 4b). Troca do mapa aprovado pelo mapa real ainda não decidida | `docs/img/16-tia-amr-kf001-70-m1-node.png` | Em revisão |
 | 26/12/2026 (Brasília) | **Segundo print (Heartbeat do M1, -KF001.70):** intervalo 100 ms, receptor Manager (Node ID 1), monitoração 250 ms. Registrado em `docs/06-dados-reais-amr-can.md` (4c) | `docs/img/17-tia-amr-kf001-70-m1-heartbeat.png` | Em revisão |
+| 26/12/2026 (Brasília) | **Terceiro print (nó M2, -KF001.70):** mesmo EDS Moons, Node ID 3, Loose configuration. Registrado em `docs/06-dados-reais-amr-can.md` (4d) | `docs/img/18-tia-amr-kf001-70-m2-node.png` | Em revisão |
 
 ## Estado em 24/12/2026
 

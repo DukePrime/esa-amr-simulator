@@ -60,6 +60,12 @@ Observações: (1) o Node ID real de M1 é **2**; os IDs 1–4 do nosso mapa era
 
 Lido no print (**C**, fonte: print do usuário): M1 envia heartbeat a cada **100 ms** ("Transmit interval"); receptor **Manager, Node ID 1**, tempo de monitoração **250 ms**. Logo o gerenciador (módulo CM CAN) é o nó 1, e M1 é o nó 2. Para o drive virtual: emitir heartbeat a 100 ms é **H** de comportamento a simular (didático), ainda não implementado.
 
+## 4d. Print do TIA — nó M2 (-KF001.70), 26/12/2026
+
+![M2 no -KF001.70](img/18-tia-amr-kf001-70-m2-node.png)
+
+Lido no print (**C**, fonte: print do usuário): M2 usa o mesmo EDS "MDB CANopen Drive" (Moons); **Node ID 3**; "mandatory", "No NMT / Layer 2 slave" e "Disable this node temporarily" desmarcados; "Loose configuration" marcado. Até aqui: Manager = 1, M1 = 2, M2 = 3 (M3 e M4 pendentes; sequência 4 e 5 é **H**).
+
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 
 1. Baud rate da rede CAN de cada módulo (.70, .71).
