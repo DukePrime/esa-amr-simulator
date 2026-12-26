@@ -1,6 +1,6 @@
 # Instrução 06 — CM CAN do projeto de teste com o mapa real do AMR (RASCUNHO)
 
-Status: **Em revisão. Não aplicar antes da decisão do usuário** (troca do mapa aprovado em 25/12 pelo mapa real). Fonte dos valores: `docs/06-dados-reais-amr-can.md`.
+Status: **Em revisão.** Troca do mapa aprovado em 25/12 pelo mapa real **autorizada pelo usuário** (26/12). A correspondência M1–M4 = TL1–TL4 continua **hipótese**. Fonte dos valores: `docs/06-dados-reais-amr-can.md`.
 Projeto: apenas o descartável `Teste_CM_CAN` (backup em `04_Automacao\Backups_Teste_CM_CAN`). Nunca o `AMR`.
 
 ## Valores a usar (lidos no AMR real)
@@ -35,7 +35,7 @@ Projeto: apenas o descartável `Teste_CM_CAN` (backup em `04_Automacao\Backups_T
 
 1. Abrir `Teste_CM_CAN`, abrir a configuração de hardware do módulo CM CAN (-KF002.70).
 2. CANopen Manager > General: Node ID 1, taxa 1000 kbit/s, SDO 2000 ms, BootUp 30 s, startup checks desmarcados.
-3. Conferir/definir a faixa de E/S (início 1999, 128 bytes), se o TIA permitir; senão, avisar (decisão de projeto).
+3. Faixa de E/S: hoje o módulo de teste tem início 0 e tamanho 128 **bits** (16 bytes) em cada sentido (lido por Openness). O AMR tem 1999 a 2126 (128 bytes). Abrir "Module parameters" e "I/O addresses" do módulo, ver se há opção de aumentar o tamanho e mandar um print; **não mude o início para 1999 sem avisar** (mudar o início muda os endereços do programa de partida).
 4. CANopen node: criar M1..M4 com o EDS Moons, Node IDs 2 a 5, Loose configuration; heartbeat 100 ms com o Manager monitorando 250 ms.
 5. Em cada nó, conferir/ajustar TPDO1/2 e RPDO1/2/3 como na tabela (os padrões do EDS já coincidem em COB-ID; conferir os objetos mapeados).
 6. Compilar o hardware e **baixar uma única vez** (na interface do TIA; o Openness não baixa em CPU de segurança).
