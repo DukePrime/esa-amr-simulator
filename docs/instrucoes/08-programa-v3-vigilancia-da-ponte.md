@@ -1,6 +1,6 @@
 # 08 — Programa v3: vigilância da ponte (contador de vida)
 
-Status: **Em revisão** (preparado em 26/12/2026; só vira Validado após teste registrado ou confirmação do usuário).
+Status: **Validado por teste registrado** (26/12/2026, 02:46): ponte encerrada à força → os 4 drives em Estado 90, Erro 5, velocidade 0 em até 1 s; recuperação por Reiniciar + Ligar.
 
 ## Por que
 No teste da v2, ao encerrar o processo da ponte à força, o CLP não percebeu (as entradas %IB congelam) e os drives seguiram a 300 rpm. Só a página parada era detectada (a ponte zera as entradas).
@@ -19,3 +19,9 @@ No teste da v2, ao encerrar o processo da ponte à força, o CLP não percebeu (
 
 ## Testes previstos
 Ligar os 4 a 300 rpm; encerrar o processo da ponte à força (esperado: Erro 5, Estado 90, velocidade 0 em ~1 s); reabrir a ponte, Reiniciar e Ligar; confirmar que partida/velocidade/falha de um drive seguem como na v2.
+
+## Resultado do teste (26/12/2026)
+- Contador subiu ~9 por segundo (143 → 170 em 3 s); `Ponte_Ok` = TRUE.
+- Ponte morta à força com os 4 a 300 rpm: em ≤1 s Estado 90, Erro 5, cw 0000, 0 pps; contador parado em 199; com a ponte nova no ar continuaram em Erro 5 (não religam sozinhos).
+- Reiniciar (ReconhecerFalha + Iniciar 0) → Estado 0/Erro 0; Ligar 300 rpm → Estado 40, sw 0637, 50000 pps.
+- Pendente: o Erro 4 do TL1 contra Erro 3 dos demais na v2 segue como hipótese (escrita byte a byte das entradas); com a v3, uma ponte morta dá Erro 5 em todos.
