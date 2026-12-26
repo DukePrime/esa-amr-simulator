@@ -30,3 +30,10 @@ Estimados (não lidos no AMR): `PulsosPorVolta` = 10000 (no DB e em `countsPerRe
 2. Rodar `04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat` (se já houver uma ponte aberta, Ctrl+C nela primeiro) e abrir **http://127.0.0.1:8402/** no navegador: a ponte entrega a própria página (mesma origem, evita o bloqueio de "acesso à rede local" do Edge/Chrome para páginas abertas do disco). Clicar em "Conectar ao PLC".
 3. No TIA, tabela de observação de `DB_Drives_Real`: para cada drive, `TLn_Iniciar` = 1; esperar `TLn_Estado` = 40; escrever `TLn_VelocidadeRpm` (ex.: 300) e conferir `TLn_VelocidadeRealPps` (300 rpm = 50000 pulsos/s) e a roda girando na página.
 4. Testar `TLn_Parar`, "sem resposta" (fechar a página: erro 3) e `TLn_ReconhecerFalha`.
+
+## Resultado do teste de 26/12/2026 e cuidados
+
+- Partida e velocidade dos 4 drives passaram (ver `docs/CRONOLOGIA.md`). Script: `bridge/teste-4-drives.ps1` (modos Verificar, Ligar, Parar, Reiniciar, Zerar; nomes de tag **sem aspas** na API).
+- Abra **uma única página** conectada à ponte: duas páginas (duas abas ou navegadores) têm drives virtuais separados e o PLC recebe statusword alternado.
+- Para religar depois de uma queda, passe por `Parar` (Estado 0) e então `Iniciar`: o programa mantém Estado 40 mesmo se o drive voltar a 0250. Melhoria pendente.
+- Statusword 0250 = partida bloqueada (Switch on disabled); 0231 = pronto para ligar; 0637 = operação habilitada com alvo atingido.
