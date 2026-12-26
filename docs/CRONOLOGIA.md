@@ -100,6 +100,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 13:54 (Brasília) | Módulo de tração e direção com o CAD real | O usuário apontou que o desenho do motor estava errado e deu a legenda BG (fins de curso), BS (encoder de direção no motor de direção), MA (motor de tração, encoder interno). O quadro do módulo agora mostra o `motor.glb` (TZ08-D15S04-FS) com esses rótulos; cores ilustrativas. Testado localmente; posição dos rótulos a conferir | Em revisão |
 | 26/12/2026 14:03 (Brasília) | Rótulos do módulo corrigidos pelo usuário | Motor de direção marcado na tela pelo usuário (conjunto do pinhão oposto); encoder BS não é acoplado ao motor; sem TL1/TL2 nos rótulos; fins de curso esquerdo e direito. Posição do BS (por eliminação) e qual fim de curso é qual: a confirmar | Em revisão |
 | 26/12/2026 14:05 (Brasília) | Fins de curso esquerdo e direito trocados | Usuário: "Fim de curso esta invertido". Trocados os pontos dos dois rótulos | Em revisão |
+| 26/12/2026 14:07 (Brasília) | Vista inicial do módulo pelo lado dos fins de curso | Usuário: "continua invertido" (print com a versão anterior da página). A vista inicial passa a ser a do print, em que o esquerdo aparece à esquerda e o direito à direita | Em revisão |
 
 ## Estado em 24/12/2026
 
