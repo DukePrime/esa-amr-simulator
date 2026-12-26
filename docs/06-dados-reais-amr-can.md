@@ -138,7 +138,7 @@ Fonte: blocos `sys - CIA402` (FB5), `sys - MoonsBLDV` (FB14), `sys - Steer` (FB1
 
 **Supervisão dos nós (C):** `sys - canOpenSlaves` lê o registro 0x211 do módulo CM CAN (RDREC) e checa o estado de cada escravo (Operational etc.); sem nó operacional, o PLC gera falha/parada do grupo. O drive virtual precisa **parecer um nó em Operational** (heartbeat/NMT) e, antes disso, o CM CAN precisa do boot do nó.
 
-**Ligação M1–M4 ↔ TL1–TL4 (H, não confirmada):** o projeto não declara essa ligação. O que existe: M1–M4 têm Node IDs 2–5 e o mapa de endereços lista TL1–TL4 em 2000, 2016, 2032, 2048 (ordem crescente, 16 B cada). A associação "primeiro nó = primeiro endereço" é a regra usual do CM CAN, mas **não** foi vista na tela do TIA. Para confirmar: ver a tabela de endereços por nó do CANopen Manager (ou testar com um drive real).
+**Ligação M1–M4 ↔ TL1–TL4 (confirmada pelo usuário em 26/12/2026, "sim", sem evidência no projeto):** TL1 = M1 (nó 2), TL2 = M2 (nó 3), TL3 = M3 (nó 4), TL4 = M4 (nó 5). Antes disso era hipótese: o projeto não declara essa ligação. O que existe: M1–M4 têm Node IDs 2–5 e o mapa de endereços lista TL1–TL4 em 2000, 2016, 2032, 2048 (ordem crescente, 16 B cada). A associação "primeiro nó = primeiro endereço" é a regra usual do CM CAN, mas **não** foi vista na tela do TIA. Para confirmar: ver a tabela de endereços por nó do CANopen Manager (ou testar com um drive real).
 
 ## 5. Pendente (P) — precisa de print do TIA, o Openness não expõe
 

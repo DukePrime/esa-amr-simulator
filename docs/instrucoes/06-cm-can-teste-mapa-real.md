@@ -1,6 +1,6 @@
 # Instrução 06 — CM CAN do projeto de teste com o mapa real do AMR (RASCUNHO)
 
-Status: **Em revisão.** Troca do mapa aprovado em 25/12 pelo mapa real **autorizada pelo usuário** (26/12). A correspondência M1–M4 = TL1–TL4 continua **hipótese**. Fonte dos valores: `docs/06-dados-reais-amr-can.md`.
+Status: **Em revisão.** Troca do mapa aprovado em 25/12 pelo mapa real **autorizada pelo usuário** (26/12). Correspondência TL1–TL4 = M1–M4 (nós 2 a 5) **confirmada pelo usuário** em 26/12 (informação do usuário, não vista no projeto). Fonte dos valores: `docs/06-dados-reais-amr-can.md`.
 Projeto: apenas o descartável `Teste_CM_CAN` (backup em `04_Automacao\Backups_Teste_CM_CAN`). Nunca o `AMR`.
 
 ## Valores a usar (lidos no AMR real)
