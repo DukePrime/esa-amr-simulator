@@ -144,11 +144,11 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
   <section class="card" id="link">
     <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
     <div class="row">
-      <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte2.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
+      <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte3.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
     </div>
     <div class="grid">
-      <div class="kv" data-help="Controlword (6040) montado com %QB1 (byte menos significativo) e %QB2 (mais significativo). Vem do PLC e é aplicado ao drive selecionado."><span>PLC → drive · %QB1 %QB2</span><b id="lkQb">—</b></div>
-      <div class="kv" data-help="Statusword (6041) do drive selecionado, enviado ao PLC em %IB1 (menos significativo) e %IB2 (mais significativo). 00 00 significa sem resposta."><span>drive → PLC · %IB1 %IB2</span><b id="lkIb">—</b></div>
+      <div class="kv" data-help="Os 16 bytes de saída do drive selecionado (ControlWord, velocidade em pulsos/s, modo, cópia do modo, aceleração e desaceleração), na ordem CANopen. Vêm do PLC e são aplicados ao drive."><span>PLC → drive · 16 B</span><b id="lkQb">—</b></div>
+      <div class="kv" data-help="Os 12 bytes de entrada do drive selecionado (StatusWord, velocidade real em pulsos/s, erro, corrente, temperatura). Tudo 00 significa sem resposta."><span>drive → PLC · 12 B</span><b id="lkIb">—</b></div>
     </div>
     <div class="hint" id="linkMsg">Dados do PLC: <b>simulados</b> (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.</div>
   </section>
@@ -877,6 +877,8 @@ class Amr {
 // "Sem resposta": quando o drive virtual está sem resposta, ou a página/ponte para de falar, o PLC
 // recebe statusword 0x0000 (valor que não existe na máquina de estados CiA 402).
 
+
+
 const BRIDGE_URL = 'http://127.0.0.1:8402';
 const NO_RESPONSE_STATUS = 0x0000;
 
@@ -925,6 +927,41 @@ class PlcLink {
       this.state = {
         connected: true, error: '', cw, qb: j.qb, sw, ib: j.ib ?? (sw === null ? [0, 0] : statusToBytes(sw)),
         plcState: j.plc ?? '', instance: j.instance ?? '', exchanges: this.state.exchanges + 1,
+      };
+      return true;
+    } catch (e) {
+      this.state = { ...this.state, connected: false, error: e.name === 'AbortError' ? 'ponte não respondeu a tempo' : String(e.message || e) };
+      return false;
+    } finally {
+      clearTimeout(timer);
+      this.busy = false;
+    }
+  }
+
+  /**
+   * Mapa real, 4 drives (TL1–TL4): envia os 12 B de entrada de cada drive e aplica os 16 B de saída
+   * que o PLC escreveu. A ponte recebe {i:[48 bytes]} e devolve {q:[64 bytes]} (bytes %QB1..%QB64).
+   * Não lança erro.
+   */
+  async exchangeAll(drives) {
+    if (!this.enabled || this.busy) return false;
+    this.busy = true;
+    const ib = [];
+    for (let i = 0; i < DRIVES; i++) ib.push(...packInputs(drives[i]));
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
+    try {
+      const res = await this.fetchFn(`${this.url}/io4`, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib }), signal: ctrl.signal,
+      });
+      if (!res.ok) throw new Error(`ponte respondeu ${res.status}`);
+      const j = await res.json();
+      if (!Array.isArray(j.q) || j.q.length < Q_TOTAL) throw new Error('resposta da ponte sem os 64 bytes de saída');
+      const parsed = [];
+      for (let i = 0; i < DRIVES; i++) { const p = parseOutputs(j.q, i); parsed.push(p); applyOutputs(drives[i], p); }
+      this.state = {
+        ...this.state, connected: true, error: '', q: j.q, ib, parsed, plcState: j.plc ?? '', instance: j.instance ?? '',
+        exchanges: this.state.exchanges + 1,
       };
       return true;
     } catch (e) {
@@ -1315,9 +1352,11 @@ function renderLink() {
   pill.className = 'pill ' + (!on ? 'warn' : st.connected ? 'ok' : 'bad');
   $('linkBtn').textContent = on ? 'Desconectar do PLC' : 'Conectar ao PLC';
   const h = (n) => n.toString(16).toUpperCase().padStart(2, '0');
-  $('lkQb').textContent = st.connected && st.qb ? `${h(st.qb[0])} ${h(st.qb[1])} = cw ${h(st.cw >> 8)}${h(st.cw & 255)}` : '—';
-  $('lkIb').textContent = st.connected && st.ib ? `${h(st.ib[0])} ${h(st.ib[1])}${st.sw === null ? ' (sem resposta)' : ''}` : '—';
-  $('linkMsg').textContent = on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte2.bat e abra esta página do disco.` : 'Dados do PLC: simulados (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.';
+  const k = Object.keys(amr.drives).indexOf(selectedKey);
+  const hx = (arr) => arr.map(h).join(' ');
+  $('lkQb').textContent = st.connected && st.q && k >= 0 ? `${selectedKey}: ${hx(st.q.slice(k * 16, k * 16 + 16))}` : '—';
+  $('lkIb').textContent = st.connected && st.ib && k >= 0 ? `${selectedKey}: ${hx(st.ib.slice(k * 12, k * 12 + 12))}` : '—';
+  $('linkMsg').textContent = on && !st.connected && st.error ? `Ponte não alcançada: ${st.error}. Rode bridge\\EXECUTAR-parte3.bat e abra esta página do disco.` : 'Mapa real do AMR no módulo de teste: o PLC comanda os 4 drives (TL1–TL4 = M1–M4): controlword, velocidade em pulsos/s, modo e rampas; corrente e temperatura vão como 0 (não simulados).';
 }
 
 function moduleIndex() { return amr.modules.findIndex((m) => m.traction === drive || m.steering === drive); }
@@ -1525,7 +1564,7 @@ function init() {
   selectDrive('TL1');
   ticker(20, () => { if (!paused) advance(0.02 * speed); render(); });
   $('linkBtn').addEventListener('click', () => { if (link.enabled) link.disable(); else link.enable(); renderLink(); });
-  ticker(50, async () => { await link.exchange(drive); if (link.enabled) syncControls(false); renderLink(); });
+  ticker(50, async () => { await link.exchangeAll(Object.values(amr.drives)); if (link.enabled) syncControls(false); renderLink(); });
   render();
 }
 

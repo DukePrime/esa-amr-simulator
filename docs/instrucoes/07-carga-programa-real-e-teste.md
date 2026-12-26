@@ -1,0 +1,31 @@
+# Instrução 07 — Carga do programa do mapa real no simulador e teste dos 4 drives
+
+Status: **Em revisão** (preparado em 26/12/2026; carga e teste ainda não feitos). Pré-requisito: instrução 06 (CM CAN do `Teste_CM_CAN` com o mapa real, compila sem erros).
+
+## O que foi preparado (por Claude, sem tocar o AMR)
+
+- Programa do CLP no `Teste_CM_CAN` / `Software PLC_2`: `DB_Drives_Real` + `FC_Drives_Real` (partida CiA 402 e velocidade dos 4 drives TL1–TL4 = M1–M4) chamada pelo OB `Main`. Compilação de software: **0 erros, 0 avisos**; projeto salvo. O `FC_Partida_TL1` antigo continua no projeto, mas não é mais chamado.
+- Código-fonte: `bridge/plc/Drives_Real.scl` e `Main_real.s7dcl`, gerados por `scripts/gen-plc-scl.mjs` (4 blocos iguais, só mudam os endereços).
+- Ponte `bridge/plcsim-ponte-parte3.ps1` (+ `EXECUTAR-parte3.bat`): 48 B de entrada (%IB1–48) e 64 B de saída (%QB1–64).
+- Página `dist/drive-virtual.html`: o PLC comanda os 4 drives. Cópias no PC em `D:\! Selettra IA\ESA\04_Automacao\Ponte_PLC_real\`.
+- 52 testes automáticos passam (inclui `tests/amr-map.test.js`).
+
+## Mapa (módulo de teste, início 0, byte 0 = Manager)
+
+| Drive | Saída 16 B | Entrada 12 B |
+|---|---|---|
+| TL1 / M1 | %QB1–16 | %IB1–12 |
+| TL2 / M2 | %QB17–32 | %IB13–24 |
+| TL3 / M3 | %QB33–48 | %IB25–36 |
+| TL4 / M4 | %QB49–64 | %IB37–48 |
+
+Dentro de cada drive: saída = ControlWord U16, TargetVelocity I32 (pulsos/s), Modo I8, cópia do modo I8, Aceleração U32, Desaceleração U32; entrada = StatusWord U16, Velocidade real I32 (pulsos/s), ErrorCode U16, Corrente I16, Temperatura U16 (corrente e temperatura: 0, não simulados).
+
+Estimados (não lidos no AMR): `PulsosPorVolta` = 10000 (no DB e em `countsPerRev` do drive virtual), rampas 50000 pulsos/s², endereços iniciando em 1 e não em 2000.
+
+## Passos do usuário
+
+1. No TIA (`Teste_CM_CAN`), baixar **uma única vez** o `Software PLC_2` na instância `AMR_Test` (CPU de segurança: o download é feito na interface; senha de segurança, se pedida, é sua). Confirmar RUN.
+2. Rodar `04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat` e abrir `drive-virtual.html` do disco; "Conectar ao PLC".
+3. No TIA, tabela de observação de `DB_Drives_Real`: para cada drive, `TLn_Iniciar` = 1; esperar `TLn_Estado` = 40; escrever `TLn_VelocidadeRpm` (ex.: 300) e conferir `TLn_VelocidadeRealPps` (300 rpm = 50000 pulsos/s) e a roda girando na página.
+4. Testar `TLn_Parar`, "sem resposta" (fechar a página: erro 3) e `TLn_ReconhecerFalha`.

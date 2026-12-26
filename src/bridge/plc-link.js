@@ -11,6 +11,8 @@
 // "Sem resposta": quando o drive virtual está sem resposta, ou a página/ponte para de falar, o PLC
 // recebe statusword 0x0000 (valor que não existe na máquina de estados CiA 402).
 
+import { DRIVES, Q_TOTAL, packInputs, parseOutputs, applyOutputs } from './amr-map.js';
+
 export const BRIDGE_URL = 'http://127.0.0.1:8402';
 export const NO_RESPONSE_STATUS = 0x0000;
 
@@ -59,6 +61,41 @@ export class PlcLink {
       this.state = {
         connected: true, error: '', cw, qb: j.qb, sw, ib: j.ib ?? (sw === null ? [0, 0] : statusToBytes(sw)),
         plcState: j.plc ?? '', instance: j.instance ?? '', exchanges: this.state.exchanges + 1,
+      };
+      return true;
+    } catch (e) {
+      this.state = { ...this.state, connected: false, error: e.name === 'AbortError' ? 'ponte não respondeu a tempo' : String(e.message || e) };
+      return false;
+    } finally {
+      clearTimeout(timer);
+      this.busy = false;
+    }
+  }
+
+  /**
+   * Mapa real, 4 drives (TL1–TL4): envia os 12 B de entrada de cada drive e aplica os 16 B de saída
+   * que o PLC escreveu. A ponte recebe {i:[48 bytes]} e devolve {q:[64 bytes]} (bytes %QB1..%QB64).
+   * Não lança erro.
+   */
+  async exchangeAll(drives) {
+    if (!this.enabled || this.busy) return false;
+    this.busy = true;
+    const ib = [];
+    for (let i = 0; i < DRIVES; i++) ib.push(...packInputs(drives[i]));
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
+    try {
+      const res = await this.fetchFn(`${this.url}/io4`, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ i: ib }), signal: ctrl.signal,
+      });
+      if (!res.ok) throw new Error(`ponte respondeu ${res.status}`);
+      const j = await res.json();
+      if (!Array.isArray(j.q) || j.q.length < Q_TOTAL) throw new Error('resposta da ponte sem os 64 bytes de saída');
+      const parsed = [];
+      for (let i = 0; i < DRIVES; i++) { const p = parseOutputs(j.q, i); parsed.push(p); applyOutputs(drives[i], p); }
+      this.state = {
+        ...this.state, connected: true, error: '', q: j.q, ib, parsed, plcState: j.plc ?? '', instance: j.instance ?? '',
+        exchanges: this.state.exchanges + 1,
       };
       return true;
     } catch (e) {

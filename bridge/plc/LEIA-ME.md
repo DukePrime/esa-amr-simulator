@@ -1,3 +1,5 @@
+> **Substituído em 26/12/2026** por `Drives_Real.scl` (mapa real, 4 drives; ver `docs/instrucoes/07-carga-programa-real-e-teste.md`). O texto abaixo descreve o programa antigo de 1 drive.
+
 # Programa de partida do TL1 no PLC (projeto de teste Teste_CM_CAN)
 
 Status: **Em revisão** (25/12/2026). Importado e compilado no `Software PLC_2` (0 erros, 0 avisos). **Ainda não baixado na `AMR_Test`**: o download pelo Openness é bloqueado em CPU de segurança ("Loading or overloading fail-safe data in Openness is not permitted"); o download é feito pelo usuário no TIA.

@@ -75,11 +75,11 @@
   <section class="card" id="link">
     <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
     <div class="row">
-      <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte2.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
+      <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte3.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
     </div>
     <div class="grid">
-      <div class="kv" data-help="Controlword (6040) montado com %QB1 (byte menos significativo) e %QB2 (mais significativo). Vem do PLC e é aplicado ao drive selecionado."><span>PLC → drive · %QB1 %QB2</span><b id="lkQb">—</b></div>
-      <div class="kv" data-help="Statusword (6041) do drive selecionado, enviado ao PLC em %IB1 (menos significativo) e %IB2 (mais significativo). 00 00 significa sem resposta."><span>drive → PLC · %IB1 %IB2</span><b id="lkIb">—</b></div>
+      <div class="kv" data-help="Os 16 bytes de saída do drive selecionado (ControlWord, velocidade em pulsos/s, modo, cópia do modo, aceleração e desaceleração), na ordem CANopen. Vêm do PLC e são aplicados ao drive."><span>PLC → drive · 16 B</span><b id="lkQb">—</b></div>
+      <div class="kv" data-help="Os 12 bytes de entrada do drive selecionado (StatusWord, velocidade real em pulsos/s, erro, corrente, temperatura). Tudo 00 significa sem resposta."><span>drive → PLC · 12 B</span><b id="lkIb">—</b></div>
     </div>
     <div class="hint" id="linkMsg">Dados do PLC: <b>simulados</b> (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.</div>
   </section>
