@@ -13,3 +13,9 @@ Status: **Em revisão** — compilado no `Teste_CM_CAN`, ainda não carregado ne
 
 ## Hipóteses a confirmar no teste
 Sentido do ângulo (positivo = esquerda), unidades dos parâmetros, limite de velocidade que no AMR vem da segurança (aberto no simulador) e direção limitada a ±90° (o projeto original permite ±110°).
+
+## Carregar e testar
+1. No TIA (`Teste_CM_CAN`), baixe o software do `Software PLC_2` para o `AMR_Test`. Aceite parar os módulos e reinicializar os blocos; deixe a CPU em RUN. A reinicialização é necessária para os novos ângulos proibidos.
+2. Feche a janela da ponte, abra `EXECUTAR-parte3.bat` e recarregue a página com Ctrl+F5.
+3. Ligar; testar Frente 0,2 m/s, depois Lado, depois Frente + Giro; por último o fim de curso (antes: **Parar** e **Ligar**).
+4. Observar: sentido das rodas e do AMR; no caranguejo, se a roda oscila ou inverte perto de 90° (folga de 0,3° até a zona proibida).
