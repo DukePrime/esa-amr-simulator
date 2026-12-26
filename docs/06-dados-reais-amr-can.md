@@ -218,3 +218,18 @@ Fonte: `Parameters.xml` exportado da cópia `AMR_copia_leitura` (somente leitura
 - **Mapa das rodas (lido no programa, cópia somente leitura, 26/12/2026):** no bloco `Wheels/FB - Wheels` (Openness `DescribeBlockLogic`, sem salvar nem compilar), os títulos dos alarmes ligam cada TL ao sinal de segurança da roda: **TL1 = Front/Train (tração dianteira), TL2 = Front/Steer (direção dianteira), TL3 = Rear/Train (tração traseira), TL4 = Rear/Steer (direção traseira)** (redes 36–43: "Brake TL1" = `BrakeFront`, "Brake TL3" = `BrakeRear`; "STO Failure Drive TL1…TL4" = `SFT.Front|Rear.FromSafety.FeedbackError.Train|Steering`). Origem: títulos de rede escritos por quem programou. **Não** verificado pelo cabeamento elétrico; o drive virtual já usa essa mesma ordem (módulo 1 = TL1 tração + TL2 direção; módulo 2 = TL3 + TL4), então **não há correção de função por TL**.
 - **Decisão de projeto (26/12/2026, calculado, não medido):** a direção do drive virtual passa a usar `steeringCountsPerDeg` = 10000 × 140 ÷ 360 ≈ **3888,9 cnt/°** (±90° = ±350000 cnt) no lugar de 50000 cnt = 90° (hipótese dos testes). Hipóteses: contagem = pulsos do motor, sentido e unidade a confirmar. Efeito: a direção fica mais lenta (200 rpm do motor ≈ 8,6°/s da roda). Desfaz-se voltando `50000 / 90` em `src/amr/amr.js` e ±50000 em `src/drive/config.js`.
 
+
+## 4o. PDOs de M1 e ENC2 do `-KF001.71` (leitura na cópia, só visualização, 26/12/2026 04:00)
+
+Origem: tela do TIA na cópia `AMR_copia_leitura` (propriedades do `-KF001.71`, Transmit PDO definition); nada alterado, projeto fechado sem salvar (`IsModified` = false).
+
+| Nó | PDO (COB-ID) | Ativo | Transmissão | Conteúdo |
+|---|---|---|---|---|
+| M1 (Node ID 2) | PDO-001 (0x182) | sim | síncrono cíclico, a cada 1 SYNC | 6041 Statusword (U16) + 606C Velocity value calculated (I32) |
+| M1 | PDO-002 (0x282) | sim | por evento, inhibit 200 (×100 µs = 20 ms), timer 0 | 603F Error code (U16) + 6078 Current actual value (I16) + 2019.01 Drive temperature (U16) |
+| M1 | PDO-003 (0x382) | **não** | (síncrono, inativo) | 603F + 2019.01 + 6078 (inativo) |
+| ENC2 (Node ID 7) | PDO-001 (0x187) | sim | síncrono cíclico, a cada 1 SYNC | 6004 Position Value (U32) |
+
+- **Confirmado:** o M1 do `.71` envia o mesmo conteúdo do M1 do `.70` (seção 4i): statusword + velocidade, e erro + corrente + temperatura por evento. Isso bate com os 12 bytes de entrada por drive do mapa do drive virtual.
+- **Ainda não lido:** PDO-004 (0x482) do M1; PDOs de M2–M4 e ENC1/ENC3/ENC4 neste módulo (ENC1 já estava na seção 4m). Hipótese: M2–M4 e ENC3/ENC4 seguem o mesmo padrão; não verificado.
+- **Para o drive virtual (decisão de projeto, não implementada):** o encoder envia só a posição (6004, U32, 12 bits por volta); a posição de direção simulada poderia ser entregue nesse formato.
