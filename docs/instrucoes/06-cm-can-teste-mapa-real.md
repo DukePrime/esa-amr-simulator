@@ -53,7 +53,7 @@ Executado no `Teste_CM_CAN` (janela conferida a cada passo; o AMR original não 
 | M3 / TL3 (nó 4) | Q 33–48 | I 25–36 |
 | M4 / TL4 (nó 5) | Q 49–64 | I 37–48 |
 
-Diferenças para o AMR real (não presumir igualdade): endereços iniciam em 0, não em 1999/2000; firmware do módulo de teste V1.0 (AMR V1.2); PDOs de M3 e M4 do AMR **não foram lidos** (copiados do padrão de M1/M2, decisão de projeto); período do SYNC não lido.
+Diferenças para o AMR real (não presumir igualdade): endereços iniciam em 0, não em 1999/2000; firmware do módulo de teste V1.0 (AMR V1.2); PDOs de M3 e M4 do AMR **lidos depois na cópia e idênticos** a M1/M2 (`docs/06-dados-reais-amr-can.md`, 4k); período do SYNC não lido.
 
 ## Próximos passos
 

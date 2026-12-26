@@ -149,3 +149,19 @@ Fonte: blocos `sys - CIA402` (FB5), `sys - MoonsBLDV` (FB14), `sys - Steer` (FB1
 5. (Resolvido) 1024 = bits = 128 bytes (1999–2126).
 6. (Resolvido, ver 4j) Modo de operação: 3 (Profile Velocity) em tração e direção.
 7. Parâmetros `PulsesPerRevolution`, aceleração e desaceleração (`prm`), período do SYNC, PDOs de M3/M4 e do módulo .71.
+
+## 4k. PDOs de M3 e M4 lidos na cópia (26/12/2026, só visualização)
+
+Fonte: `AMR_copia_leitura`, módulo -KF001.70 (CM CAN, firmware V1.2), nós M3 (Node ID 4) e M4 (Node ID 5), páginas de PDOs. **Confirmado:** idênticos a M1/M2 (com COB-ID = base + Node ID).
+
+| PDO | M3 (ID 4) | M4 (ID 5) |
+|---|---|---|
+| TPDO1 | 184 ativo, síncrono cíclico (1 SYNC): 6041 + 606C | 185, igual |
+| TPDO2 | 284 ativo, específico da aplicação, event timer 0, inibição 200×100 µs: 603F + 6078 + 2019.01 | 285, igual |
+| TPDO3/4 | 384/484 inativos | 385/485 inativos |
+| RPDO1 | 204 ativo, síncrono cíclico: 6040 + 60FF | 205, igual |
+| RPDO2 | 304 ativo, síncrono acíclico: 6060 + 6060 | 305, igual |
+| RPDO3 | 404 ativo, síncrono acíclico: 6083 + 6084 | 405, igual |
+| RPDO4 | 504 inativo | 505 inativo |
+
+Heartbeat de M3 e M4: 100 ms, Manager monitora 250 ms. Isso fecha a hipótese de que M3/M4 repetem o padrão de M1/M2. Segue não lido: período do SYNC.
