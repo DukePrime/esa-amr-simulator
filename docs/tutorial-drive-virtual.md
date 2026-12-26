@@ -97,6 +97,12 @@ O PLC não recebe TPDO nenhum; o drive ignora comandos novos e segue o último a
 
 ![Sem resposta](img/04-sem-resposta.png)
 
+### Fins de curso, status e módulo real (26/12/2026)
+
+- **Fim de curso da direção (programa v5):** passar de ±90° gera **erro 6** nos 4 drives. Reconhecer falha e Ligar; a roda volta para 90°. Para ensaiar, use **Testar fim de curso** no Painel de operação. Detalhes na instrução 11.
+- **Vista 3D do AMR:** o canto superior esquerdo mostra o status geral e a velocidade e o ângulo dos módulos dianteiro e traseiro (valores dos drives virtuais).
+- **Módulo de roda:** com o `amr-leve.glb` carregado, aparece o CAD real com motor de direção, BS (encoder), BG (fins de curso), MA (motor de tração) e roda. Detalhes na instrução 10.
+
 ## 5. Referência de valores
 ### Partida (CiA 402)
 | PLC envia (6040) | Drive responde (6041) | Estado |

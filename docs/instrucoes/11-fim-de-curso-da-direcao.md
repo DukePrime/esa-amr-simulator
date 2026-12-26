@@ -1,6 +1,8 @@
 # 11 — Fins de curso da direção e falha ao passar de ±90° (programa v5)
 
-Status: **Em revisão**.
+Status: **Validado** pelo usuário em 26/12/2026 ("esta funcionando corretamente", sem detalhar o que viu).
+
+Se o botão responder "Comando desconhecido", a ponte aberta é a antiga: feche e abra o `EXECUTAR-parte3.bat`. Se não houver falha, confirme que o programa v5 foi baixado.
 
 ## O que foi lido no AMR real e o que é requisito novo
 - **Lido (bloco `sys - Steer`, cópia só leitura, `docs/06`, seção 4p):** há sensores de fim de curso direito e esquerdo que **zeram o RPM no sentido bloqueado**.
