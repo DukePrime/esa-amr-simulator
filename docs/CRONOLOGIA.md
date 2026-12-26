@@ -95,6 +95,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 13:01 (Brasília) | "Imagem parada": causa encontrada e atalhos bloqueados com o PLC ligado | Print do usuário: velocidade pedida no quadro 4 (320 rpm, 30°) com a página ligada ao PLC, que sobrescreve esses valores; módulos em 0 rpm. A página agora bloqueia o quadro 4 e os botões de partida quando ligada ao PLC e aponta para o Painel de operação. Testado localmente; falta instalar no PC | Em revisão |
 | 26/12/2026 13:06 (Brasília) | Movimento confirmado pelo usuário no Painel de operação | "agora esta funcionado". Log da ponte: 20, 40 e 0 rpm entre 13:02:52 e 13:03:02 (20 e 40 rpm são lentos demais para perceber), depois 300 rpm às 13:04:06 (50000 pps em TL1/TL3). Ângulo 30° OK. Instalada no PC a página em que os controles acompanham o pedido no PLC (vale após F5) | Validado (usuário: movimento) |
 | 26/12/2026 13:08 (Brasília) | Opção "Corpo transparente" mais visível | O usuário não achava a opção: agora fica logo abaixo do título do quadro 5, é lembrada entre recargas e a legenda não diz mais que o chassi já é transparente. Testado localmente (marca persiste após recarregar) | Em revisão |
+| 26/12/2026 13:08 (Brasília) | Corpo transparente confirmado pelo usuário | "esta correto", depois da explicação de onde marcar a opção. Confirma a transparência na página anterior; a nova posição e a lembrança entre recargas ainda não foram conferidas pelo usuário | Validado (usuário: transparência) |
 
 ## Estado em 24/12/2026
 
