@@ -171,7 +171,7 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
       <label data-help="Ângulo pedido da roda dianteira (TL2), de −90° a +90°. O PLC leva a roda até lá pelo encoder simulado.">Direção dianteira (TL2) <input id="pnAf" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAfV">0°</b></label>
       <label data-help="Ângulo pedido da roda traseira (TL4), de −90° a +90°.">Direção traseira (TL4) <input id="pnAt" type="range" min="-90" max="90" step="1" value="0"> <b id="pnAtV">0°</b></label>
     </div>
-    <div class="row" data-help="Comando único do AMR (programa v6): o PLC calcula ângulo e velocidade dos dois módulos, como a cinemática N-Pivot do SIMOVE. Reta: só Frente. Caranguejo: Lado. Curva: Frente e Giro.">
+    <div class="row" data-help="Comando único do AMR: os blocos originais do SIMOVE (N-Pivot, modo manual) calculam ângulo e velocidade dos dois módulos no PLC. Reta: só Frente. Caranguejo: Lado. Curva: Frente e Giro.">
       <b>Mover o AMR:</b>
       <label>Frente/trás <input id="mvX" type="range" min="-0.5" max="0.5" step="0.05" value="0"> <b id="mvXV">0 m/s</b></label>
       <label>Lado (esquerda +) <input id="mvY" type="range" min="-0.35" max="0.35" step="0.05" value="0"> <b id="mvYV">0 m/s</b></label>

@@ -13,8 +13,8 @@ NON_RETAIN
       TL1_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
       TL1_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
       TL1_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
-      TL1_AceleracaoPps : UDInt := 355000;  // 6083, pulsos/s2: 500 mm/s2 do manualMode do AMR real
-      TL1_DesaceleracaoPps : UDInt := 355000;  // 6084, pulsos/s2: 500 mm/s2 do manualMode do AMR real
+      TL1_AceleracaoPps : UDInt := 355000;  // 6083, pulsos/s2: 500 mm/s2 do modo manual do AMR
+      TL1_DesaceleracaoPps : UDInt := 355000;  // 6084, pulsos/s2: 500 mm/s2 do modo manual do AMR
       TL1_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
       TL1_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL1_ControlWord : Word;        // enviado ao drive
@@ -30,8 +30,8 @@ NON_RETAIN
       TL2_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
       TL2_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
       TL2_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
-      TL2_AceleracaoPps : UDInt := 5000000;  // 6083, pulsos/s2: na pratica sem rampa, como no AMR real
-      TL2_DesaceleracaoPps : UDInt := 5000000;  // 6084, pulsos/s2: na pratica sem rampa, como no AMR real
+      TL2_AceleracaoPps : UDInt := 5000000;  // 6083, pulsos/s2: na prática sem rampa: quem controla o ângulo é a lógica de movimento
+      TL2_DesaceleracaoPps : UDInt := 5000000;  // 6084, pulsos/s2: na prática sem rampa: quem controla o ângulo é a lógica de movimento
       TL2_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
       TL2_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL2_ControlWord : Word;        // enviado ao drive
@@ -44,8 +44,8 @@ NON_RETAIN
       TL2_AnguloGraus : Real;        // lido do encoder simulado, graus da roda
       TL2_AnguloRaw : UDInt;         // 6004 Position Value do encoder simulado (centro 32768)
       TL2_ErroAnguloGraus : Real;    // alvo - ângulo
-      TL2_KpRpmPorGrau : Real := 58.3; // ganho 2,5 /s do AMR real x reducao 140 / 6 (unidade presumida)
-      TL2_RpmMax : Int := 2987;    // 128 graus/s do AMR real (unidade presumida)
+      TL2_KpRpmPorGrau : Real := 20.0;  // ESTIMADO (kP do AMR real NÃO lido)
+      TL2_RpmMax : Int := 200;       // ESTIMADO (omegaMax do AMR real NÃO lido)
       TL2_ZonaMortaGraus : Real := 0.2; // ESTIMADO
       TL2_EstadoAnt : Int;           // uso interno
       TL2_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
@@ -55,8 +55,8 @@ NON_RETAIN
       TL3_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
       TL3_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
       TL3_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
-      TL3_AceleracaoPps : UDInt := 355000;  // 6083, pulsos/s2: 500 mm/s2 do manualMode do AMR real
-      TL3_DesaceleracaoPps : UDInt := 355000;  // 6084, pulsos/s2: 500 mm/s2 do manualMode do AMR real
+      TL3_AceleracaoPps : UDInt := 355000;  // 6083, pulsos/s2: 500 mm/s2 do modo manual do AMR
+      TL3_DesaceleracaoPps : UDInt := 355000;  // 6084, pulsos/s2: 500 mm/s2 do modo manual do AMR
       TL3_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
       TL3_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL3_ControlWord : Word;        // enviado ao drive
@@ -72,8 +72,8 @@ NON_RETAIN
       TL4_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
       TL4_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
       TL4_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
-      TL4_AceleracaoPps : UDInt := 5000000;  // 6083, pulsos/s2: na pratica sem rampa, como no AMR real
-      TL4_DesaceleracaoPps : UDInt := 5000000;  // 6084, pulsos/s2: na pratica sem rampa, como no AMR real
+      TL4_AceleracaoPps : UDInt := 5000000;  // 6083, pulsos/s2: na prática sem rampa: quem controla o ângulo é a lógica de movimento
+      TL4_DesaceleracaoPps : UDInt := 5000000;  // 6084, pulsos/s2: na prática sem rampa: quem controla o ângulo é a lógica de movimento
       TL4_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
       TL4_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação, 5 ponte sem vida (v3), 6 fim de curso da direção (v5)
       TL4_ControlWord : Word;        // enviado ao drive
@@ -86,8 +86,8 @@ NON_RETAIN
       TL4_AnguloGraus : Real;        // lido do encoder simulado, graus da roda
       TL4_AnguloRaw : UDInt;         // 6004 Position Value do encoder simulado (centro 32768)
       TL4_ErroAnguloGraus : Real;    // alvo - ângulo
-      TL4_KpRpmPorGrau : Real := 58.3; // ganho 2,5 /s do AMR real x reducao 140 / 6 (unidade presumida)
-      TL4_RpmMax : Int := 2987;    // 128 graus/s do AMR real (unidade presumida)
+      TL4_KpRpmPorGrau : Real := 20.0;  // ESTIMADO (kP do AMR real NÃO lido)
+      TL4_RpmMax : Int := 200;       // ESTIMADO (omegaMax do AMR real NÃO lido)
       TL4_ZonaMortaGraus : Real := 0.2; // ESTIMADO
       TL4_EstadoAnt : Int;           // uso interno
       TL4_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
@@ -97,17 +97,6 @@ NON_RETAIN
       TL4_FimDeCursoEsq : Bool;      // BG esquerdo da direção traseira (v5, simulado)
       TL4_FimDeCursoDir : Bool;      // BG direito
       TL4_ForaDoCursoAnt : Bool;     // uso interno
-      Veiculo_Ativo : Bool;          // COMANDO (v6): TRUE = o PLC calcula os 2 modulos a partir de X, Y e A (interface vXYA como no SIMOVE)
-      Veiculo_X : Real;              // COMANDO: frente/tras, -1..1
-      Veiculo_Y : Real;              // COMANDO: lateral, -1..1 (positivo = esquerda)
-      Veiculo_A : Real;              // COMANDO: giro, -1..1 (positivo = anti-horario)
-      Veiculo_VxMaxMms : Real := 500.0;   // AMR real, manualMode (mm/s presumido)
-      Veiculo_VyMaxMms : Real := 350.0;   // AMR real, manualMode
-      Veiculo_AMaxGrausS : Real := 25.0;  // AMR real, manualMode (graus/s presumido)
-      Veiculo_PivoMm : Real := 735.0;     // AMR real: pivos em x = +-735
-      Veiculo_RodaMm : Real := 200.0;     // AMR real: diametro da roda
-      Veiculo_ReducaoTracao : Real := 44.57; // AMR real: drivingGearRatio
-      Veiculo_ErroMaxGraus : Real := 5.0; // decisao de projeto: tracao so anda com as rodas a menos disso do alvo
    END_STRUCT;
 BEGIN
 END_DATA_BLOCK
@@ -115,23 +104,6 @@ END_DATA_BLOCK
 FUNCTION "FC_Drives_Real" : Void
 { S7_Optimized_Access := 'TRUE' }
 VERSION : 0.1
-   VAR_TEMP
-      i : Int;
-      vx : Real;
-      vy : Real;
-      w : Real;
-      wy : Real;
-      mag : Real;
-      maior : Real;
-      ang : Real;
-      vel : Real;
-      atual : Real;
-      angF : Real;
-      angT : Real;
-      velF : Real;
-      velT : Real;
-      parado : Bool;
-   END_VAR
 BEGIN
    // Partida CiA 402 e velocidade dos 4 drives no MAPA REAL do AMR (didático, ESA). Chame a cada ciclo no OB Main.
    // Módulo de teste: byte 0 = Manager; drive n: saída %QB(1+16*(n-1)).. (16 B), entrada %IB(1+12*(n-1)).. (12 B).
@@ -146,74 +118,6 @@ BEGIN
       "DB_Drives_Real".Ponte_Tempo(IN := TRUE, PT := T#1s);
    END_IF;
    "DB_Drives_Real".Ponte_Ok := NOT "DB_Drives_Real".Ponte_Tempo.Q;
-
-   // ===== Movimento do AMR inteiro (v6): cinematica de 2 pivos (frente e tras), como referencia a N-Pivot do SIMOVE =====
-   // Logica propria, sem blocos da biblioteca Siemens. Roda i: (vx - w*py, vy + w*px), com py = 0 e px = +-PivoMm.
-   // Com o fim de curso em +-90 graus, a roda que precisaria passar disso vira ao contrario (angulo +-180, velocidade negativa).
-   IF ("DB_Drives_Real".TL1_Estado <> 40) OR ("DB_Drives_Real".TL2_Estado <> 40) OR ("DB_Drives_Real".TL3_Estado <> 40) OR ("DB_Drives_Real".TL4_Estado <> 40) THEN
-      // sem os 4 drives em operacao o comando e descartado: religar nunca faz o veiculo andar sozinho
-      "DB_Drives_Real".Veiculo_Ativo := FALSE;
-      "DB_Drives_Real".Veiculo_X := 0.0;
-      "DB_Drives_Real".Veiculo_Y := 0.0;
-      "DB_Drives_Real".Veiculo_A := 0.0;
-   END_IF;
-   IF "DB_Drives_Real".Veiculo_Ativo THEN
-      #vx := LIMIT(MN := -1.0, IN := "DB_Drives_Real".Veiculo_X, MX := 1.0) * "DB_Drives_Real".Veiculo_VxMaxMms;
-      #vy := LIMIT(MN := -1.0, IN := "DB_Drives_Real".Veiculo_Y, MX := 1.0) * "DB_Drives_Real".Veiculo_VyMaxMms;
-      #w := LIMIT(MN := -1.0, IN := "DB_Drives_Real".Veiculo_A, MX := 1.0) * "DB_Drives_Real".Veiculo_AMaxGrausS * 3.14159265 / 180.0;
-      #maior := 0.0;
-      #parado := TRUE;
-      FOR #i := 1 TO 2 DO
-         IF #i = 1 THEN
-            #wy := #vy + #w * "DB_Drives_Real".Veiculo_PivoMm;
-            #atual := "DB_Drives_Real".TL2_AnguloGraus;
-            #ang := "DB_Drives_Real".TL2_AnguloAlvoGraus;
-         ELSE
-            #wy := #vy - #w * "DB_Drives_Real".Veiculo_PivoMm;
-            #atual := "DB_Drives_Real".TL4_AnguloGraus;
-            #ang := "DB_Drives_Real".TL4_AnguloAlvoGraus;
-         END_IF;
-         #mag := SQRT(#vx * #vx + #wy * #wy);
-         #vel := 0.0;
-         IF #mag > 1.0 THEN
-            #parado := FALSE;
-            IF ABS(#vx) > 0.5 THEN
-               #ang := ATAN(#wy / #vx) * 180.0 / 3.14159265;
-               IF #vx > 0.0 THEN #vel := #mag; ELSE #vel := -#mag; END_IF;
-            ELSIF #wy > 0.0 THEN
-               #ang := 90.0; #vel := #mag;
-            ELSE
-               #ang := -90.0; #vel := #mag;
-            END_IF;
-            // perto de +-90 nao atravessa 180 graus: fica do lado onde a roda ja esta e inverte a tracao
-            IF (ABS(#ang) > 85.0) AND (ABS(#atual) > 45.0) AND (#ang * #atual < 0.0) THEN
-               #ang := -#ang; #vel := -#vel;
-            END_IF;
-         END_IF;
-         #maior := MAX(IN1 := #maior, IN2 := #mag);
-         IF #i = 1 THEN #angF := #ang; #velF := #vel; ELSE #angT := #ang; #velT := #vel; END_IF;
-      END_FOR;
-      // satura as duas rodas na mesma proporcao para nenhuma passar da velocidade maxima
-      IF #maior > "DB_Drives_Real".Veiculo_VxMaxMms THEN
-         #velF := #velF * "DB_Drives_Real".Veiculo_VxMaxMms / #maior;
-         #velT := #velT * "DB_Drives_Real".Veiculo_VxMaxMms / #maior;
-      END_IF;
-      IF NOT #parado THEN
-         "DB_Drives_Real".TL2_AnguloAlvoGraus := #angF;
-         "DB_Drives_Real".TL4_AnguloAlvoGraus := #angT;
-      END_IF;
-      "DB_Drives_Real".TL2_ControleAngulo := TRUE;
-      "DB_Drives_Real".TL4_ControleAngulo := TRUE;
-      // as rodas viram primeiro: tracao so com as duas perto do alvo
-      IF (ABS("DB_Drives_Real".TL2_AnguloAlvoGraus - "DB_Drives_Real".TL2_AnguloGraus) > "DB_Drives_Real".Veiculo_ErroMaxGraus)
-         OR (ABS("DB_Drives_Real".TL4_AnguloAlvoGraus - "DB_Drives_Real".TL4_AnguloGraus) > "DB_Drives_Real".Veiculo_ErroMaxGraus) THEN
-         #velF := 0.0;
-         #velT := 0.0;
-      END_IF;
-      // mm/s -> rpm do motor
-      "DB_Drives_Real".TL1_VelocidadeRpm := REAL_TO_INT(#velF * 60.0 * "DB_Drives_Real".Veiculo_ReducaoTracao / (3.14159265 * "DB_Drives_Real".Veiculo_RodaMm));
-      "DB_Drives_Real".TL3_VelocidadeRpm := REAL_TO_INT(#velT * 60.0 * "DB_Drives_Real".Veiculo_ReducaoTracao / (3.14159265 * "DB_Drives_Real".Veiculo_RodaMm));
-   END_IF;
 
    // ===== TL1 (M1, Node ID 2): saída %QB1..%QB16, entrada %IB1..%IB12 =====
    "DB_Drives_Real".TL1_StatusWord := SHL(IN := BYTE_TO_WORD(%IB2), N := 8) OR BYTE_TO_WORD(%IB1);
