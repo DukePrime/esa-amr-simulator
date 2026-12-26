@@ -54,6 +54,10 @@ Entradas (12 bytes): `StatusWord` Word (+0), `VelocityActualValue` DInt (+2), `E
 
 Lido no print (**C**, fonte: print do usuário): nós do -KF001.70 = M1, M2, M3, M4, ENC1, ENC2, ANT1 (disabled). M1: EDS fabricante "Shanghai AMP & Moons' Automation", produto "MDB CANopen Drive", revisão 0.0, ordem 0, versão do arquivo 0.0; **Node ID 2**; "Node is mandatory in the network" desmarcado; "No NMT / Layer 2 slave" desmarcado; **"Loose configuration" marcado**.
 
+**PDOs do `.71` (Manager, leitura em 26/12/2026, visão geral):** o Manager **recebe** 0x182 e 0x282 (M1), 0x183 e 0x283 (M2), 0x184 e 0x284 (M3), 0x185 e 0x285 (M4), todos ativos (o 0x18n é síncrono cíclico a cada 1 SYNC; o 0x28n é por evento) e **0x186, 0x187, 0x188, 0x189 (ENC1..ENC4)**, síncronos cíclicos a cada 1 SYNC. O Manager **transmite** 0x202 (síncrono cíclico) e 0x302 e 0x402 (síncronos acíclicos) para M1; o mesmo padrão 0x20n/0x30n/0x40n para M2, M3 e M4. Mesmo padrão dos drives do `.70` (seção 4i/4k).
+
+**Encoder ENC1 (Node ID 6):** TPDO1 = COB-ID **0x186**, ativo, síncrono cíclico (a cada 1 SYNC), conteúdo **6004.00 Position Value (Unsigned32)**; TPDO2 (0x286) inativo; recebido pelo Manager (PDO-020). Objetos disponíveis no EDS: 1001.00 Error Register, 6004.00 Position Value, 6502.00 Number of Distinguishable Revolutions (U16), 6503.00 Alarms (U16). ENC2–ENC4: COB-IDs 0x187–0x189 no Manager; o mapeamento interno de ENC2–ENC4 **não** foi aberto (presumir igual ao ENC1 seria hipótese).
+
 Observações: (1) o Node ID real de M1 é **2**; os IDs 1–4 do nosso mapa eram provisórios e **não** servem como valor do AMR. (2) A relação M1–M4 ↔ TL1–TL4 continua **H** (ordem dos endereços); não aparece no print. (3) Baud rate (aba General do CANopen Manager), Node ID de M2–M4 e PDOs do M1 ainda pendentes.
 
 ## 4c. Print do TIA — Heartbeat do M1 (-KF001.70), 26/12/2026
@@ -195,5 +199,5 @@ Fonte: telas do TIA Portal na cópia de leitura `AMR_copia_leitura` (somente vis
 | M1, M2, M3, M4 | Node IDs **2, 3, 4, 5**; EDS "MDB CANopen Drive" (Shanghai AMP & Moons' Automation); loose configuration; EMCY ativo; heartbeat de **200 ms** (M1) e **100 ms** (M2); Manager monitora 250 ms | Confirmado (M3/M4: só Node ID) |
 | ENC1, ENC2, ENC3, ENC4 | Node IDs **6, 7, 8, 9**; fabricante **TZBOT**, produto "TZBOT_Multi" rev. 2.1, EDS versão 1.1; heartbeat 100 ms; Manager monitora 250 ms; loose configuration; EMCY ativo | Confirmado |
 
-Observações: (1) os nós M1–M4 do `.71` repetem os Node IDs 2–5 do `.70`, em outro barramento; qual TL cada um comanda **não** foi confirmado (pendente, não presumir TL5–TL8); (2) PDOs de M1–M4 e dos encoders do `.71` não foram lidos; (3) quem são os encoders (ângulo de direção?) segue **hipótese**: a leitura de `sys - Steer` indica um encoder separado para o ângulo, mas a ligação ENCn ↔ roda não foi vista no projeto.
+Observações: (1) os nós M1–M4 do `.71` repetem os Node IDs 2–5 do `.70`, em outro barramento; qual TL cada um comanda **não** foi confirmado (pendente, não presumir TL5–TL8); (2) o conteúdo dos PDOs de M1–M4 do `.71` não foi aberto, só a visão geral; (3) quem são os encoders (ângulo de direção?) segue **hipótese**: a leitura de `sys - Steer` indica um encoder separado para o ângulo, mas a ligação ENCn ↔ roda não foi vista no projeto.
 
