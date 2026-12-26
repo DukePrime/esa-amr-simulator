@@ -131,6 +131,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 18:55 (Brasília) | Merge do PR 10 | Usuário: "ok faça um merge". Movimento pela lógica original e novo painel na `main` | Validado |
 | 26/12/2026 19:07 (Brasília) | Causa do aviso 70B1_0300 (odometria) | Leitura da lógica na cópia de teste: a conferência do ω no bloco de odometria do LSimoveC percorre um par de rodas além do único válido (2 pivôs em y=0). Vem do bloco original, não da adaptação; nada foi alterado | Em revisão (análise, sem teste da correção) |
 | 26/12/2026 19:07 (Brasília) | Teste do fim de curso com o programa novo | PLCSIM Advanced `AMR_Test`: erro 6 nos 4 drives (TL1–TL4); depois de reconhecer, reiniciar e parar, sem falha | Validado (teste no simulador) |
+| 26/12/2026 19:08 (Brasília) | Aviso 70B1_0300 mantido como no projeto original | Escolha da coordenação do projeto (não é aprovação do usuário), seguindo o padrão de manter a lógica original; pode ser revista | Em revisão |
 
 ## Estado em 24/12/2026
 
