@@ -16,3 +16,5 @@ Fase 1 — Descoberta (inventário dos arquivos do AMR e análise do projeto-fon
 
 - **AutoTIA** — automação do TIA Portal (extração de blocos, tags e alarmes).
 - **REA (Reverse Engineer Anything)** — apoio à engenharia reversa dos arquivos do AMR.
+
+Para retomar o trabalho de onde parou: [docs/CHECKPOINT.md](docs/CHECKPOINT.md).
