@@ -105,6 +105,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 14:09 (Brasília) | Merge do módulo com o CAD real | Pedido do usuário: "perfeito faça o merge" | Validado (usuário) |
 | 26/12/2026 14:12 (Brasília) | Fins de curso da direção com falha ao passar de ±90° (programa v5) | Requisito do usuário. AMR real (leitura anterior de `sys - Steer`): os sensores zeram o RPM no sentido bloqueado; alarme ou falha não verificado. Implementado erro 6 nos 4 drives, retorno só para dentro do curso, botão de ensaio no painel. `npm test` 61/61; SCL ainda a compilar e baixar. Instrução 11 | Em revisão |
 | 26/12/2026 14:13 (Brasília) | Status, velocidade e ângulo na vista 3D do AMR | Pedido do usuário: quadro no canto superior esquerdo com status geral (inclui falha de fim de curso) e velocidade e ângulo dos dois módulos (valores dos drives virtuais; redução estimada). `npm test` 62/62 | Em revisão |
+| 26/12/2026 14:21 (Brasília) | Quadro de status na vista 3D aprovado | Usuário: "Otimo", com print mostrando 0,07 m/s nos dois módulos e 22,8° no dianteiro. O erro 6 do fim de curso ainda não foi testado/confirmado | Validado (usuário: quadro de status) |
 
 ## Estado em 24/12/2026
 
