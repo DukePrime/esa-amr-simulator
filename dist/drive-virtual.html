@@ -129,28 +129,17 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
 </header>
 
 <main>
-  <section class="card" id="plc">
-    <h2 data-help="Aqui você faz o papel do PLC: são as ordens que o seu programa no TIA escreveria nos endereços do drive.">1 · Comando do PLC <small>o que o programa do TIA enviaria</small></h2>
+  <section class="card" id="link">
+    <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">1 · Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
     <div class="row">
-      <label data-help="Palavra de comando (objeto 6040): cada bit é uma ordem ao drive. A sequência 0006, 0007, 000F liga e habilita. Digite em hexadecimal e clique Enviar.">Controlword (6040), hex
-        <input id="cw" value="0000" maxlength="4" spellcheck="false">
-      </label>
-      <button id="sendCw">Enviar</button>
+      <button id="takeBtn" hidden data-help="Assume a ponte mesmo com outra página conectada: a outra é desconectada e não reconecta sozinha. Use quando aparecer «outra página conectada».">Usar esta página</button>
+      <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte3.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
     </div>
-    <div class="buttons" id="cmds"></div>
-    <button id="autostart" class="primary" data-help="Envia 0006, 0007 e 000F, um a cada 0,4 s, como faria o programa do PLC.">Partida automática (0006 → 0007 → 000F)</button>
-    <div class="row">
-      <label data-help="Objeto 6060. 3 = velocidade (tração). 1 = posição (direção). O drive confirma o modo aceito no objeto 6061.">Modo de operação (6060)
-        <select id="mode"></select>
-      </label>
+    <div class="grid">
+      <div class="kv" data-help="Os 16 bytes de saída do drive selecionado (ControlWord, velocidade em pulsos/s, modo, cópia do modo, aceleração e desaceleração), na ordem CANopen. Vêm do PLC e são aplicados ao drive."><span>PLC → drive · 16 B</span><b id="lkQb">—</b></div>
+      <div class="kv" data-help="Os 12 bytes de entrada do drive selecionado (StatusWord, velocidade real em pulsos/s, erro, corrente, temperatura). Tudo 00 significa sem resposta."><span>drive → PLC · 12 B</span><b id="lkIb">—</b></div>
     </div>
-    <label class="slider" data-help="Objeto 60FF: velocidade pedida pelo PLC, em rpm. Só vale no modo 3 e com operação habilitada. Fica limitada à velocidade máxima.">Velocidade desejada (60FF) <output id="tvOut">0 rpm</output>
-      <input id="tv" type="range" min="-3000" max="3000" step="10" value="0">
-    </label>
-    <label class="slider" data-help="Objeto 607A: posição pedida pelo PLC, em contagens do encoder. Só vale no modo 1 e com operação habilitada. Fica limitada aos limites de curso.">Posição desejada (607A) <output id="tpOut">0 cnt</output>
-      <input id="tp" type="range" min="-50000" max="50000" step="500" value="0">
-    </label>
-    <div class="hint">Dica: passe o mouse ou toque nos ícones <span class="help" aria-hidden="true">?</span> para ver a explicação. Na tração use o modo velocidade; na direção, o modo posição.</div>
+    <div class="hint" id="linkMsg">Dados do PLC: <b>simulados</b> (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.</div>
   </section>
 
   <section class="card" id="drive">
@@ -173,17 +162,28 @@ footer{padding:10px 22px 20px;color:var(--mut);font-size:12px}
     </div>
   </section>
 
-  <section class="card" id="link">
-    <h2 data-help="Liga o drive virtual a um PLC de verdade (simulado no PLCSIM Advanced) por meio da ponte, um programa do Windows que roda no seu PC. Precisa abrir esta página do disco (duplo clique no arquivo), não da versão publicada na internet.">Ligação com o PLC <small>ponte PLCSIM Advanced</small> <span class="pill warn" id="linkPill">desligada</span></h2>
+  <section class="card" id="plc">
+    <h2 data-help="Aqui você faz o papel do PLC: são as ordens que o seu programa no TIA escreveria nos endereços do drive.">Comando do PLC <small>o que o programa do TIA enviaria</small></h2>
     <div class="row">
-      <button id="takeBtn" hidden data-help="Assume a ponte mesmo com outra página conectada: a outra é desconectada e não reconecta sozinha. Use quando aparecer «outra página conectada».">Usar esta página</button>
-      <button id="linkBtn" class="primary" data-help="Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\EXECUTAR-parte3.bat. O navegador pode pedir permissão para acessar a rede local: permita.">Conectar ao PLC</button>
+      <label data-help="Palavra de comando (objeto 6040): cada bit é uma ordem ao drive. A sequência 0006, 0007, 000F liga e habilita. Digite em hexadecimal e clique Enviar.">Controlword (6040), hex
+        <input id="cw" value="0000" maxlength="4" spellcheck="false">
+      </label>
+      <button id="sendCw">Enviar</button>
     </div>
-    <div class="grid">
-      <div class="kv" data-help="Os 16 bytes de saída do drive selecionado (ControlWord, velocidade em pulsos/s, modo, cópia do modo, aceleração e desaceleração), na ordem CANopen. Vêm do PLC e são aplicados ao drive."><span>PLC → drive · 16 B</span><b id="lkQb">—</b></div>
-      <div class="kv" data-help="Os 12 bytes de entrada do drive selecionado (StatusWord, velocidade real em pulsos/s, erro, corrente, temperatura). Tudo 00 significa sem resposta."><span>drive → PLC · 12 B</span><b id="lkIb">—</b></div>
+    <div class="buttons" id="cmds"></div>
+    <button id="autostart" class="primary" data-help="Envia 0006, 0007 e 000F, um a cada 0,4 s, como faria o programa do PLC.">Partida automática (0006 → 0007 → 000F)</button>
+    <div class="row">
+      <label data-help="Objeto 6060. 3 = velocidade (tração). 1 = posição (direção). O drive confirma o modo aceito no objeto 6061.">Modo de operação (6060)
+        <select id="mode"></select>
+      </label>
     </div>
-    <div class="hint" id="linkMsg">Dados do PLC: <b>simulados</b> (PLCSIM Advanced). O comando do PLC controla o drive selecionado; modo e velocidade continuam nos controles da tela até o mapa do CM CAN ter mais bytes.</div>
+    <label class="slider" data-help="Objeto 60FF: velocidade pedida pelo PLC, em rpm. Só vale no modo 3 e com operação habilitada. Fica limitada à velocidade máxima.">Velocidade desejada (60FF) <output id="tvOut">0 rpm</output>
+      <input id="tv" type="range" min="-3000" max="3000" step="10" value="0">
+    </label>
+    <label class="slider" data-help="Objeto 607A: posição pedida pelo PLC, em contagens do encoder. Só vale no modo 1 e com operação habilitada. Fica limitada aos limites de curso.">Posição desejada (607A) <output id="tpOut">0 cnt</output>
+      <input id="tp" type="range" min="-50000" max="50000" step="500" value="0">
+    </label>
+    <div class="hint">Dica: passe o mouse ou toque nos ícones <span class="help" aria-hidden="true">?</span> para ver a explicação. Na tração use o modo velocidade; na direção, o modo posição.</div>
   </section>
 
   <section class="card" id="painel">

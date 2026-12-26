@@ -121,6 +121,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 17:42 (Brasília) | Painel de operação em dois quadros | Pedido do usuário: quadro de status (TL1 a TL4 empilhados) e quadro de comandos (botões e valores um abaixo do outro). Conferido em tela larga e estreita no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 17:46 (Brasília) | Botões do painel menores | Pedido do usuário: cinco botões de comando (Ligar, Parar, Reconhecer, Testar fim de curso, Zerar movimento) na mesma linha. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 | 26/12/2026 17:53 (Brasília) | Painel mais estreito, ao lado das falhas | Pedido do usuário: botões em pares e painel menor para "3 · Falhas para a aula" caber na mesma linha. Conferido em 1100, 1366 e 1920 px no navegador de teste; `npm test` 62/62 | Em revisão |
+| 26/12/2026 17:58 (Brasília) | "Ligação com o PLC" como quadro 1 | Pedido do usuário: trocou de lugar com "Comando do PLC", que ficou sem número. Conferido no navegador de teste; `npm test` 62/62 | Em revisão |
 
 ## Estado em 24/12/2026
 
