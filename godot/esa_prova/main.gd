@@ -28,6 +28,7 @@ var agenda: Array = []                # [{t, fn}] acoes com atraso (partida auto
 
 # --- ponte ---
 var http: HTTPRequest
+var rapido := HttpRapido.new()
 var http_io: HTTPRequest
 var http_cmd: HTTPRequest
 var ligado := false                   # ponte alcancada (GET /painel)
@@ -82,6 +83,10 @@ var pagina: Control
 var pasta_saida := ""
 var captura := false
 var com_raiox := false
+var diag := ""
+var io_rtt := 0
+var io_t0 := 0
+var diag_log: Array = []
 var auto_ponte := false
 var t_ap := 0.0
 var ap_passo := 0
@@ -99,6 +104,9 @@ func _ready() -> void:
 			url = a.substr(6)
 		elif a.begins_with("--captura"):
 			captura = true
+		elif a.begins_with("--diag="):
+			diag = a.substr(7)
+			auto_ponte = true
 		elif a == "--raiox":
 			com_raiox = true
 		elif a == "--auto-ponte":
@@ -345,11 +353,14 @@ func _trocar_io() -> void:
 	if take_pend:
 		mm["take"] = true
 	io_busy = true
-	if http_io.request(_base_url() + "/io4", ["Content-Type: text/plain"], HTTPClient.METHOD_POST, JSON.stringify(mm)) != OK:
+	io_t0 = Time.get_ticks_msec()
+	var hp := _base_url().trim_prefix("http://").split(":")
+	if not rapido.enviar(hp[0], int(hp[1]) if hp.size() > 1 else 80, "/io4", JSON.stringify(mm)):
 		io_busy = false
 
 func _on_io(resultado: int, codigo: int, _h: PackedStringArray, corpo: PackedByteArray) -> void:
 	io_busy = false
+	io_rtt = Time.get_ticks_msec() - io_t0
 	if resultado != HTTPRequest.RESULT_SUCCESS:
 		return
 	if codigo == 409:
@@ -694,6 +705,10 @@ func _process(dt: float) -> void:
 	if t_poll >= (0.5 if assumido else 1.0):
 		t_poll = 0.0
 		_pedir()
+	if io_busy:
+		var rr: Variant = rapido.poll()
+		if rr != null:
+			_on_io(HTTPRequest.RESULT_SUCCESS if rr["ok"] else HTTPRequest.RESULT_CANT_CONNECT, rr["codigo"], PackedStringArray(), rr["corpo"])
 	if assumido:
 		t_io += dt
 		if t_io >= 0.05:
@@ -786,7 +801,9 @@ func _rotina_ponte(dt: float) -> void:
 			er.append(t.get("erro", 0))
 			ang.append(t.get("angulo", null))
 		linha_tempo.append({"t": snappedf(t_ap, 0.1), "assumido": assumido, "estado": est, "erro": er, "rpm_db": rp, "angulo": ang, "pose": amr.pose.duplicate(), "msg": msg_painel, "plc": plc_estado})
-	var rot := [
+	if diag != "":
+		diag_log.append({"t": snappedf(t_ap, 0.01), "fps": Engine.get_frames_per_second(), "rtt": io_rtt, "cw": ((ult_q[1] << 8) | ult_q[0]) if ult_q.size() >= 2 else -1, "s1": amr.drives["TL1"].state, "cw1": amr.drives["TL1"].control_word, "ang": [snappedf(amr.steer_angle_deg(0), 0.1), snappedf(amr.steer_angle_deg(1), 0.1)], "tgt": [amr.drives["TL2"].target_position, amr.drives["TL4"].target_position], "rpm": [snappedf(amr.drives["TL2"].velocity, 0.1), snappedf(amr.drives["TL4"].velocity, 0.1)]})
+	var rot: Array = _rot_diag() if diag != "" else [
 		[1.0, "conectar", func() -> void: conectar_plc(true)],
 		[3.0, "reconhecer inicial", func() -> void: pn_reconhecer()],
 		[6.0, "ligar", func() -> void: pn_ligar()],
@@ -810,9 +827,36 @@ func _rotina_ponte(dt: float) -> void:
 		(rot[ap_passo][2] as Callable).call()
 		ap_passo += 1
 	if ap_passo >= rot.size() and t_ap > 75.0:
-		var txt := JSON.stringify({"linha_tempo": linha_tempo, "comandos": cmd_log, "assumido_no_fim": assumido, "trocas_io": io_trocas}, "  ")
+		var txt := JSON.stringify({"diag": diag_log, "linha_tempo": linha_tempo, "comandos": cmd_log, "assumido_no_fim": assumido, "trocas_io": io_trocas}, "  ")
 		if pasta_saida != "":
 			var f := FileAccess.open(pasta_saida + "/resultado_ponte.json", FileAccess.WRITE)
 			f.store_string(txt)
 			f.close()
 		get_tree().quit()
+
+func _rot_diag() -> Array:
+	if diag == "falha":
+		return [
+			[1.0, "conectar", func() -> void: conectar_plc(true)],
+			[3.0, "reconhecer inicial", func() -> void: pn_reconhecer()],
+			[6.0, "ligar", func() -> void: pn_ligar()],
+			[10.0, "falha TL1", func() -> void: amr.drives["TL1"].inject_fault(VirtualDrive.FAULT_DRIVE_FAULT)],
+			[14.0, "reconhecer", func() -> void: pn_reconhecer()],
+			[17.0, "reset 0080 local TL1", func() -> void: set_cw(0x80, amr.drives["TL1"])],
+			[20.0, "ligar", func() -> void: pn_ligar()],
+			[26.0, "reconhecer final", func() -> void: pn_reconhecer()],
+			[29.0, "parar", func() -> void: pn_parar()],
+			[31.0, "soltar", func() -> void: desconectar_plc()],
+			[34.0, "fim", func() -> void: t_ap = 9999.0],
+		]
+	return [
+		[1.0, "conectar", func() -> void: conectar_plc(true)],
+		[3.0, "reconhecer inicial", func() -> void: pn_reconhecer()],
+		[6.0, "ligar", func() -> void: pn_ligar()],
+		[10.0, "lado 0.15", func() -> void: pn_mover(0.0, 0.15, 0.0)],
+		[22.0, "zerar", func() -> void: pn_mover(0.0, 0.0, 0.0)],
+		[26.0, "reconhecer final", func() -> void: pn_reconhecer()],
+		[29.0, "parar", func() -> void: pn_parar()],
+		[31.0, "soltar", func() -> void: desconectar_plc()],
+		[34.0, "fim", func() -> void: t_ap = 9999.0],
+	]

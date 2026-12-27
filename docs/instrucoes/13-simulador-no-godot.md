@@ -24,3 +24,9 @@ No PC do usuário: `D:\! Selettra IA\ESA\Godot\esa_prova\ABRIR-godot.bat` (Godot
 - Teste automático contra o AMR_Test: `godot --path . -- --auto-ponte --saida=<pasta>` (gera `resultado_ponte.json` e capturas; usar só com a ponte do AMR_Test e o programa v5 baixado). No fim ele faz Parar e solta a ponte.
 - Capturas da interface sem a ponte: `godot --path . -- --captura --saida=<pasta>` (`--raiox` liga o corpo transparente).
 - Vista 3D: o nó `ESA_Motor` do `amr-leve.glb` é o quadro do módulo (legendas BG, BS, MA); sem o glb, usa desenho simplificado.
+
+## Falha injetada e reconhecer (27/12/2026)
+O programa do PLC não manda o reset 0080 ao drive virtual: "Reconhecer falha" só limpa o erro do PLC. Depois de **Drive em falha**: 1) envie **0080 Reset de falha** no drive (coluna "Comando do PLC"); 2) **Reconhecer falha** no painel; 3) **Ligar**. Se reconhecer antes do reset do drive, o PLC volta ao erro 2.
+
+## Troca de I/O rápida
+O `HTTPRequest` do Godot levava ~90 ms por troca com a ponte e a direção passava de 90° (erro 6) no caranguejo. `nucleo/http_rapido.gd` usa TCP com TCP_NODELAY (~34 ms) só no `/io4`. Teste: `godot --path . -- --diag=lado --saida=<pasta>` (ou `--diag=falha`).
