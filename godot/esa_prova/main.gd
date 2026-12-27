@@ -562,7 +562,7 @@ func _suavizar(mi: MeshInstance3D) -> void:
 			var p1 := v0[i0[t0]]
 			var p2 := v0[i0[t0 + 1]]
 			var p3 := v0[i0[t0 + 2]]
-			var fnn := (p2 - p1).cross(p3 - p1).normalized()
+			var fnn := -(p2 - p1).cross(p3 - p1).normalized()   # malha do Godot tem face frontal em sentido horario
 			pv.append_array([p1, p2, p3])
 			pn.append_array([fnn, fnn, fnn])
 			t0 += 3
@@ -598,7 +598,7 @@ func _suavizar(mi: MeshInstance3D) -> void:
 			var a := idx[t]
 			var b := idx[t + 1]
 			var c := idx[t + 2]
-			var fn := (v[b] - v[a]).cross(v[c] - v[a])
+			var fn := -(v[b] - v[a]).cross(v[c] - v[a])
 			soma[grupo[a]] += fn
 			soma[grupo[b]] += fn
 			soma[grupo[c]] += fn
@@ -841,6 +841,101 @@ var piso_juntas: MeshInstance3D
 var mat_mod: StandardMaterial3D
 var mat_roda: StandardMaterial3D
 
+var det_raizes: Array = []     # [{root, roda}] os dois modulos detalhados da vista Corpo transparente
+const DET_CLASSES := {
+	"quadro": [Color("#aeb9c6"), 0.55, 0.38], "topo": [Color("#4a515c"), 0.75, 0.3], "tracao": [Color("#1f6fe0"), 0.45, 0.32],
+	"direcao": [Color("#18a558"), 0.45, 0.32], "mola": [Color("#e8eef5"), 0.9, 0.18], "encoder": [Color("#8b4fd6"), 0.4, 0.35],
+	"fc": [Color("#e53935"), 0.3, 0.4], "roda": [Color("#ffc400"), 0.15, 0.5]}
+
+# Modulos detalhados (ESA_Motor) com cor por componente e arestas escuras, como referencia/render-referencia.cjs.
+# Dados gerados por ferramentas/modulo_detalhe.js (modulo_detalhe.json/.bin, fora do git). Sem eles, ficam os TZ08 do chassi.
+func _montar_detalhe() -> void:
+	if not det_raizes.is_empty() or modelo_no == null:
+		return
+	if not (FileAccess.file_exists("res://modulo_detalhe.json") and FileAccess.file_exists("res://modulo_detalhe.bin")):
+		return
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modulo_detalhe.json"))
+	var fb := FileAccess.open("res://modulo_detalhe.bin", FileAccess.READ)
+	var fl := fb.get_buffer(fb.get_length()).to_float32_array()
+	fb.close()
+	var matE := StandardMaterial3D.new()
+	matE.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	matE.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	matE.albedo_color = Color(0.043, 0.055, 0.075, 0.55)
+	var partes: Array = []
+	for e in man["entradas"]:
+		var tri_off := int(e["tri"][0])
+		var tri_n := int(e["tri"][1])
+		var pv := PackedVector3Array()
+		var pn := PackedVector3Array()
+		var k := tri_off
+		while k + 8 < tri_off + tri_n:
+			var a := Vector3(fl[k], fl[k + 1], fl[k + 2])
+			var b := Vector3(fl[k + 3], fl[k + 4], fl[k + 5])
+			var c := Vector3(fl[k + 6], fl[k + 7], fl[k + 8])
+			var nn := (b - a).cross(c - a).normalized()   # normal externa (enrolamento glTF)
+			pv.append(a)
+			pv.append(c)
+			pv.append(b)                                  # ordem invertida: face frontal horaria no Godot
+			pn.append(nn)
+			pn.append(nn)
+			pn.append(nn)
+			k += 9
+		var ar := []
+		ar.resize(Mesh.ARRAY_MAX)
+		ar[Mesh.ARRAY_VERTEX] = pv
+		ar[Mesh.ARRAY_NORMAL] = pn
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar)
+		var cfg: Array = DET_CLASSES[e["cls"]]
+		var mt := StandardMaterial3D.new()
+		mt.albedo_color = cfg[0]
+		mt.metallic = cfg[1]
+		mt.roughness = cfg[2]
+		mt.emission_enabled = true
+		mt.emission = (cfg[0] as Color) * 0.12
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		am.surface_set_material(0, mt)
+		var ev := PackedVector3Array()
+		var eo := int(e["edge"][0])
+		var en := int(e["edge"][1])
+		var q := eo
+		while q + 2 < eo + en:
+			ev.append(Vector3(fl[q], fl[q + 1], fl[q + 2]))
+			q += 3
+		var em: ArrayMesh = null
+		if ev.size() >= 2:
+			var ae := []
+			ae.resize(Mesh.ARRAY_MAX)
+			ae[Mesh.ARRAY_VERTEX] = ev
+			em = ArrayMesh.new()
+			em.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, ae)
+			em.surface_set_material(0, matE)
+		partes.append({"mesh": e["mesh"], "tri": am, "edge": em})
+	var rp: Array = man["roda_pos"]
+	for i in 2:
+		var root := Node3D.new()
+		root.position = Vector3(735.0 if i == 0 else -735.0, 3.5, 0.0)
+		var roda := Node3D.new()
+		roda.position = Vector3(rp[0], rp[1], rp[2])
+		root.add_child(roda)
+		for p in partes:
+			var pai: Node3D = roda if p["mesh"] == "Roda" else root
+			var mi := MeshInstance3D.new()
+			mi.mesh = p["tri"]
+			if pai == roda:
+				mi.position = -roda.position   # gabarito ignora a translacao do no da roda; ela so e o eixo de giro
+			pai.add_child(mi)
+			if p["edge"] != null:
+				var me := MeshInstance3D.new()
+				me.mesh = p["edge"]
+				if pai == roda:
+					me.position = -roda.position
+				pai.add_child(me)
+		root.visible = false
+		modelo_no.add_child(root)
+		det_raizes.append({"root": root, "roda": roda})
+
 func _montar_piso_juntas() -> void:
 	piso_juntas = MeshInstance3D.new()
 	var plano := PlaneMesh.new()
@@ -888,21 +983,22 @@ func set_raiox(v: bool) -> void:
 		mat_mod.emission_enabled = true
 		mat_mod.emission = Color("#2a3038")
 		mat_roda = StandardMaterial3D.new()
-		mat_roda.albedo_color = Color("#ff8a1f")
+		mat_roda.albedo_color = Color("#ffd21a")
 		mat_roda.metallic = 0.2
 		mat_roda.roughness = 0.55
 		mat_roda.emission_enabled = true
-		mat_roda.emission = Color("#2a1200")
+		mat_roda.emission = Color("#3a2e00")
 	for mi in corpo_meshes:
 		(mi as Node3D).visible = not v   # transparente: corpo todo oculto (so arestas + modulos)
 		(mi as GeometryInstance3D).material_override = null
+	if v:
+		_montar_detalhe()
+	var tem_det := not det_raizes.is_empty()
 	for d in dir_meshes:
-		var dm := d["m"] as MeshInstance3D
-		dm.material_override = (mat_roda if d["roda"] else mat_mod) if v else null
-		if false and dm.has_meta("mesh_flat"):   # flatShading do gabarito: desligado (ficava chapado no Godot)
-			if not dm.has_meta("mesh_suave"):
-				dm.set_meta("mesh_suave", dm.mesh)
-			dm.mesh = dm.get_meta("mesh_flat") if v else dm.get_meta("mesh_suave")
+		(d["m"] as Node3D).visible = not (v and tem_det)   # com o detalhe, os TZ08 do chassi saem
+		(d["m"] as GeometryInstance3D).material_override = (mat_roda if d["roda"] else mat_mod) if (v and not tem_det) else null
+	for r in det_raizes:
+		(r["root"] as Node3D).visible = v
 	if mudou and cam_c != null:
 		if v:
 			cam_salva = Vector3(yaw_c, pit_c, dist_c)
@@ -927,6 +1023,9 @@ func _atualizar_3d() -> void:
 			(dir_nos[i] as Node3D).rotation.y = deg_to_rad(ang)
 		if roda_nos[i]:
 			(roda_nos[i] as Node3D).basis = (roda_base[i] as Basis) * Basis(Vector3(0, 0, 1), -amr.modules[i].roll_angle)
+	for i in det_raizes.size():
+		(det_raizes[i]["root"] as Node3D).rotation.y = deg_to_rad(amr.steer_angle_deg(i))
+		(det_raizes[i]["roda"] as Node3D).basis = Basis(Vector3(0, 0, 1), -amr.modules[i].roll_angle)
 	var cx: float = amr.pose["x"]
 	var cy: float = amr.pose["y"]
 	if modelo_no:
