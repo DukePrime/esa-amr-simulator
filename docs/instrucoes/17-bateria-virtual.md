@@ -7,3 +7,14 @@
 - **Hipóteses/decisões do ESA (não validadas):** 80 bytes em `%IB4000`; 16 células; curva de tensão por SOC; bit exato dos bytes de falha; byte `%IB3999` fixo em 0.
 - **Testes:** `t_bateria_virtual_bytes` e `t_bateria_virtual_falhas_e_saidas` (66/66).
 - **Não feito:** ligação ao PLC/ponte e ao projeto `Teste_CM_CAN` (aguarda confirmação do usuário).
+
+## Preparo do `Teste_CM_CAN` (27/12/2026) · Em revisão
+
+Só no PC; nada baixado. Backup antes: `04_Automacao/Backups_TIA/Teste_CM_CAN_antes_bateria_20261227.zap20`.
+
+1. **Módulo:** o usuário copiou/colou o CM CAN `-KF001.72` do `AMR_copia_leitura` para o `-KF002` (PLC_2) do `Teste_CM_CAN`. Conferido por Openness: 6ES7 137-6EA00-0BA0 V1.2, endereços I 3999 (1024 B) / Q 3999 (128 B). As 11 mensagens CAN não são expostas pelo Openness; vieram da cópia.
+2. **Blocos:** exportados em XML do `AMR_copia_leitura` (só leitura) para pastas em `04_Automacao/` (fora do git) e importados no PLC_2. O XML trazia textos multilíngues `pt-BR` que o `Teste_CM_CAN` não tem como idioma; esses itens foram removidos **só das cópias** antes de importar (texto de comentário, sem efeito na lógica).
+3. **Resultado da compilação (PLC_2):** `sys - Selettra BMS`, `sys - Selettra BMS - Conversion`, DB `Battery` e todos os UDTs de bateria compilam. **23 erros** restantes, todos de dependências do projeto original:
+   - `FB - Battery`: tipo `LSimoveC_typeInterfaceMC` (biblioteca SIMOVE) ausente.
+   - `sys - Alarms`: DBs globais `Alarms - NEW`, `System`, `Null`, `DB - Main`, `Generals`, `Alarms` ausentes.
+4. **Decisão pendente do usuário:** como resolver (importar mais dependências do original, ou usar só o decodificador do BMS com um alarme mínimo). A lógica original não foi alterada.
