@@ -125,3 +125,6 @@ Fonte: tipo `utdBattery - CanInput` (80 USInt, ordem dos membros) e comentários
 Alarmes do `sys - Selettra BMS` (FB55): 7 mensagens (sobretensão nível 1 e 2, subtensão nível 1 e 2, sobrecorrente de carga nível 1 e 2, bloqueio de carga por baixa tensão); o bloco repassa tensão, corrente, SOC, Life, potência, energia total, carregador detectado e SOH à IHM.
 
 Impacto no ESA: a aba Energia pode mostrar tensão, corrente e SOC com escala real, marcados "lido do PLC (comentário do bloco), valores simulados". Falta confirmar o mapeamento dos 80 bytes em `%IB4000` e o bit exato dos bytes de falha.
+
+### Informação do usuário (27/12/2026, a registrar como "informado")
+A rede CAN da bateria já existe no programa original; é **CAN bus puro (não CANopen)** e usa o **modo transparente** do módulo CM CAN (-KF001.72). Isso explica os bytes crus em `%IB4000..4079` e o conversor próprio (`sys - Selettra BMS - Conversion`), em vez de objetos CANopen como nos drives. Status: informado pelo usuário; a configuração do módulo (velocidade, IDs, modo) ainda não foi lida.
