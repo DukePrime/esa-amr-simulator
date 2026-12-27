@@ -153,3 +153,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 27/12/2026 | Vista 3D e PNG: só contorno do chassi e motores de tração e direção | Usuário: "ficou estranho... deixa apenas os motores de tração e direção" | Em revisão |
 | 27/12/2026 | Vista 3D e PNG: contorno reforçado com as chapas frontal, traseira e laterais | Pedido do usuário | Em revisão |
 | 27/12/2026 | Vista 3D aprovada como gabarito para o Godot | Usuário: "ficou bom, quero que o 3D fique identico". Gabarito em `godot/esa_prova/referencia/` | Validado (usuário: aparência do PNG) |
+| 27/12/2026 | Módulos de tração e direção detalhados e coloridos (só as rodas amarelas) | Pedido do usuário. Cores ilustrativas: o CAD tem um material só | Em revisão |

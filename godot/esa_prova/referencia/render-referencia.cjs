@@ -13,6 +13,7 @@ const std=(c,m,r,e)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughne
 const bb=new THREE.Box3(), mods=[new THREE.Box3(),new THREE.Box3()], scan=[];
 for(const {o,path} of meshes){
   if(/ESA_Motor/.test(path)) continue;
+  if(/ESA_Direcao|ESA_Roda/.test(path)) continue;
   const g=o.geometry, add=(parent,mat)=>{const m=new THREE.Mesh(g,mat);m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);parent.add(m);return m};
   g.computeBoundingBox(); const b=g.boundingBox.clone().applyMatrix4(o.matrixWorld); bb.union(b);
   const mod=/ESA_Direcao_Frente|ESA_Roda_Frente/.test(path)?0:/ESA_Direcao_Tras|ESA_Roda_Tras/.test(path)?1:-1;
@@ -23,6 +24,20 @@ for(const {o,path} of meshes){
     const casca=/CHAPA_FRONTAL|CHAPA_TRASEIRA|LATERAL_FRONTAL|LATERAL_TRASEIRA|LATERAL_CENTRAL|LATERAL_CANTO|PORTA_LATERAL|TAMPA_LATERAL|FECHAMENTO_TRASEIRO/.test(nome); if(!(casca||(Math.max(sz.x,sz.z)>=1500 && !/SANFONA|PAINEL|LED|COMPLEMENTO/.test(nome)))) continue;
     const l=new THREE.LineSegments(new THREE.EdgesGeometry(g,casca?45:75),new THREE.LineBasicMaterial({color:0x2fe6e6,transparent:true,opacity:casca?0.8:0.4,depthWrite:false,blending:THREE.AdditiveBlending}));
     l.matrixAutoUpdate=false;l.matrix.copy(o.matrixWorld);ghost.add(l); }
+}
+
+const C={quadro:[0xaeb9c6,0.55,0.38],topo:[0x4a515c,0.75,0.3],tracao:[0x1f6fe0,0.45,0.32],direcao:[0x18a558,0.45,0.32],mola:[0xe8eef5,0.9,0.18],encoder:[0x8b4fd6,0.4,0.35],fc:[0xe53935,0.3,0.4],roda:[0xffc400,0.15,0.5],aro:[0x2b3038,0.6,0.35]};
+const M={};for(const k in C)M[k]=new THREE.MeshStandardMaterial({color:C[k][0],metalness:C[k][1],roughness:C[k][2],emissive:new THREE.Color(C[k][0]).multiplyScalar(0.12),side:THREE.DoubleSide});
+const edgeM=new THREE.LineBasicMaterial({color:0x0b0e13,transparent:true,opacity:0.55});
+const tri=(src,list)=>{const P=src.attributes.position,I=src.index.array,a=new Float32Array(list.length*9);let n=0;for(const t of list)for(let k=0;k<3;k++){const v=I[t+k];a[n++]=P.getX(v);a[n++]=P.getY(v);a[n++]=P.getZ(v)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));g.computeVertexNormals();return g};
+const classe=(x,y,z,sx,sy,sz)=>{ if(Math.max(sx,sz)>250) return 'quadro'; if(x<-60&&z<-80&&y<240&&Math.abs(y-158)<60) return 'direcao'; if(x<-50&&z>60&&y>165) return 'encoder'; if(Math.abs(x)<30&&y>198&&y<228&&z<-70) return 'fc'; if(z>75&&y<150&&x>-125&&x<75) return 'tracao'; if(sy>85&&Math.max(sx,sz)<95&&x>100) return 'mola'; if(y>215) return 'topo'; return 'quadro'; };
+for(const {o,path} of meshes){ const tipo=(path.match(/ESA_Motor_(Corpo|Topo|Roda)/)||[])[1]; if(!tipo) continue;
+  const src=o.geometry,P=src.attributes.position,I=src.index.array,key=new Map(),id=[];for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*5)).join();if(!key.has(k))key.set(k,i);id[i]=key.get(k)}
+  const pa=id.map((_,i)=>i),f=a=>{while(pa[a]!==a)a=pa[a]=pa[pa[a]];return a};for(let t=0;t<I.length;t+=3){const a=f(id[I[t]]);pa[f(id[I[t+1]])]=a;pa[f(id[I[t+2]])]=a}
+  const comp=new Map();for(let t=0;t<I.length;t+=3){const r=f(id[I[t]]);let q=comp.get(r);if(!q)comp.set(r,q={t:[],b:new THREE.Box3()});q.t.push(t);for(let k=0;k<3;k++)q.b.expandByPoint(new THREE.Vector3().fromBufferAttribute(P,I[t+k]))}
+  const por={};for(const q of comp.values()){const ct=q.b.getCenter(new THREE.Vector3()),sz=q.b.getSize(new THREE.Vector3());const k=tipo==='Roda'?'roda':tipo==='Topo'?'topo':classe(ct.x,ct.y,ct.z,sz.x,sz.y,sz.z);(por[k]||(por[k]=[])).push(...q.t)}
+  for(const k in por){const g=tri(src,por[k]);const e=new THREE.EdgesGeometry(g,32);
+    for(const [j,X] of [[0,735],[1,-735]]){const m=new THREE.Mesh(g,M[k]);m.position.set(X,3.5,0);solid.add(m);const l=new THREE.LineSegments(e,edgeM);l.position.set(X,3.5,0);solid.add(l);m.updateMatrixWorld();const b=new THREE.Box3().setFromObject(m);mods[j].union(b);bb.union(b)}}
 }
 const c=bb.getCenter(new THREE.Vector3()), s=bb.getSize(new THREE.Vector3());
 // piso
@@ -42,6 +57,8 @@ const lr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffe
 x.globalCompositeOperation='lighter';x.filter='blur(5px)';x.globalAlpha=0.3;x.drawImage(lr.domElement,0,0);x.filter='blur(9px)';x.globalAlpha=1;x.drawImage(gr.domElement,0,0);x.filter='none';x.globalCompositeOperation='source-over';x.drawImage(gr.domElement,0,0);
 const xray=new THREE.Scene();xray.add(new THREE.HemisphereLight(0xffffff,0x30343c,0.85));const dd=d.clone();xray.add(dd);xray.add(solid);
 const tr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setSize(W,H);tr.render(xray,cam);x.drawImage(tr.domElement,0,0);
+const z=document.createElement('canvas');z.width=900;z.height=700;const cz=new THREE.PerspectiveCamera(30,900/700,10,9000);const ct=mods[0].getCenter(new THREE.Vector3());const zr=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});zr.setSize(900,700);zr.setClearColor(0x15181c);
+const zx=z.getContext('2d');window.zoom={};for(const [n,dx,dy,dz] of [['a',-500,420,800],['b',-600,420,-800]]){cz.position.set(ct.x+dx,ct.y+dy,ct.z+dz);cz.lookAt(ct);zr.render(xray,cz);window.zoom[n]=zr.domElement.toDataURL()}
 document.title='ok '+meshes.length;
 `;
 fs.writeFileSync('p.html',`<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><canvas id=out></canvas><script>${three}</script><script>const GLB="${glb}";${loader.replace('export ','')}${scene}</script>`);
