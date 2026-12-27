@@ -27,3 +27,11 @@ Cores na tela: verde = cad, âmbar = provável, azul = zona, cinza = não identi
 3. Se houver manual de operação ou desenho de layout, colocar em `01_Referencia_AMR/Manuais` para confirmar.
 
 Capturas (fora do git): `00_Gestao/Imagens/energia_3d_gb1.png`.
+
+## Como repetir para Segurança e as demais abas (plano, 27/12/2026)
+O usuário pediu o mesmo para Segurança e outras abas. Reaproveitar o que já existe:
+1. Listar as peças do CAD do sistema: `node ferramentas/posicoes_glb.js <glb> "<regex dos nomes>"` (ex.: Segurança: `CAIXA_EMERGENCIA`, `SCANNER_`, `MICS3`, `IME18`, `CAIXA_SELETORA`, `SINALACUST`).
+2. Ligar cada peça ao componente do esquema/lista de peças (tag) e classificar: cad / provável / zona / não identificado. Sem evidência = "não identificado".
+3. Gravar `dados/<sistema>_posicoes.json` (fora do git) no mesmo formato de `energia_posicoes.json`.
+4. Reusar `Vista3DEnergia` (hoje com o caminho do JSON fixo; ao usar em outra aba, parametrizar o caminho) e ligá-la à seleção da aba.
+Nota: antes de depender do nome da peça, procurar manual de operação/layout em `01_Referencia_AMR/Manuais` (hoje vazio).
