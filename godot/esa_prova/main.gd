@@ -407,6 +407,7 @@ var arestas_no: MeshInstance3D
 var vidro_mat: StandardMaterial3D
 var env_chassi: Environment
 var bat_mat := StandardMaterial3D.new()
+var mot_mat := StandardMaterial3D.new()
 var elo_no: MeshInstance3D
 var trilha_mesh: ImmediateMesh
 var piso_chassi: MeshInstance3D
@@ -650,6 +651,18 @@ func _montar_elo() -> void:
 		elo_no.visible = false
 		modelo_no.add_child(elo_no)
 
+# "bat" = bateria HC-48V...; "mot" = conjuntos TZDS-H1 (motor/macaco nos cantos, dedução pela posição); "" = demais
+func _tipo_peca(n: Node) -> String:
+	var p := n
+	while p != null and p != modelo_no:
+		var nm := String(p.name)
+		if nm.begins_with("HC-48V"):
+			return "bat"
+		if nm.begins_with("TZDS-H1"):
+			return "mot"
+		p = p.get_parent()
+	return ""
+
 func _coletar_corpo(no: Node) -> void:
 	for f in no.get_children():
 		if f.name.begins_with("ESA_Direcao"):
@@ -782,8 +795,6 @@ func set_raiox(v: bool) -> void:
 	raiox = v
 	if arestas_no != null:
 		arestas_no.visible = v
-	if v and elo_no == null:
-		_montar_elo()
 	if elo_no != null:
 		elo_no.visible = v
 	if env_chassi != null:
@@ -791,6 +802,9 @@ func set_raiox(v: bool) -> void:
 		env_chassi.glow_intensity = 1.2
 		env_chassi.glow_bloom = 0.15
 		env_chassi.glow_hdr_threshold = 0.8
+	mot_mat.albedo_color = Color(0.8, 0.82, 0.86)
+	mot_mat.metallic = 0.6
+	mot_mat.roughness = 0.35
 	bat_mat.albedo_color = Color(0.3, 0.85, 0.45)
 	bat_mat.metallic = 0.3
 	bat_mat.roughness = 0.5
@@ -801,10 +815,9 @@ func set_raiox(v: bool) -> void:
 		vidro_mat.albedo_color = Color(0.1, 0.75, 0.8, 0.016)
 		vidro_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for mi in corpo_meshes:
-		var nm := String(mi.name).to_upper()
-		var bat := nm.contains("BATERIA")
-		(mi as Node3D).visible = (not v) or bat   # transparente: so a bateria fica (o resto vira so o contorno)
-		(mi as GeometryInstance3D).material_override = (bat_mat if bat else null) if v else null
+		var tipo := _tipo_peca(mi)
+		(mi as Node3D).visible = (not v) or tipo != ""   # transparente: so bateria e motores ficam (o resto vira so o contorno)
+		(mi as GeometryInstance3D).material_override = ((bat_mat if tipo == "bat" else mot_mat) if tipo != "" else null) if v else null
 	for d in dir_meshes:
 		(d["m"] as GeometryInstance3D).material_override = (_mat(COR_LARANJA) if d["roda"] else _mat(Color(0.8, 0.82, 0.86), 0.35, 0.6)) if v else null
 

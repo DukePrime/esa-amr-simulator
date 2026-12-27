@@ -37,7 +37,7 @@ const saida = [];
 function visita(i, M, pular) {
   const n = j.nodes[i];
   const nome = n.name || "";
-  if (nome === "ESA_Motor" || /^ESA_(Direcao|Roda)/.test(nome) || /^TZ08/.test(nome) || /SCANNER|MICROSCAN|BATERIA/i.test(nome)) return;
+  if (nome === "ESA_Motor" || /^ESA_(Direcao|Roda)/.test(nome) || /^TZ08/.test(nome) || /SCANNER|MICROSCAN|BATERIA|^HC-48V|^TZDS-H1/i.test(nome)) return;
   const W = mul(M, mat(n));
   if (n.mesh !== undefined) arestas(j.meshes[n.mesh], W);
   for (const c of n.children || []) visita(c, W);
