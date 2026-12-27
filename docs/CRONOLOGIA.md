@@ -151,3 +151,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 27/12/2026 | Godot: vista 3D do AMR em vidro ciano, módulos sólidos, linha ilustrativa entre eles, sem scanner, controlador ou textos | Pedido do usuário depois do preview. Commit `73f510f` | Em revisão |
 | 27/12/2026 | PNG e vista 3D: chassi só em contorno, com bateria, drives e motores | Pedido do usuário. PNG em `entregas/` (arquivos do projeto); posição dos drives MOONS é ilustrativa; motores dos cantos como elevação é dedução. Godot em ajuste (`d68a95c`) | Em revisão |
 | 27/12/2026 | Vista 3D e PNG: só contorno do chassi e motores de tração e direção | Usuário: "ficou estranho... deixa apenas os motores de tração e direção" | Em revisão |
+| 27/12/2026 | Vista 3D e PNG: contorno reforçado com as chapas frontal, traseira e laterais | Pedido do usuário | Em revisão |
