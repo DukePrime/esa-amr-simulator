@@ -1,0 +1,14 @@
+; ESA - prova de conceito Godot (ponte: leitura e, com "Assumir ponte", comando do AMR_Test; sem material Siemens)
+config_version=5
+
+[application]
+config/name="ESA prova Godot"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8")
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[rendering]
+renderer/rendering_method="forward_plus"

@@ -1,0 +1,396 @@
+extends SceneTree
+# Testes do nucleo portado (equivalentes aos tests/*.test.js do repositorio esa-amr-simulator).
+# Rodar: Godot_..._console.exe --headless --path . --script res://testes/run_tests.gd
+# Nao abre rede e nao toca a ponte nem o PLC. Os testes de PlcLink (cliente da ponte) NAO foram portados.
+
+const DT := 0.01
+var falhas: Array = []
+var total := 0
+var aprovados := 0
+var atual := ""
+
+func _init() -> void:
+	var testes: Array = []
+	for m in get_method_list_of_self():
+		if String(m).begins_with("t_"):
+			testes.append(String(m))
+	testes.sort()
+	for nome in testes:
+		atual = nome
+		var antes := falhas.size()
+		total += 1
+		call(nome)
+		if falhas.size() == antes:
+			aprovados += 1
+			print("PASSOU  ", nome)
+		else:
+			print("FALHOU  ", nome)
+	print("-----")
+	for f in falhas: print("  ", f)
+	print("RESULTADO: %d/%d testes passaram" % [aprovados, total])
+	quit(0 if falhas.is_empty() else 1)
+
+func get_method_list_of_self() -> Array:
+	var out: Array = []
+	for d in get_script().get_script_method_list():
+		out.append(d["name"])
+	return out
+
+# ---- asserts ----
+func eq(a: Variant, b: Variant, msg := "") -> void:
+	if a != b: falhas.append("%s: %s | esperado %s, veio %s" % [atual, msg, str(b), str(a)])
+func ok(c: bool, msg := "") -> void:
+	if not c: falhas.append("%s: %s" % [atual, msg])
+func perto(a: float, b: float, tol: float, msg := "") -> void:
+	if absf(a - b) > tol: falhas.append("%s: %s | esperado %s ± %s, veio %s" % [atual, msg, str(b), str(tol), str(a)])
+
+# ---- ajudas ----
+func run_d(d: VirtualDrive, s: float) -> void:
+	for i in roundi(s / DT): d.step(DT)
+func boot(d: VirtualDrive) -> void: d.step(DT)
+func enable(d: VirtualDrive) -> void:
+	for cw in [Cia402.CMD_SHUTDOWN, Cia402.CMD_SWITCH_ON, Cia402.CMD_ENABLE_OPERATION]:
+		d.set_control({"controlWord": cw})
+		d.step(DT)
+func tracao() -> VirtualDrive: return VirtualDrive.new(DriveConfig.make("traction"), 1)
+func direcao() -> VirtualDrive: return VirtualDrive.new(DriveConfig.make("steering"), 2)
+
+# ================= cia402 =================
+func t_cia_decode_command() -> void:
+	eq(Cia402.decode_command(0x0006), "SHUTDOWN"); eq(Cia402.decode_command(0x0007), "SWITCH_ON")
+	eq(Cia402.decode_command(0x000f), "ENABLE_OPERATION"); eq(Cia402.decode_command(0x0002), "QUICK_STOP")
+	eq(Cia402.decode_command(0x0000), "DISABLE_VOLTAGE"); eq(Cia402.decode_command(0x001f), "ENABLE_OPERATION")
+
+func t_cia_status_partida() -> void:
+	eq(Cia402.STATUS_BASE["READY_TO_SWITCH_ON"], 0x0231); eq(Cia402.STATUS_BASE["SWITCHED_ON"], 0x0233)
+	eq(Cia402.STATUS_BASE["OPERATION_ENABLED"], 0x0237); eq(Cia402.STATUS_BASE["SWITCH_ON_DISABLED"], 0x0250)
+
+func t_cia_mascara() -> void:
+	eq(0x0637 & Cia402.STATE_MASK, 0x0037 & Cia402.STATE_MASK); eq(0x0237 & Cia402.STATE_MASK, 0x0027)
+
+func t_cia_sequencia_partida() -> void:
+	var s: String = Cia402.SWITCH_ON_DISABLED
+	s = Cia402.next_state(s, Cia402.CMD_SHUTDOWN); eq(s, Cia402.READY_TO_SWITCH_ON)
+	s = Cia402.next_state(s, Cia402.CMD_SWITCH_ON); eq(s, Cia402.SWITCHED_ON)
+	s = Cia402.next_state(s, Cia402.CMD_ENABLE_OPERATION); eq(s, Cia402.OPERATION_ENABLED)
+
+func t_cia_nao_pula_etapas() -> void:
+	eq(Cia402.next_state(Cia402.READY_TO_SWITCH_ON, Cia402.CMD_ENABLE_OPERATION), Cia402.READY_TO_SWITCH_ON)
+	eq(Cia402.next_state(Cia402.SWITCH_ON_DISABLED, Cia402.CMD_SWITCH_ON), Cia402.SWITCH_ON_DISABLED)
+
+func t_cia_disable_voltage() -> void:
+	for s in [Cia402.READY_TO_SWITCH_ON, Cia402.SWITCHED_ON, Cia402.OPERATION_ENABLED]:
+		eq(Cia402.next_state(s, Cia402.CMD_DISABLE_VOLTAGE), Cia402.SWITCH_ON_DISABLED)
+
+func t_cia_parada_rapida() -> void:
+	eq(Cia402.next_state(Cia402.OPERATION_ENABLED, Cia402.CMD_QUICK_STOP), Cia402.QUICK_STOP_ACTIVE)
+	eq(Cia402.next_state(Cia402.SWITCHED_ON, Cia402.CMD_QUICK_STOP), Cia402.SWITCH_ON_DISABLED)
+
+func t_cia_falha_borda_reset() -> void:
+	eq(Cia402.next_state(Cia402.FAULT, Cia402.CMD_SHUTDOWN), Cia402.FAULT)
+	eq(Cia402.next_state(Cia402.FAULT, Cia402.CMD_FAULT_RESET, false), Cia402.FAULT)
+	eq(Cia402.next_state(Cia402.FAULT, Cia402.CMD_FAULT_RESET, true), Cia402.SWITCH_ON_DISABLED)
+
+func t_cia_nao_habilita() -> void:
+	eq(Cia402.next_state(Cia402.SWITCHED_ON, Cia402.CMD_ENABLE_OPERATION, false, false), Cia402.SWITCHED_ON)
+
+# ================= virtual-drive =================
+func t_vd_liga_nao_pronto() -> void:
+	var d := tracao()
+	eq(d.state, Cia402.NOT_READY); boot(d)
+	eq(d.state, Cia402.SWITCH_ON_DISABLED); eq(d.outputs()["statusWord"], 0x0250)
+
+func t_vd_partida_status() -> void:
+	var d := tracao(); boot(d)
+	d.set_control({"controlWord": 0x0006}); d.step(DT); eq(d.outputs()["statusWord"], 0x0231)
+	d.set_control({"controlWord": 0x0007}); d.step(DT); eq(d.outputs()["statusWord"], 0x0233)
+	d.set_control({"controlWord": 0x000f}); d.step(DT)
+	eq(d.outputs()["statusWord"] & Cia402.STATE_MASK, 0x0237 & Cia402.STATE_MASK)
+	eq(d.outputs()["statusWord"], 0x0637)
+
+func t_vd_tracao_rampa() -> void:
+	var d := tracao(); boot(d); enable(d)
+	d.set_control({"modeOfOperation": Cia402.MODE_PROFILE_VELOCITY, "targetVelocity": 1000})
+	run_d(d, 0.2)
+	perto(d.outputs()["velocityActual"], 300, 2, "vel")
+	eq(d.snapshot()["targetReached"], false)
+	run_d(d, 1)
+	eq(d.outputs()["velocityActual"], 1000); eq(d.snapshot()["targetReached"], true)
+
+func t_vd_tracao_desacelera() -> void:
+	var d := tracao(); boot(d); enable(d)
+	d.set_control({"targetVelocity": 600}); run_d(d, 1)
+	var p1: int = d.outputs()["positionActual"]
+	ok(p1 > 0, "posicao acumula")
+	d.set_control({"targetVelocity": 0}); run_d(d, 0.2)
+	ok(d.outputs()["velocityActual"] > 0 and d.outputs()["velocityActual"] < 600, "rampa de freio")
+	run_d(d, 1)
+	eq(d.outputs()["velocityActual"], 0); ok(d.outputs()["positionActual"] > p1, "posicao continua")
+
+func t_vd_tracao_negativa_limite() -> void:
+	var d := tracao(); boot(d); enable(d)
+	d.set_control({"targetVelocity": -999999}); run_d(d, 5)
+	eq(d.outputs()["velocityActual"], -int(d.config["maxVelocity"]))
+
+func t_vd_sem_habilitar() -> void:
+	var d := tracao(); boot(d)
+	d.set_control({"targetVelocity": 1000}); run_d(d, 1)
+	eq(d.outputs()["velocityActual"], 0); eq(d.outputs()["positionActual"], 0)
+
+func t_vd_direcao_alvo() -> void:
+	var d := direcao(); boot(d); enable(d)
+	d.set_control({"targetPosition": 20000})
+	var max_pos := 0.0
+	for i in 2000:
+		d.step(DT)
+		max_pos = maxf(max_pos, d.position)
+	ok(max_pos <= 20000.0 + 1e-6, "passou do alvo: %s" % max_pos)
+	eq(d.outputs()["positionActual"], 20000); eq(d.outputs()["velocityActual"], 0); eq(d.snapshot()["targetReached"], true)
+
+func t_vd_direcao_negativa_limite() -> void:
+	var d := direcao(); boot(d); enable(d)
+	d.set_control({"targetPosition": -10000}); run_d(d, 20)
+	eq(d.outputs()["positionActual"], -10000)
+	d.set_control({"targetPosition": 900000}); run_d(d, 60)
+	eq(d.outputs()["positionActual"], int(d.config["positionMax"]))
+
+func t_vd_direcao_velocidade_perfil() -> void:
+	var d := direcao(); boot(d); enable(d)
+	d.set_control({"targetPosition": 50000})
+	var vmax := 0.0
+	for i in 1500:
+		d.step(DT)
+		vmax = maxf(vmax, d.velocity)
+	ok(vmax <= d.config["profileVelocity"] + 1e-6, "vmax %s" % vmax)
+	ok(vmax > d.config["profileVelocity"] * 0.9, "vmax baixo %s" % vmax)
+
+func t_vd_novo_setpoint_bit4() -> void:
+	var d := VirtualDrive.new(DriveConfig.make("steering", {"positionStartMode": "newSetpoint"}))
+	boot(d); enable(d)
+	d.set_control({"targetPosition": 5000}); run_d(d, 2)
+	eq(d.outputs()["positionActual"], 0)
+	d.set_control({"controlWord": Cia402.CMD_NEW_SETPOINT}); d.step(DT)
+	ok((d.outputs()["statusWord"] & 0x1000) != 0, "bit 12")
+	d.set_control({"controlWord": Cia402.CMD_ENABLE_OPERATION}); run_d(d, 20)
+	eq(d.outputs()["positionActual"], 5000); eq(d.outputs()["statusWord"] & 0x1000, 0)
+
+func t_vd_parada_rapida() -> void:
+	var d := tracao(); boot(d); enable(d)
+	d.set_control({"targetVelocity": 1000}); run_d(d, 1)
+	d.set_control({"controlWord": Cia402.CMD_QUICK_STOP}); d.step(DT)
+	eq(d.state, Cia402.QUICK_STOP_ACTIVE); run_d(d, 1)
+	eq(d.state, Cia402.SWITCH_ON_DISABLED); eq(d.outputs()["velocityActual"], 0)
+
+func t_vd_falha_e_reset() -> void:
+	var d := tracao(); boot(d); enable(d)
+	d.set_control({"targetVelocity": 1000}); run_d(d, 1)
+	d.inject_fault(VirtualDrive.FAULT_DRIVE_FAULT)
+	eq(d.state, Cia402.FAULT); eq(d.outputs()["statusWord"] & 0x004f, 0x0008)
+	ok(d.outputs()["errorCode"] != 0, "erro 603F"); run_d(d, 1)
+	eq(d.outputs()["velocityActual"], 0)
+	d.set_control({"controlWord": Cia402.CMD_SHUTDOWN}); d.step(DT)
+	eq(d.state, Cia402.FAULT, "sem reset a falha permanece")
+	d.set_control({"controlWord": Cia402.CMD_FAULT_RESET}); d.step(DT)
+	eq(d.state, Cia402.SWITCH_ON_DISABLED); eq(d.outputs()["statusWord"], 0x0250); eq(d.outputs()["errorCode"], 0)
+
+func t_vd_reset_mantido_sem_borda() -> void:
+	var d := tracao(); boot(d)
+	d.set_control({"controlWord": Cia402.CMD_FAULT_RESET}); d.step(DT)
+	d.inject_fault(VirtualDrive.FAULT_DRIVE_FAULT); d.step(DT); d.step(DT)
+	eq(d.state, Cia402.FAULT)
+
+func t_vd_nao_habilita() -> void:
+	var d := tracao(); boot(d)
+	d.inject_fault(VirtualDrive.FAULT_WONT_ENABLE); enable(d)
+	eq(d.state, Cia402.SWITCHED_ON)
+	d.set_control({"targetVelocity": 500}); run_d(d, 1)
+	eq(d.outputs()["velocityActual"], 0)
+	d.clear_conditions(); d.step(DT)
+	eq(d.state, Cia402.OPERATION_ENABLED)
+
+func t_vd_sem_resposta() -> void:
+	var d := tracao(); boot(d); enable(d)
+	d.set_control({"targetVelocity": 500}); run_d(d, 1)
+	d.inject_fault(VirtualDrive.FAULT_NO_RESPONSE)
+	eq(d.outputs()["online"], false); eq(d.set_control({"targetVelocity": 0}), false)
+	run_d(d, 1); eq(d.outputs()["velocityActual"], 500, "segue o ultimo alvo")
+	d.clear_conditions(); eq(d.set_control({"targetVelocity": 0}), true)
+
+func t_vd_rampas_configuraveis() -> void:
+	var d := VirtualDrive.new(DriveConfig.make("traction", {"accel": 100.0})); boot(d); enable(d)
+	d.set_control({"targetVelocity": 1000}); run_d(d, 1)
+	perto(d.outputs()["velocityActual"], 100, 1)
+	d.update_config({"accel": 5000.0}); run_d(d, 0.2)
+	ok(d.outputs()["velocityActual"] > 900, "rampa nova")
+
+func t_vd_inercia_sem_energia() -> void:
+	var d := tracao(); boot(d); enable(d)
+	d.set_control({"targetVelocity": 1000}); run_d(d, 1)
+	d.set_control({"controlWord": Cia402.CMD_DISABLE_VOLTAGE}); run_d(d, 0.5)
+	var v: int = d.outputs()["velocityActual"]
+	ok(v > 0 and v < 1000, "v=%d" % v)
+
+func t_vd_reset_drive() -> void:
+	var d := tracao(); boot(d); enable(d)
+	d.set_control({"targetVelocity": 500}); run_d(d, 1)
+	d.reset()
+	eq(d.state, Cia402.NOT_READY); eq(d.outputs()["positionActual"], 0)
+
+# ================= amr =================
+func amr_enable_all(a: AmrSim) -> void:
+	a.step(DT)
+	for cw in [Cia402.CMD_SHUTDOWN, Cia402.CMD_SWITCH_ON, Cia402.CMD_ENABLE_OPERATION]:
+		for d in a.drives.values(): d.set_control({"controlWord": cw})
+		a.step(DT)
+func amr_run(a: AmrSim, s: float) -> void:
+	for i in roundi(s / DT): a.step(DT)
+func amr_drive(a: AmrSim, r1: float, r2 := NAN) -> void:
+	a.drives["TL1"].set_control({"targetVelocity": r1})
+	a.drives["TL3"].set_control({"targetVelocity": r1 if is_nan(r2) else r2})
+func counts(a: AmrSim, deg: float) -> int: return roundi(deg * a.config["steeringCountsPerDeg"])
+func amr_steer(a: AmrSim, d1: float, d2 := NAN) -> void:
+	a.drives["TL2"].set_control({"targetPosition": counts(a, d1)})
+	a.drives["TL4"].set_control({"targetPosition": counts(a, d1 if is_nan(d2) else d2)})
+
+func t_amr_quatro_drives() -> void:
+	var a := AmrSim.new()
+	eq(a.drives.keys(), ["TL1", "TL2", "TL3", "TL4"])
+	eq(a.drives["TL1"].config["id"], "traction"); eq(a.drives["TL3"].config["id"], "traction")
+	eq(a.drives["TL2"].config["id"], "steering"); eq(a.drives["TL4"].config["id"], "steering")
+
+func t_amr_sem_habilitar() -> void:
+	var a := AmrSim.new(); a.step(DT); amr_drive(a, 1000); amr_run(a, 2)
+	eq(a.pose["x"], 0.0)
+
+func t_amr_reta() -> void:
+	var a := AmrSim.new(); amr_enable_all(a); amr_drive(a, 2700); amr_run(a, 4)
+	var v: float = (2700.0 / a.config["tractionGearRatio"]) * PI * a.config["wheelDiameterM"] / 60.0
+	perto(a.velocity["vx"], v, 1e-3, "vx")
+	ok(a.pose["x"] > 1.5 and absf(a.pose["y"]) < 1e-9 and absf(a.pose["theta"]) < 1e-9, "pose reta")
+	ok(a.slip < 1e-6, "arraste")
+
+func t_amr_re() -> void:
+	var a := AmrSim.new(); amr_enable_all(a); amr_drive(a, -600); amr_run(a, 2)
+	ok(a.pose["x"] < 0.0, "re")
+
+func t_amr_caranguejo() -> void:
+	var a := AmrSim.new(); amr_enable_all(a); amr_steer(a, 30); amr_run(a, 5); amr_drive(a, 600); amr_run(a, 4)
+	ok(absf(a.steer_angle_deg(0) - 30.0) < 0.1 and absf(a.steer_angle_deg(1) - 30.0) < 0.1, "angulos")
+	ok(absf(a.pose["theta"]) < 1e-9, "sem girar")
+	var ang := atan2(a.velocity["vy"], a.velocity["vx"])
+	ok(absf(ang - PI / 6.0) < 1e-3, "angulo de deslocamento %s" % ang)
+	ok(a.slip < 1e-6, "arraste")
+
+func t_amr_angulos_opostos() -> void:
+	var a := AmrSim.new(); amr_enable_all(a); amr_steer(a, 30, -30); amr_run(a, 6); amr_drive(a, 600); amr_run(a, 2)
+	var v := a.wheel_speed_mps(0)
+	var esperado: float = (2.0 * v * sin(PI / 6.0)) / a.config["moduleSpacingM"]
+	perto(a.velocity["omega"], esperado, 1e-3, "omega")
+	ok(absf(a.velocity["vy"]) < 1e-9, "vy"); ok(a.slip < 1e-6, "arraste")
+
+func t_amr_so_modulo1_esterca() -> void:
+	var a := AmrSim.new(); amr_enable_all(a); amr_steer(a, 20, 0); amr_run(a, 5); amr_drive(a, 600); amr_run(a, 2)
+	ok(a.velocity["omega"] > 0.0 and a.pose["y"] > 0.0, "curva de triciclo")
+
+func t_amr_falha_um_drive() -> void:
+	var a := AmrSim.new(); amr_enable_all(a); amr_drive(a, 2700); amr_run(a, 2)
+	a.drives["TL3"].inject_fault(VirtualDrive.FAULT_DRIVE_FAULT); amr_run(a, 2)
+	ok(a.slip > 0.1, "arraste=%s" % a.slip)
+	ok(a.wheel_speed_mps(1) == 0.0 and a.wheel_speed_mps(0) > 0.5, "velocidades")
+
+func t_amr_falha_dois_drives() -> void:
+	var a := AmrSim.new(); amr_enable_all(a); amr_drive(a, 600); amr_run(a, 2)
+	a.drives["TL1"].inject_fault(VirtualDrive.FAULT_DRIVE_FAULT); a.drives["TL3"].inject_fault(VirtualDrive.FAULT_DRIVE_FAULT)
+	amr_run(a, 2)
+	var x: float = a.pose["x"]; amr_run(a, 1)
+	eq(a.pose["x"], x)
+
+func t_amr_reset() -> void:
+	var a := AmrSim.new(); amr_enable_all(a); amr_drive(a, 600); amr_run(a, 2); a.reset()
+	eq(a.pose["x"], 0.0)
+	for d in a.drives.values(): eq(d.outputs()["velocityActual"], 0)
+
+# ================= pdo =================
+func t_pdo_cob_id() -> void:
+	eq(Pdo.cob_id("RPDO1", 2), 0x202); eq(Pdo.cob_id("TPDO1", 2), 0x182); eq(Pdo.cob_id("RPDO3", 4), 0x404)
+
+func t_pdo_little_endian() -> void:
+	eq(Pdo.encode_rpdo("RPDO1", {"controlWord": 0x000f}), [0x0f, 0x00])
+	eq(Pdo.encode_rpdo("RPDO3", {"controlWord": 0x000f, "targetVelocity": 1000}), [0x0f, 0x00, 0xe8, 0x03, 0x00, 0x00])
+	eq(Pdo.encode_rpdo("RPDO2", {"controlWord": 0x001f, "targetPosition": -1}), [0x1f, 0x00, 0xff, 0xff, 0xff, 0xff])
+
+func t_pdo_ida_e_volta() -> void:
+	var v := {"controlWord": 0x0006, "targetPosition": -123456}
+	eq(Pdo.decode_rpdo("RPDO2", Pdo.encode_rpdo("RPDO2", v)), v)
+
+func t_pdo_tpdos() -> void:
+	var d := tracao(); d.step(0.01)
+	var t := Pdo.build_tpdos(d.outputs())
+	eq(t["TPDO1"], [0x50, 0x02]); eq(t["TPDO4"].size(), 8)
+	d.inject_fault(VirtualDrive.FAULT_NO_RESPONSE)
+	ok(Pdo.build_tpdos(d.outputs()).is_empty(), "offline = nada")
+
+func t_pdo_aplicar() -> void:
+	var d := tracao(); d.step(0.01)
+	Pdo.apply_rpdo(d, "RPDO1", [0x06, 0x00]); d.step(0.01)
+	eq(d.outputs()["statusWord"], 0x0231)
+
+# ================= painel (textos e limites) =================
+func t_painel_textos() -> void:
+	ok(PainelTexto.describe_drive(0, 0)["acao"].contains("Ligar"), "parado manda ligar")
+	eq(PainelTexto.describe_drive(0, 0)["nivel"], "warn"); eq(PainelTexto.describe_drive(40, 0)["nivel"], "ok")
+	for e in [1, 2, 3, 4, 5]:
+		var d := PainelTexto.describe_drive(90, e)
+		eq(d["nivel"], "bad"); ok(d["acao"].contains("Reconhecer falha"), "acao"); ok(d["texto"].contains("erro %d" % e), "texto")
+	eq(PainelTexto.describe_drive(20, 0)["texto"], "Ligando…"); eq(PainelTexto.describe_drive(77, 0)["nivel"], "bad")
+
+func t_painel_limites_funcoes() -> void:
+	eq(PainelTexto.limitar(9999, -PainelTexto.RPM_MAX, PainelTexto.RPM_MAX), 2130.0)
+	eq(PainelTexto.limitar(-999, -PainelTexto.ANGULO_MAX, PainelTexto.ANGULO_MAX), -90.0)
+	eq(PainelTexto.limitar("abc", -5, 5), 0.0)
+	ok(PainelTexto.FUNCAO_TL[2].contains("direção dianteira"), "TL2"); ok(PainelTexto.FUNCAO_TL[3].contains("tração traseira"), "TL3")
+
+func t_painel_erro6() -> void:
+	var d := PainelTexto.describe_drive(90, 6)
+	ok(d["texto"].contains("Fim de curso"), "texto"); ok(d["acao"].contains("Reconhecer falha"), "acao")
+
+func t_painel_status_geral() -> void:
+	var t := func(a: int, b: int, c: int, d: int) -> Array:
+		var r: Array = []
+		for e in [a, b, c, d]: r.append({"estado": e, "erro": 6 if e == 90 else 0})
+		return r
+	eq(PainelTexto.status_geral(t.call(40, 40, 40, 40))["texto"], "Operacional")
+	ok(PainelTexto.status_geral(t.call(40, 90, 40, 40))["texto"].contains("fim de curso"), "falha")
+	eq(PainelTexto.status_geral(t.call(0, 0, 0, 0))["texto"], "Parado")
+	eq(PainelTexto.status_geral(null, ["OPERATION_ENABLED", "FAULT"])["texto"], "Falha")
+
+# ================= amr-map (partes sem rede) =================
+func t_map_saida_16b() -> void:
+	var b := AmrMap.pack_outputs({"controlWord": 0x000f, "targetVelocityPps": -1000, "mode": 3, "profileAccel": 5000, "profileDecel": 6000})
+	eq(b.size(), 16); eq(b.slice(0, 2), [0x0f, 0x00]); eq(b.slice(2, 6), [0x18, 0xfc, 0xff, 0xff])
+	eq(b[6], 3); eq(b[7], 3)
+	var q: Array = BytesUtil.zeros(16) + b + BytesUtil.zeros(32)
+	var p := AmrMap.parse_outputs(q, 1)
+	eq([p["controlWord"], p["targetVelocityPps"], p["mode"], p["modeCopy"], p["profileAccel"], p["profileDecel"]], [0x0f, -1000, 3, 3, 5000, 6000])
+
+func t_map_entrada_12b() -> void:
+	var a := AmrSim.new(); var d: VirtualDrive = a.drives["TL1"]
+	d.velocity = 600.0
+	var b := AmrMap.pack_inputs(d)
+	eq(b.size(), 12); eq(b[0] | (b[1] << 8), d.status_word())
+	eq(BytesUtil.i32(b, 2), 100000)
+	d.faults["no_response"] = true
+	eq(AmrMap.pack_inputs(d), BytesUtil.zeros(12))
+
+func t_map_aplicar() -> void:
+	var a := AmrSim.new(); var d: VirtualDrive = a.drives["TL3"]; d.step(0.01)
+	for cw in [0x06, 0x07, 0x0f]:
+		AmrMap.apply_outputs(d, {"controlWord": cw, "targetVelocityPps": 50000, "mode": 3, "profileAccel": 0, "profileDecel": 0})
+		d.step(0.01)
+	eq(d.status_word() & 0x6f, 0x27); eq(d.target_velocity, 300)
+
+func t_map_encoder() -> void:
+	eq(AmrMap.encoder_raw(0), 32768); eq(AmrMap.encoder_raw(90), 32768 + 4096); eq(AmrMap.encoder_raw(-90), 32768 - 4096)
+	ok(absf(AmrMap.encoder_angle(AmrMap.encoder_raw(37.5)) - 37.5) < 0.03, "ida e volta")
+	eq(AmrMap.encoder_raw(5000), 65535); eq(AmrMap.encoder_raw(-5000), 0)
+	eq(AmrMap.pack_encoders(90, -90), [0x00, 0x90, 0, 0, 0x00, 0x70, 0, 0])

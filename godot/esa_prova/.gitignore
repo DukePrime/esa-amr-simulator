@@ -1,0 +1,5 @@
+.godot/
+*.glb
+*.glb.import
+*.bak*
+*.png.import
