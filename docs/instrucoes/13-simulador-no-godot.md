@@ -33,3 +33,6 @@ O `HTTPRequest` do Godot levava ~90 ms por troca com a ponte e a direção passa
 
 ## Aparência do CAD na Vista 3D (27/12/2026)
 O `amr-leve.glb` só traz POSITION (sem normais): o Godot sombreava por face e o módulo parecia um bloco chapado. `main.gd` agora recalcula normais suaves (como o three.js) no `ESA_Motor` e nos módulos do chassi, e converte as cores do glb para a mesma aparência da página (roda laranja, corpo prateado).
+
+## Corpo transparente (27/12/2026, pedido do usuário)
+Com "Corpo transparente" marcado, cada peça do chassi fica com 5% de opacidade (as camadas somam, então o conjunto aparece como um contorno amarelado). Os dois módulos TZ08-D15S04-FS inteiros (motor de tração, motor de direção, engrenagem, carcaça e roda) ficam 100% opacos: azul com roda laranja. Só esses são separáveis com segurança no glb (nós `ESA_Direcao_Frente/Tras`). As peças `TZDS-H1-1500-24-abEncoder` (4) são encoders, mas não dá para afirmar a que motor pertencem, então ficam no chassi transparente.

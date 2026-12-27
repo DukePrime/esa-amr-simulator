@@ -710,7 +710,7 @@ func zoom3d(qual: String, f: float) -> void:
 func set_raiox(v: bool) -> void:
 	raiox = v
 	for mi in corpo_meshes:
-		(mi as GeometryInstance3D).transparency = 0.97 if v else 0.0
+		(mi as GeometryInstance3D).transparency = 0.95 if v else 0.0
 	for d in dir_meshes:
 		(d["m"] as GeometryInstance3D).material_override = (_mat(COR_LARANJA) if d["roda"] else _mat(COR_AZUL)) if v else null
 
