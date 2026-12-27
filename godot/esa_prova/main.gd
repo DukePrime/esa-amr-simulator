@@ -490,10 +490,10 @@ func _montar_chassi() -> void:
 				motor_roda_base = motor_roda.basis
 				var marca := MeshInstance3D.new()
 				var bm := BoxMesh.new()
-				bm.size = Vector3(45, 14, 64)
+				bm.size = Vector3(32, 14, 67)
 				marca.mesh = bm
 				marca.material_override = _mat(Color("#1c2128"))
-				marca.position = Vector3(72, 0, 0)
+				marca.position = Vector3(87, 0, 0)
 				motor_roda.add_child(marca)
 		var feitos := {}
 		_cores_como_web(raiz, feitos)
@@ -949,6 +949,13 @@ func _montar_detalhe() -> void:
 				hi.rotation.x = PI / 2.0   # eixo do cilindro em z
 				hi.position = Vector3(c0[0], c0[1], c0[2])   # cubo ilustrativo, no referencial do no da roda (igual a vista do modulo)
 				roda.add_child(hi)
+		var faixa := MeshInstance3D.new()   # faixa escura na roda (igual a marca da vista do modulo) para ver o giro
+		var fm := BoxMesh.new()
+		fm.size = Vector3(32, 14, 67)
+		faixa.mesh = fm
+		faixa.material_override = _mat(Color("#1c2128"))
+		faixa.position = Vector3(87, 0, 0)   # do cubo (r~71) ao raio externo (~100); passa das duas faces e da banda
+		roda.add_child(faixa)
 		root.visible = false
 		modelo_no.add_child(root)
 		det_raizes.append({"root": root, "roda": roda})
