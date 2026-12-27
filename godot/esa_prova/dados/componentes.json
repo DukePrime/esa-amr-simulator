@@ -1,0 +1,915 @@
+{
+ "versao": 1,
+ "estado": "Em revisão",
+ "fonte": "docs/07-matriz-rastreabilidade.md",
+ "aviso": "Dados copiados só da matriz de rastreabilidade (rascunho em revisão, 26/12/2026). Campo ausente = \"não identificado\". ESA é didático: não valida segurança.",
+ "legenda_status": {
+  "confirmado": "confirmado em arquivo do projeto (C)",
+  "informado": "informado pelo usuário (U)",
+  "hipotese": "hipótese (H)",
+  "decisao": "decisão de projeto do ESA (D)",
+  "nao_validado": "não validado",
+  "nao_identificado": "não identificado"
+ },
+ "componentes": [
+  {
+   "id": "TL1_MOTOR_TRACAO",
+   "nome": "Motor de tração TL1 (dianteira)",
+   "tl": "TL1",
+   "modulo": 0,
+   "classe3d": "tracao",
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "tração dianteira",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Drive",
+     "valor": "MOONS MBDV-53SAC, 40 A",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Motor",
+     "valor": "TZBOT TZ08-D15S04-FS, 1500 W",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Disjuntor",
+     "valor": "FC6",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Tag do conjunto / página do PDF",
+     "valor": "-MA1 / página 99",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Node ID CANopen",
+     "valor": "2",
+     "status": "confirmado",
+     "origem": "matriz 07, 4n"
+    },
+    {
+     "rotulo": "Nó no CM CAN -KF001.70",
+     "valor": "M1",
+     "status": "informado",
+     "origem": "informado pelo usuário, matriz 07, 4j"
+    },
+    {
+     "rotulo": "Saídas PLC→drive (16 bytes)",
+     "valor": "%Q2000.0",
+     "status": "confirmado",
+     "origem": "matriz 07, seção 2 de 06-dados-reais-amr-can.md"
+    },
+    {
+     "rotulo": "Entradas drive→PLC (12 bytes)",
+     "valor": "%I2000.0",
+     "status": "confirmado",
+     "origem": "matriz 07, seção 2 de 06-dados-reais-amr-can.md"
+    },
+    {
+     "rotulo": "Objetos trocados",
+     "valor": "6040, 60FF, 6060, 6083, 6084 / 6041, 606C, 603F, 6078, 2019.01",
+     "status": "confirmado",
+     "origem": "matriz 07, 4i e 4k"
+    },
+    {
+     "rotulo": "Redução no DB `Parameters`",
+     "valor": "44,57 (fabricante: 27,48)",
+     "status": "confirmado",
+     "origem": "matriz 07, 4l; divergência com a página do fabricante, conferir na plaqueta (4r)"
+    },
+    {
+     "rotulo": "Blocos no projeto original",
+     "valor": "`sys - CIA402`, `sys - MoonsBLDV`, `sys - Wheel`",
+     "status": "confirmado",
+     "origem": "matriz 07, 4j"
+    },
+    {
+     "rotulo": "Sinais de segurança citados nos alarmes",
+     "valor": "freio e STO, Front/Train",
+     "status": "confirmado",
+     "origem": "matriz 07, 4n"
+    },
+    {
+     "rotulo": "Folha #0500 / página (STO)",
+     "valor": "07 / página 99 (100)",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico E250905.AGV.001 R1V3"
+    },
+    {
+     "rotulo": "Entrada do disjuntor",
+     "valor": "I1.7",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Cabos",
+     "valor": "motor WG10; freio WG11 (via QA10); encoder WG12; STO WG13",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "STO: saída → retorno",
+     "valor": "Q5010.0-.1 → I3.2",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Conectores",
+     "valor": "XG102/XG103",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Caminho no programa",
+     "valor": "Wheels.Front.Train",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Simulação no ESA",
+     "valor": "`DB_Drives_Real`, TL1",
+     "status": "decisao",
+     "origem": "matriz 07, decisão de projeto; simulado, não validado"
+    }
+   ],
+   "divergencias": [
+    "Reduções: o DB (44,57) diverge da página do fabricante (27,48). Conferir na plaqueta (4r). Item de \"Falta mapear\", ainda sem número."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Peça reconhecida no modelo 3D por leitura visual: no GLB motor, encoder e fins de curso estão fundidos no conjunto TZ08; a classe é deduzida pela posição das malhas. Hipótese, não confirmada no CAD."
+   }
+  },
+  {
+   "id": "TL2_MOTOR_DIRECAO",
+   "nome": "Motor de direção TL2 (dianteira)",
+   "tl": "TL2",
+   "modulo": 0,
+   "classe3d": "direcao",
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "direção dianteira",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Drive",
+     "valor": "MOONS MBDV-520AC, 20 A",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Motor",
+     "valor": "TZBOT TZ08-D15S04-FS, 400 W",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Disjuntor",
+     "valor": "FC7",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Tag do conjunto / página do PDF",
+     "valor": "-MA1 / página 101",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Node ID CANopen",
+     "valor": "3",
+     "status": "confirmado",
+     "origem": "matriz 07, 4n"
+    },
+    {
+     "rotulo": "Nó no CM CAN -KF001.70",
+     "valor": "M2",
+     "status": "informado",
+     "origem": "informado pelo usuário, matriz 07, 4j"
+    },
+    {
+     "rotulo": "Saídas PLC→drive (16 bytes)",
+     "valor": "%Q2016.0",
+     "status": "confirmado",
+     "origem": "matriz 07, seção 2 de 06-dados-reais-amr-can.md"
+    },
+    {
+     "rotulo": "Entradas drive→PLC (12 bytes)",
+     "valor": "%I2012.0",
+     "status": "confirmado",
+     "origem": "matriz 07, seção 2 de 06-dados-reais-amr-can.md"
+    },
+    {
+     "rotulo": "Objetos trocados",
+     "valor": "6040, 60FF, 6060, 6083, 6084 / 6041, 606C, 603F, 6078, 2019.01",
+     "status": "confirmado",
+     "origem": "matriz 07, 4i e 4k"
+    },
+    {
+     "rotulo": "Redução no DB `Parameters`",
+     "valor": "140 (fabricante: 122,5)",
+     "status": "confirmado",
+     "origem": "matriz 07, 4l; divergência com a página do fabricante, conferir na plaqueta (4r)"
+    },
+    {
+     "rotulo": "Blocos no projeto original",
+     "valor": "os de TL1 e `sys - Steer`, `NP_SteeringControl`",
+     "status": "confirmado",
+     "origem": "matriz 07, 4j"
+    },
+    {
+     "rotulo": "Sinais de segurança citados nos alarmes",
+     "valor": "STO, Front/Steer",
+     "status": "confirmado",
+     "origem": "matriz 07, 4n"
+    },
+    {
+     "rotulo": "Folha #0500 / página (STO)",
+     "valor": "09 / página 101 (102)",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico E250905.AGV.001 R1V3"
+    },
+    {
+     "rotulo": "Entrada do disjuntor",
+     "valor": "I2.0",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Cabos",
+     "valor": "motor WG15; freio não tem; encoder WG16; STO WG17",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "STO: saída → retorno",
+     "valor": "Q5010.2-.3 → I3.3",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Conectores",
+     "valor": "XG102/XG103",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Caminho no programa",
+     "valor": "Wheels.Front.Steer",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Simulação no ESA",
+     "valor": "TL2, com ângulo simulado e erro 6 acima de ±90°",
+     "status": "decisao",
+     "origem": "matriz 07, decisão de projeto; simulado, não validado"
+    }
+   ],
+   "divergencias": [
+    "Divergência 1: cabo WG15 (motor de direção dianteiro) é 4×2,5 mm² na folha e 4×1,5 mm² na lista de cabos (p.48–49). Conferir com a Selettra.",
+    "Divergência 2: o comentário da cópia do PLC `-TL2:STO.4` diz \"direção traseira\"; valem o código e o elétrico.",
+    "Reduções: o DB (140) diverge da página do fabricante (122,5). Conferir na plaqueta (4r). Item de \"Falta mapear\", ainda sem número."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Peça reconhecida no modelo 3D por leitura visual: no GLB motor, encoder e fins de curso estão fundidos no conjunto TZ08; a classe é deduzida pela posição das malhas. Hipótese, não confirmada no CAD."
+   }
+  },
+  {
+   "id": "TL3_MOTOR_TRACAO",
+   "nome": "Motor de tração TL3 (traseira)",
+   "tl": "TL3",
+   "modulo": 1,
+   "classe3d": "tracao",
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "tração traseira",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Drive",
+     "valor": "MOONS MBDV-53SAC, 40 A",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Motor",
+     "valor": "TZBOT TZ08-D15S04-FS, 1500 W",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Disjuntor",
+     "valor": "FC8",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Tag do conjunto / página do PDF",
+     "valor": "-MA2 / página 103",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Node ID CANopen",
+     "valor": "4",
+     "status": "confirmado",
+     "origem": "matriz 07, 4n"
+    },
+    {
+     "rotulo": "Nó no CM CAN -KF001.70",
+     "valor": "M3",
+     "status": "informado",
+     "origem": "informado pelo usuário, matriz 07, 4j"
+    },
+    {
+     "rotulo": "Saídas PLC→drive (16 bytes)",
+     "valor": "%Q2032.0",
+     "status": "confirmado",
+     "origem": "matriz 07, seção 2 de 06-dados-reais-amr-can.md"
+    },
+    {
+     "rotulo": "Entradas drive→PLC (12 bytes)",
+     "valor": "%I2024.0",
+     "status": "confirmado",
+     "origem": "matriz 07, seção 2 de 06-dados-reais-amr-can.md"
+    },
+    {
+     "rotulo": "Objetos trocados",
+     "valor": "6040, 60FF, 6060, 6083, 6084 / 6041, 606C, 603F, 6078, 2019.01",
+     "status": "confirmado",
+     "origem": "matriz 07, 4i e 4k"
+    },
+    {
+     "rotulo": "Redução no DB `Parameters`",
+     "valor": "44,57 (fabricante: 27,48)",
+     "status": "confirmado",
+     "origem": "matriz 07, 4l; divergência com a página do fabricante, conferir na plaqueta (4r)"
+    },
+    {
+     "rotulo": "Blocos no projeto original",
+     "valor": "como TL1",
+     "status": "confirmado",
+     "origem": "matriz 07, 4j"
+    },
+    {
+     "rotulo": "Sinais de segurança citados nos alarmes",
+     "valor": "freio e STO, Rear/Train",
+     "status": "confirmado",
+     "origem": "matriz 07, 4n"
+    },
+    {
+     "rotulo": "Folha #0500 / página (STO)",
+     "valor": "11 / página 103 (104)",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico E250905.AGV.001 R1V3"
+    },
+    {
+     "rotulo": "Entrada do disjuntor",
+     "valor": "I2.1",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Cabos",
+     "valor": "motor WG20; freio WG21 (via QA11); encoder WG22; STO WG23",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "STO: saída → retorno",
+     "valor": "Q5010.4-.5 → I3.4",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Conectores",
+     "valor": "XG200/XG201",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Caminho no programa",
+     "valor": "Wheels.Rear.Train",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Simulação no ESA",
+     "valor": "TL3",
+     "status": "decisao",
+     "origem": "matriz 07, decisão de projeto; simulado, não validado"
+    }
+   ],
+   "divergencias": [
+    "Reduções: o DB (44,57) diverge da página do fabricante (27,48). Conferir na plaqueta (4r). Item de \"Falta mapear\", ainda sem número."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Peça reconhecida no modelo 3D por leitura visual: no GLB motor, encoder e fins de curso estão fundidos no conjunto TZ08; a classe é deduzida pela posição das malhas. Hipótese, não confirmada no CAD."
+   }
+  },
+  {
+   "id": "TL4_MOTOR_DIRECAO",
+   "nome": "Motor de direção TL4 (traseira)",
+   "tl": "TL4",
+   "modulo": 1,
+   "classe3d": "direcao",
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "direção traseira",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Drive",
+     "valor": "MOONS MBDV-520AC, 20 A",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Motor",
+     "valor": "TZBOT TZ08-D15S04-FS, 400 W",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Disjuntor",
+     "valor": "FC9",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Tag do conjunto / página do PDF",
+     "valor": "-MA2 / página 105",
+     "status": "confirmado",
+     "origem": "matriz 07, 4q"
+    },
+    {
+     "rotulo": "Node ID CANopen",
+     "valor": "5",
+     "status": "confirmado",
+     "origem": "matriz 07, 4n"
+    },
+    {
+     "rotulo": "Nó no CM CAN -KF001.70",
+     "valor": "M4",
+     "status": "informado",
+     "origem": "informado pelo usuário, matriz 07, 4j"
+    },
+    {
+     "rotulo": "Saídas PLC→drive (16 bytes)",
+     "valor": "%Q2048.0",
+     "status": "confirmado",
+     "origem": "matriz 07, seção 2 de 06-dados-reais-amr-can.md"
+    },
+    {
+     "rotulo": "Entradas drive→PLC (12 bytes)",
+     "valor": "%I2036.0",
+     "status": "confirmado",
+     "origem": "matriz 07, seção 2 de 06-dados-reais-amr-can.md"
+    },
+    {
+     "rotulo": "Objetos trocados",
+     "valor": "6040, 60FF, 6060, 6083, 6084 / 6041, 606C, 603F, 6078, 2019.01",
+     "status": "confirmado",
+     "origem": "matriz 07, 4i e 4k"
+    },
+    {
+     "rotulo": "Redução no DB `Parameters`",
+     "valor": "140 (fabricante: 122,5)",
+     "status": "confirmado",
+     "origem": "matriz 07, 4l; divergência com a página do fabricante, conferir na plaqueta (4r)"
+    },
+    {
+     "rotulo": "Blocos no projeto original",
+     "valor": "como TL2",
+     "status": "confirmado",
+     "origem": "matriz 07, 4j"
+    },
+    {
+     "rotulo": "Sinais de segurança citados nos alarmes",
+     "valor": "STO, Rear/Steer",
+     "status": "confirmado",
+     "origem": "matriz 07, 4n"
+    },
+    {
+     "rotulo": "Folha #0500 / página (STO)",
+     "valor": "13 / página 105 (106)",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico E250905.AGV.001 R1V3"
+    },
+    {
+     "rotulo": "Entrada do disjuntor",
+     "valor": "I2.2",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Cabos",
+     "valor": "motor WG25; freio não tem; encoder WG26; STO WG27",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "STO: saída → retorno",
+     "valor": "Q5010.6-.7 → I3.5",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Conectores",
+     "valor": "XG200/XG201",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Caminho no programa",
+     "valor": "Wheels.Rear.Steer",
+     "status": "confirmado",
+     "origem": "matriz 07, elétrico e cópia do PLC"
+    },
+    {
+     "rotulo": "Simulação no ESA",
+     "valor": "TL4, como TL2",
+     "status": "decisao",
+     "origem": "matriz 07, decisão de projeto; simulado, não validado"
+    }
+   ],
+   "divergencias": [
+    "Divergência 2: o comentário da cópia do PLC `-TL4:STO.4` diz \"direção traseira\"; valem o código e o elétrico.",
+    "Reduções: o DB (140) diverge da página do fabricante (122,5). Conferir na plaqueta (4r). Item de \"Falta mapear\", ainda sem número."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Peça reconhecida no modelo 3D por leitura visual: no GLB motor, encoder e fins de curso estão fundidos no conjunto TZ08; a classe é deduzida pela posição das malhas. Hipótese, não confirmada no CAD."
+   }
+  },
+  {
+   "id": "BS1_ENCODER_DIRECAO_FRENTE",
+   "nome": "Encoder BS1 da direção (dianteira)",
+   "modulo": 0,
+   "classe3d": "encoder",
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "encoder absoluto, direção dianteira",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders (elétrico)"
+    },
+    {
+     "rotulo": "Tag / modelo",
+     "valor": "BS1 (TZE-C03808B-12M0016)",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders (elétrico)"
+    },
+    {
+     "rotulo": "Folha / página",
+     "valor": "#0600/10, página 124",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders (elétrico)"
+    },
+    {
+     "rotulo": "Ligação (cabo e endereço)",
+     "valor": "CAN nó 6, cabo WF15, %ID2048",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders (elétrico)"
+    },
+    {
+     "rotulo": "Node ID CANopen",
+     "valor": "6",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders"
+    },
+    {
+     "rotulo": "Entrada no programa",
+     "valor": "`Front.Steer.Encoder.RawPosition`",
+     "status": "confirmado",
+     "origem": "matriz 07: a chegada no programa é confirmada (`FC - Read Inputs`, `FC - Hardware Inputs`, `sys - Steer`)"
+    },
+    {
+     "rotulo": "Drive",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    },
+    {
+     "rotulo": "Alarmes do programa original",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    }
+   ],
+   "divergencias": [],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Peça reconhecida no modelo 3D por leitura visual: no GLB motor, encoder e fins de curso estão fundidos no conjunto TZ08; a classe é deduzida pela posição das malhas. Hipótese, não confirmada no CAD."
+   }
+  },
+  {
+   "id": "BS4_ENCODER_DIRECAO_TRAS",
+   "nome": "Encoder BS4 da direção (traseira)",
+   "modulo": 1,
+   "classe3d": "encoder",
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "encoder absoluto, direção traseira",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders (elétrico)"
+    },
+    {
+     "rotulo": "Tag / modelo",
+     "valor": "BS4 (TZE-C03808B-12M0016)",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders (elétrico)"
+    },
+    {
+     "rotulo": "Folha / página",
+     "valor": "#0600/11, página 125",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders (elétrico)"
+    },
+    {
+     "rotulo": "Ligação (cabo e endereço)",
+     "valor": "CAN, cabo WF19, %ID2052",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de encoders (elétrico)"
+    },
+    {
+     "rotulo": "Node ID CANopen",
+     "valor": "7 (hipótese; no programa aparece como BS2)",
+     "status": "hipotese",
+     "origem": "matriz 07: o nó 7 é hipótese"
+    },
+    {
+     "rotulo": "Entrada no programa",
+     "valor": "`Rear.Steer.Encoder.RawPosition`",
+     "status": "confirmado",
+     "origem": "matriz 07: a chegada no programa é confirmada (`FC - Read Inputs`, `FC - Hardware Inputs`, `sys - Steer`)"
+    },
+    {
+     "rotulo": "Drive",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    },
+    {
+     "rotulo": "Alarmes do programa original",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    }
+   ],
+   "divergencias": [
+    "Divergência 3: o nó CAN 7 aparece como `BS2` no programa; o elétrico (p.73) liga o encoder traseiro como BS4."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Peça reconhecida no modelo 3D por leitura visual: no GLB motor, encoder e fins de curso estão fundidos no conjunto TZ08; a classe é deduzida pela posição das malhas. Hipótese, não confirmada no CAD."
+   }
+  },
+  {
+   "id": "BG1_BG2_FIM_CURSO_FRENTE",
+   "nome": "Fins de curso BG1/BG2 da direção (dianteira)",
+   "modulo": 0,
+   "classe3d": "fc",
+   "campos": [
+    {
+     "rotulo": "BG1 (SICK IME12-02BPSZC0K): direito dianteiro",
+     "valor": "#0600/01, p.115; WG50, XG46 → XG103:11-13, %I3.6; `Front.Steer.ExtraStroke.Right`",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de fins de curso (elétrico)"
+    },
+    {
+     "rotulo": "BG2: esquerdo dianteiro",
+     "valor": "#0600/01, p.115; WG51, XG47 → XG103:14-16, %I3.7; `Front.Steer.ExtraStroke.Left`",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de fins de curso (elétrico)"
+    },
+    {
+     "rotulo": "Associação de cada BG ao borne no PDF",
+     "valor": "lida pela posição das colunas; confere com a ordem dos endereços",
+     "status": "hipotese",
+     "origem": "matriz 07: associação BG ↔ borne é hipótese"
+    },
+    {
+     "rotulo": "Chegada no programa",
+     "valor": "`FC - Read Inputs`, `FC - Hardware Inputs`, `sys - Steer`",
+     "status": "confirmado",
+     "origem": "matriz 07"
+    },
+    {
+     "rotulo": "Borne confirmado na máquina",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    },
+    {
+     "rotulo": "Alarmes do programa original",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    }
+   ],
+   "divergencias": [
+    "Divergência 2: o comentário da cópia do PLC chama o BG1 de \"traseira\", mas o código o liga à frente. Valem o código e o elétrico."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Peça reconhecida no modelo 3D por leitura visual: no GLB motor, encoder e fins de curso estão fundidos no conjunto TZ08; a classe é deduzida pela posição das malhas. Hipótese, não confirmada no CAD. Os dois sensores não são distinguidos no 3D: a ficha lista o par."
+   }
+  },
+  {
+   "id": "BG3_BG4_FIM_CURSO_TRAS",
+   "nome": "Fins de curso BG3/BG4 da direção (traseira)",
+   "modulo": 1,
+   "classe3d": "fc",
+   "campos": [
+    {
+     "rotulo": "BG3: direito traseiro",
+     "valor": "#0600/02, p.115; WG52, XG48 → XG201:17-19, %I4.0; `Rear.Steer.ExtraStroke.Right`",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de fins de curso (elétrico)"
+    },
+    {
+     "rotulo": "BG4: esquerdo traseiro",
+     "valor": "#0600/02, p.115; WG53, XG49 → XG202:1-3, %I4.1; `Rear.Steer.ExtraStroke.Left`",
+     "status": "confirmado",
+     "origem": "matriz 07, tabela de fins de curso (elétrico)"
+    },
+    {
+     "rotulo": "Associação de cada BG ao borne no PDF",
+     "valor": "lida pela posição das colunas; confere com a ordem dos endereços",
+     "status": "hipotese",
+     "origem": "matriz 07: associação BG ↔ borne é hipótese"
+    },
+    {
+     "rotulo": "Chegada no programa",
+     "valor": "`FC - Read Inputs`, `FC - Hardware Inputs`, `sys - Steer`",
+     "status": "confirmado",
+     "origem": "matriz 07"
+    },
+    {
+     "rotulo": "Borne confirmado na máquina",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    },
+    {
+     "rotulo": "Alarmes do programa original",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    }
+   ],
+   "divergencias": [
+    "Divergência 2: o comentário do BG3 também diz \"traseira\" (a matriz cita BG1 e BG3); conferir qual dos dois está errado."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Peça reconhecida no modelo 3D por leitura visual: no GLB motor, encoder e fins de curso estão fundidos no conjunto TZ08; a classe é deduzida pela posição das malhas. Hipótese, não confirmada no CAD. Os dois sensores não são distinguidos no 3D: a ficha lista o par."
+   }
+  },
+  {
+   "id": "RODA_FRENTE",
+   "nome": "Roda de tração (módulo dianteiro, TL1)",
+   "modulo": 0,
+   "classe3d": "roda",
+   "campos": [
+    {
+     "rotulo": "Acionada por",
+     "valor": "TL1 (motor de tração)",
+     "status": "confirmado",
+     "origem": "matriz 07, funções 4q"
+    },
+    {
+     "rotulo": "Nó da roda no GLB",
+     "valor": "`ESA_Roda_Frente`",
+     "status": "confirmado",
+     "origem": "matriz 07, ligação com o 3D (nós `ESA_*` criados pelos scripts do ESA)"
+    },
+    {
+     "rotulo": "Malha do conjunto",
+     "valor": "`TZ08-D15S04-FS_1`",
+     "status": "confirmado",
+     "origem": "matriz 07, ligação com o 3D"
+    },
+    {
+     "rotulo": "Posição no chassi (GLB)",
+     "valor": "x = +735 mm",
+     "status": "confirmado",
+     "origem": "matriz 07, ligação com o 3D"
+    },
+    {
+     "rotulo": "Redução no DB `Parameters`",
+     "valor": "44,57 (fabricante: 27,48)",
+     "status": "confirmado",
+     "origem": "matriz 07, 4l; divergência a conferir na plaqueta (4r)"
+    },
+    {
+     "rotulo": "Diâmetro",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    },
+    {
+     "rotulo": "Material / fabricante da roda",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    },
+    {
+     "rotulo": "Alarmes do programa original",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    }
+   ],
+   "divergencias": [
+    "Reduções: DB 44,57 × fabricante 27,48; conferir na plaqueta (4r)."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Roda reconhecida pelo nó `ESA_Motor_Roda` do GLB (arco amarelo). A faixa escura é só marca visual do giro, não existe no CAD."
+   }
+  },
+  {
+   "id": "RODA_TRAS",
+   "nome": "Roda de tração (módulo traseiro, TL3)",
+   "modulo": 1,
+   "classe3d": "roda",
+   "campos": [
+    {
+     "rotulo": "Acionada por",
+     "valor": "TL3 (motor de tração)",
+     "status": "confirmado",
+     "origem": "matriz 07, funções 4q"
+    },
+    {
+     "rotulo": "Nó da roda no GLB",
+     "valor": "`ESA_Roda_Tras`",
+     "status": "confirmado",
+     "origem": "matriz 07, ligação com o 3D (nós `ESA_*` criados pelos scripts do ESA)"
+    },
+    {
+     "rotulo": "Malha do conjunto",
+     "valor": "`TZ08-D15S04-FS`",
+     "status": "confirmado",
+     "origem": "matriz 07, ligação com o 3D"
+    },
+    {
+     "rotulo": "Posição no chassi (GLB)",
+     "valor": "x = −735 mm",
+     "status": "confirmado",
+     "origem": "matriz 07, ligação com o 3D"
+    },
+    {
+     "rotulo": "Redução no DB `Parameters`",
+     "valor": "44,57 (fabricante: 27,48)",
+     "status": "confirmado",
+     "origem": "matriz 07, 4l; divergência a conferir na plaqueta (4r)"
+    },
+    {
+     "rotulo": "Diâmetro",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    },
+    {
+     "rotulo": "Material / fabricante da roda",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    },
+    {
+     "rotulo": "Alarmes do programa original",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "ausente da matriz 07"
+    }
+   ],
+   "divergencias": [
+    "Reduções: DB 44,57 × fabricante 27,48; conferir na plaqueta (4r)."
+   ],
+   "identificacao_3d": {
+    "status": "hipotese",
+    "texto": "Roda reconhecida pelo nó `ESA_Motor_Roda` do GLB (arco amarelo). A faixa escura é só marca visual do giro, não existe no CAD."
+   }
+  }
+ ]
+}

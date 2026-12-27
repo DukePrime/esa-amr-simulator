@@ -774,9 +774,34 @@ func _card_3d() -> Control:
 		borda.add_theme_stylebox_override("panel", Tema.caixa(Tema.CAMPO, Tema.LINHA, 8, 1))
 		borda.add_child(vpc)
 		f.add_child(borda)
+		w["vpc_" + qual] = vpc
+		var ficha := Ficha.new()
+		ficha.fechada.connect(func() -> void:
+			m.set_realce(qual, {})
+			if qual == "modulo" and w.has("etiq"):
+				(w["etiq"] as Control).visible = true)
+		vpc.add_child(ficha)
+		w["ficha_" + qual] = ficha
+		var press := {"pos": Vector2.ZERO, "arrasto": false}
 		vpc.gui_input.connect(func(ev: InputEvent) -> void:
 			if ev is InputEventMouseMotion and ((ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+				if (ev as InputEventMouseMotion).position.distance_to(press["pos"]) > 5.0:
+					press["arrasto"] = true
 				m.orbitar(qual, (ev as InputEventMouseMotion).relative)
+			elif ev is InputEventMouseMotion:
+				var h: Dictionary = m.pick(qual, (ev as InputEventMouseMotion).position)
+				if not (w["ficha_" + qual] as Ficha).visible:
+					m.set_realce(qual, h)
+				vpc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not h.is_empty() else Control.CURSOR_ARROW
+			elif ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				var mb := ev as InputEventMouseButton
+				if mb.pressed:
+					press["pos"] = mb.position
+					press["arrasto"] = false
+				elif not press["arrasto"]:
+					var h: Dictionary = m.pick(qual, mb.position)   # clique sem arrasto
+					if not h.is_empty():
+						abrir_ficha(qual, h["id"], h)
 			elif ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
 				var bi := (ev as InputEventMouseButton).button_index
 				if bi == MOUSE_BUTTON_WHEEL_UP:
@@ -817,6 +842,32 @@ func _card_3d() -> Control:
 	v.add_child(mm)
 	#v.add_child(_dica("Sem PLC, comande pelo quadro \"AMR com dois módulos\"; ligado ao PLC, pelo Painel de operação. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado."))
 	return _cardroot(v)
+
+# Abre a ficha do componente na vista 3D (qual = "chassi" ou "modulo"). Fechar volta a vista como estava.
+func abrir_ficha(qual: String, id: String, hit: Dictionary = {}) -> void:
+	m.call("_carregar_pick")
+	var c := Componentes.por_id(m.comp_db, id)
+	if c.is_empty():
+		return
+	var vpc := w["vpc_" + qual] as Control
+	var fi := w["ficha_" + qual] as Ficha
+	var tam := Vector2(minf(370.0, vpc.size.x - 20.0), clampf(vpc.size.y - 20.0, 220.0, 560.0))
+	fi.mostrar(c, m.comp_db, tam)
+	if qual == "modulo" and w.has("etiq"):
+		(w["etiq"] as Control).visible = false   # legendas do modulo saem enquanto a ficha esta aberta
+	fi.position = Vector2(vpc.size.x - tam.x - 10.0, 10.0)
+	if hit.is_empty():
+		hit = m.hit_por_id(qual, id)
+	if not hit.is_empty() and hit.has("no"):
+		m.set_realce(qual, hit)
+
+func fechar_fichas() -> void:
+	for qual in ["chassi", "modulo"]:
+		if w.has("ficha_" + qual):
+			(w["ficha_" + qual] as Ficha).visible = false
+			m.set_realce(qual, {})
+	if w.has("etiq"):
+		(w["etiq"] as Control).visible = true
 
 # ============================================================ Graficos, parametros, registro
 func hud_visivel(v: bool) -> void:

@@ -32,7 +32,7 @@ const classe = (x, y, z, sx, sy, sz) => {
   return "quadro";
 };
 const motor = j.nodes.find((n) => n.name === "ESA_Motor");
-const floats = [], entradas = [];
+const floats = [], entradas = [], caixas = {};
 function arestas(P, ang) { // P: Float32Array de triangulos soltos
   const cosLim = Math.cos((ang * Math.PI) / 180);
   const ed = new Map(), key = new Map();
@@ -79,6 +79,7 @@ for (const ci of motor.children) {
   for (const q of grupos.values()) {
     const ct = q.lo.map((v, c) => (v + q.hi[c]) / 2), sz = q.lo.map((v, c) => q.hi[c] - v);
     const cls = tipo === "Roda" ? "roda" : tipo === "Topo" ? "topo" : classe(ct[0], ct[1], ct[2], sz[0], sz[1], sz[2]);
+    if (["tracao", "direcao", "encoder", "fc", "roda"].includes(cls) && Math.max(sz[0], sz[1], sz[2]) >= 12 && Math.min(sz[0], sz[1], sz[2]) >= 4) (caixas[cls] || (caixas[cls] = [])).push([...q.lo, ...q.hi]); // volumes de selecao (mm, referencial do no)
     if (cls === "quadro") { // quadro com y>212 vira preto (gabarito)
       for (const t of q.t) { const yy = (P[I[t] * 3 + 1] + P[I[t + 1] * 3 + 1] + P[I[t + 2] * 3 + 1]) / 3; const kk = yy > 212 ? "preto" : "quadro"; (por[kk] || (por[kk] = [])).push(t); }
     } else { const L = por[cls] || (por[cls] = []); for (const t of q.t) L.push(t); }
@@ -104,5 +105,5 @@ let hub = null;
   hub = { c0, ro, szz: hi[2] - lo[2] }; }
 const roda = j.nodes[motor.children.find((c) => j.nodes[c].name === "ESA_Motor_Roda")];
 fs.writeFileSync(outBase + ".bin", Buffer.from(new Float32Array(floats).buffer));
-fs.writeFileSync(outBase + ".json", JSON.stringify({ entradas, roda_pos: roda.translation || [0, 0, 0], hub }));
+fs.writeFileSync(outBase + ".json", JSON.stringify({ entradas, roda_pos: roda.translation || [0, 0, 0], hub, caixas }));
 console.log("entradas:", entradas.map((e) => e.mesh + "/" + e.cls + " " + e.tri[1] / 9 + "tri " + e.edge[1] / 6 + "ar").join(" | "), "floats:", floats.length);

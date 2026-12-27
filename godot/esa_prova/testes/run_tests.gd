@@ -56,6 +56,33 @@ func tracao() -> VirtualDrive: return VirtualDrive.new(DriveConfig.make("tractio
 func direcao() -> VirtualDrive: return VirtualDrive.new(DriveConfig.make("steering"), 2)
 
 # ================= cia402 =================
+# ---- Fichas dos componentes e selecao por raio
+func t_componentes_json_valido() -> void:
+	var db := Componentes.carregar()
+	ok(not db.is_empty(), "dados/componentes.json carrega")
+	var vistos := {}
+	for c in db.get("componentes", []):
+		var id: String = c["id"]
+		ok(not vistos.has(id), "id unico: " + id)
+		vistos[id] = true
+		for campo in c["campos"]:
+			ok(Componentes.STATUS.has(campo["status"]), "status valido em " + id)
+			if campo["status"] == "nao_identificado":
+				ok(campo["valor"] == "não identificado", "ausente = não identificado em " + id)
+		ok(c.has("identificacao_3d") and c["identificacao_3d"]["status"] == "hipotese", "identificação 3D marcada como hipótese: " + id)
+	for cls in Componentes.IDS:
+		for mod in 2:
+			ok(not Componentes.por_id(db, Componentes.id_de(cls, mod)).is_empty(), "existe ficha de %s/%d" % [cls, mod])
+	ok(vistos.size() == 10, "10 componentes")
+
+func t_pick_raio_caixa() -> void:
+	var lo := Vector3(-1, -1, -1)
+	var hi := Vector3(1, 1, 1)
+	ok(is_equal_approx(Pick3D.raio_caixa(Vector3(0, 0, 5), Vector3(0, 0, -1), lo, hi), 4.0), "acerta de frente a 4")
+	ok(Pick3D.raio_caixa(Vector3(3, 0, 5), Vector3(0, 0, -1), lo, hi) < 0.0, "erra ao lado")
+	ok(Pick3D.raio_caixa(Vector3(0, 0, 5), Vector3(0, 0, 1), lo, hi) < 0.0, "erra se a caixa esta atras")
+	ok(Pick3D.raio_caixa(Vector3(0, 0, 0), Vector3(1, 0, 0), lo, hi) == 0.0, "origem dentro da caixa")
+
 func t_cia_decode_command() -> void:
 	eq(Cia402.decode_command(0x0006), "SHUTDOWN"); eq(Cia402.decode_command(0x0007), "SWITCH_ON")
 	eq(Cia402.decode_command(0x000f), "ENABLE_OPERATION"); eq(Cia402.decode_command(0x0002), "QUICK_STOP")

@@ -811,6 +811,130 @@ func _montar_modulo_simples() -> void:
 func _atualiza_cam(cam: Camera3D, yaw: float, pit: float, dist: float, alvo: Vector3) -> void:
 	cam.look_at_from_position(alvo + Vector3(cos(pit) * sin(yaw), sin(pit), cos(pit) * cos(yaw)) * dist, alvo, Vector3.UP)
 
+# ============================================================ Selecao de pecas (passar o mouse destaca, clicar abre a ficha)
+# Volumes de selecao vem de modulo_detalhe.json (caixas por classe, em mm, referencial do no do modulo/roda).
+# Identificacao da peca = leitura visual por posicao no CAD (hipotese), marcada na ficha.
+var pick_caixas: Dictionary = {}
+var comp_db: Dictionary = {}
+var realce := {"chassi": null, "modulo": null}
+
+func _carregar_pick() -> void:
+	if not pick_caixas.is_empty():
+		return
+	if comp_db.is_empty():
+		comp_db = Componentes.carregar()
+	if not FileAccess.file_exists("res://modulo_detalhe.json"):
+		return
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modulo_detalhe.json"))
+	var cx: Dictionary = man.get("caixas", {})
+	for cls in cx:
+		var l: Array = []
+		for b in cx[cls]:
+			l.append(AABB(Vector3(b[0], b[1], b[2]) - Vector3.ONE * 3.0, Vector3(b[3] - b[0], b[4] - b[1], b[5] - b[2]) + Vector3.ONE * 6.0))
+		pick_caixas[cls] = l
+
+func _alvos_pick(qual: String) -> Array:
+	var r: Array = []
+	if qual == "chassi":
+		for i in det_raizes.size():
+			r.append({"no": det_raizes[i]["root"], "roda": det_raizes[i]["roda"], "modulo": i})
+	elif motor_no != null:
+		r.append({"no": motor_no, "roda": motor_roda, "modulo": clampi(_indice_modulo(), 0, 1)})
+	return r
+
+# Devolve {classe, modulo, id, no, caixa} da peca sob o ponto (px do quadro 3D) ou {} se nada.
+func pick(qual: String, pos: Vector2) -> Dictionary:
+	_carregar_pick()
+	var cam := cam_c if qual == "chassi" else cam_m
+	if pick_caixas.is_empty() or cam == null or not cam.is_inside_tree():
+		return {}
+	if qual == "chassi" and not raiox:
+		return {}
+	var o := cam.project_ray_origin(pos)
+	var d := cam.project_ray_normal(pos)
+	var melhor := {}
+	var vmin := INF   # entre as caixas atingidas vale a de menor volume (a mais especifica)
+	for alvo in _alvos_pick(qual):
+		for cls in pick_caixas:
+			var no: Node3D = alvo["roda"] if cls == "roda" else alvo["no"]
+			if no == null or not no.is_inside_tree():
+				continue
+			var inv := no.global_transform.affine_inverse()
+			var ol: Vector3 = inv * o
+			var dl: Vector3 = inv.basis * d
+			for b in pick_caixas[cls]:
+				var t := Pick3D.raio_caixa(ol, dl, (b as AABB).position, (b as AABB).end)
+				if t >= 0.0 and (b as AABB).get_volume() < vmin:
+					vmin = (b as AABB).get_volume()
+					melhor = {"classe": cls, "modulo": alvo["modulo"], "id": Componentes.id_de(cls, alvo["modulo"]), "no": no, "caixa": b}
+	return melhor
+
+func set_realce(qual: String, hit: Dictionary) -> void:
+	var mi: MeshInstance3D = realce[qual]
+	if hit.is_empty():
+		if mi != null and mi.get_parent() != null:
+			mi.get_parent().remove_child(mi)
+		return
+	if mi == null:
+		mi = MeshInstance3D.new()
+		var vs := PackedVector3Array()
+		for a in [Vector3(-1, -1, -1), Vector3(1, -1, -1), Vector3(1, 1, -1), Vector3(-1, 1, -1), Vector3(-1, -1, 1), Vector3(1, -1, 1), Vector3(1, 1, 1), Vector3(-1, 1, 1)]:
+			vs.append(a * 0.5)
+		var arr := PackedVector3Array()
+		for e in [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]:
+			arr.append(vs[e[0]])
+			arr.append(vs[e[1]])
+		var ar := []
+		ar.resize(Mesh.ARRAY_MAX)
+		ar[Mesh.ARRAY_VERTEX] = arr
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, ar)
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.no_depth_test = true
+		mt.albedo_color = Color("#ffd24a")
+		am.surface_set_material(0, mt)
+		mi.mesh = am
+		realce[qual] = mi
+	var no: Node3D = hit["no"]
+	if mi.get_parent() != no:
+		if mi.get_parent() != null:
+			mi.get_parent().remove_child(mi)
+		no.add_child(mi)
+	var b: AABB = hit["caixa"]
+	mi.position = b.get_center()
+	mi.scale = b.size
+
+# Peca (maior caixa) de um componente por id, para abrir a ficha sem clique (captura/atalhos).
+func hit_por_id(qual: String, id: String) -> Dictionary:
+	_carregar_pick()
+	for alvo in _alvos_pick(qual):
+		for cls in pick_caixas:
+			if Componentes.id_de(cls, alvo["modulo"]) != id:
+				continue
+			var maior: AABB = pick_caixas[cls][0]
+			for b in pick_caixas[cls]:
+				if (b as AABB).get_volume() > maior.get_volume():
+					maior = b
+			return {"classe": cls, "modulo": alvo["modulo"], "id": id, "no": alvo["roda"] if cls == "roda" else alvo["no"], "caixa": maior}
+	return {}
+
+# Autoteste (captura): aponta para o centro da maior caixa de cada classe e confere o que o clique acerta.
+func _autoteste_pick() -> void:
+	_carregar_pick()
+	for qual in ["chassi", "modulo"]:
+		var cam := cam_c if qual == "chassi" else cam_m
+		for alvo in _alvos_pick(qual):
+			for cls in pick_caixas:
+				var no: Node3D = alvo["roda"] if cls == "roda" else alvo["no"]
+				var maior: AABB = pick_caixas[cls][0]
+				for b in pick_caixas[cls]:
+					if (b as AABB).get_volume() > maior.get_volume():
+						maior = b
+				var p := cam.unproject_position(no.global_transform * maior.get_center())
+				var h := pick(qual, p)
+				print("PICK %s modulo %d alvo %s -> %s" % [qual, alvo["modulo"], cls, (str(h["classe"]) + " " + str(h["id"])) if not h.is_empty() else "nada"])
+
 func orbitar(qual: String, rel: Vector2) -> void:
 	if captura:
 		return
@@ -1197,7 +1321,18 @@ func _rotina_captura(dt: float) -> void:
 		cap_passo = 12
 		_salvar_tela("pagina_4.png")
 	elif cap_passo == 12 and t_cap > 23.0:
+		cap_passo = 20
+		_autoteste_pick()
+		pagina.call("rolar", 1400)
+		pagina.call("abrir_ficha", "chassi", "TL1_MOTOR_TRACAO")
+		pagina.call("abrir_ficha", "modulo", "TL2_MOTOR_DIRECAO")
+	elif cap_passo == 20 and t_cap > 25.0:
+		cap_passo = 21
+		print("REALCE chassi=%s modulo=%s" % [realce["chassi"] != null and (realce["chassi"] as Node).get_parent() != null, realce["modulo"] != null and (realce["modulo"] as Node).get_parent() != null])
+		_salvar_tela("pagina_ficha.png")
+	elif cap_passo == 21 and t_cap > 26.0:
 		cap_passo = 13
+		pagina.call("fechar_fichas")
 		_png_chassi()
 	elif cap_passo == 14:
 		get_tree().quit()
