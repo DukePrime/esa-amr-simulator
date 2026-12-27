@@ -18,3 +18,11 @@ Só no PC; nada baixado. Backup antes: `04_Automacao/Backups_TIA/Teste_CM_CAN_an
    - `FB - Battery`: tipo `LSimoveC_typeInterfaceMC` (biblioteca SIMOVE) ausente.
    - `sys - Alarms`: DBs globais `Alarms - NEW`, `System`, `Null`, `DB - Main`, `Generals`, `Alarms` ausentes.
 4. **Decisão pendente do usuário:** como resolver (importar mais dependências do original, ou usar só o decodificador do BMS com um alarme mínimo). A lógica original não foi alterada.
+
+### Dependências importadas (27/12/2026, só PC, sem baixar)
+
+Seguindo o padrão do projeto (reaproveitar os blocos do original, inclusive LSimoveC), importei no PLC_2 só o que faltava, sem substituir nada existente: tipo `LSimoveC_typeInterfaceMC` e `...MCToCC`, UDTs de navegação/PGV/sistema/alarme, DBs `Alarms`, `Alarms - NEW`, `Generals`, `System`, `Null`. **`FB - Battery`, `sys - Selettra BMS` e `Conversion` compilam.**
+
+**Restam 9 erros, parados de propósito:**
+- `sys - Alarms` lê `"DB - Main".Generals.statAlarms.Aux...`. `DB - Main` é o DB de instância de `FB - Main`, o programa principal inteiro (inclui `FB - Lift`). Importá-lo traria o programa principal e poderia alterar o que já funciona nos drives do Teste. Não importado.
+- `udtNavigation - Route` precisa da constante PLC `RouteIP - NR` (= 5, tabela "Defaul tag table" do original) e do UDT `udtnavigation - Route - IP`; sem isso `udtAnsHost - MNG` e o DB `Null` não compilam.
