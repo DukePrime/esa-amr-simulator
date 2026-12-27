@@ -186,3 +186,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 27/12/2026 | Vista 3D de Energia testada no PC (carrega sem erro, botões funcionam, 66/66 testes); falta a conferência do usuário na tela | Commit e982f81; capturas em `00_Gestao/Imagens` (fora do git) | Em revisão |
 | 27/12/2026 | Aba Segurança ganhou a mesma vista 3D (2 emergências, 2 scanners, caixa seletora); qual é FN1/FN2 e FQ1/FQ2 não identificado | Commit f613ca5; `dados/seguranca_posicoes.json` (fora do git) | Em revisão |
 | 27/12/2026 | Aba Energia: efeito de fluxo de energia na vista 3D (pedido do usuário); código escrito, falta testar no PC | `interface/fluxo_energia.gd`; `docs/instrucoes/18-energia-3d.md` | Em revisão |
+| 27/12/2026 | Fluxo de energia testado no PC: importação sem erro, 66/66 testes, fluxo apaga e volta ao abrir QB1, FC3 e FC4; falta a conferência do usuário | Capturas `energia_3d_fluxo_*.png` em `00_Gestao/Imagens` (fora do git) | Em revisão |
