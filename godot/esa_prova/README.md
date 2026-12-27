@@ -27,3 +27,12 @@ node ferramentas/fixglb.js ../../ui/modelo/amr-leve.glb amr-leve.glb
 
 (a partir de `godot/esa_prova`). Depois abra o projeto no Godot 4.8; ele importa o `.glb` sozinho.
 `ABRIR-godot.bat` usa `..\..\Ferramentas\Godot\...` e só serve na estrutura de pastas do PC do projeto; no clone do Git abra o Godot manualmente com `--path godot/esa_prova`.
+
+## Interface igual a da página web (stage 2)
+
+`main.tscn` abre uma janela 1600x1000 com a mesma interface de `ui/index.html` (cabeçalho, ligação com o PLC,
+resposta do drive, comando do PLC, painel de operação, falhas, AMR com dois módulos, vista 3D, gráficos,
+parâmetros e registro de eventos), em `interface/` (`pagina.gd`, `tema.gd`, `vista2d.gd`, `grafico.gd`).
+A vista de cima usa `amr_topo.webp` (não vai ao git); gere-a com:
+`node ferramentas/extrai_topo.js ../../ui/amr-topo.js amr_topo.webp`.
+Capturas de tela para comparar: `godot --path . -- --captura --saida=<pasta>`.
