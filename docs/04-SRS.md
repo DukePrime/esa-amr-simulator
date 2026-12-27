@@ -117,7 +117,7 @@ O aluno usa o **TIA Portal e o PLCSIM do próprio computador**, com licença pr�
 | PR-2 | O aluno tem **PLCSIM Advanced**, a ponte principal do ESA com o PLC | **[E] no PC do usuário:** a ponte roda com o **PLCSIM Advanced V8.0 Upd1** (instância `AMR_Test` em RUN, 25 e 26/12/2026; ver `MARCOS.md` M4c). **[A] para o aluno:** a licença do aluno segue sem confirmação |
 | PR-3 | O módulo CM CAN funciona no PLCSIM | **[E] parcial (25/12/2026):** no PLCSIM V20 comum, os bytes de comando e status do módulo passam nos dois sentidos, mas a **rede CANopen não é simulada** (ver R-01 e `KF002_erro_compilacao.md`) |
 | PR-4 | Direitos sobre o código do SL250905 | **[D]** o usuário declara autorização incondicional; **não há documento** no repositório. Registrar a fonte antes de distribuir |
-| PR-5 | Tecnologia de implementação | **[A]** Unity/C#, OPC UA e SQLite são *candidatas*, não decididas (CLAUDE.md) |
+| PR-5 | Tecnologia de implementação | **[D] motor 3D: Godot** (usuário, 26/12/2026: "vou escolher o Godot"; comparou three.js, Godot e Unity). **[A]** linguagem dentro do Godot (GDScript ou C#), OPC UA e SQLite seguem candidatos |
 
 ---
 
@@ -257,7 +257,7 @@ Cobrem o AMR completo desde o início **[D]** e seguem o princípio do RoadMap 7
 | RA-03 | **Adaptador de PLC** substituível (PLCSIM Advanced hoje; outro amanhã) | Trocar o adaptador não altera o núcleo |
 | RA-04 | **Camada CAN** com nós virtuais independentes do transporte (CM CAN real ou simulação externa), por causa de RF-CAN-04 **[A]** | Mesmo nó virtual funciona nas duas estratégias |
 | RA-05 | Entidade de componente única (RF-DAD-01) como base de todas as camadas | Nenhum dado de componente duplicado entre módulos |
-| RA-06 | Tecnologia **não fixada** (Unity/C#, OPC UA, SQLite candidatas) **[A]** | Decisão registrada como ADR após protótipo e teste de desempenho |
+| RA-06 | Motor 3D **Godot [D]**; linguagem, OPC UA e SQLite **não fixados [A]** | Decisão registrada como ADR após protótipo e teste de desempenho do GLB no Godot |
 
 ---
 
@@ -272,7 +272,7 @@ Cobrem o AMR completo desde o início **[D]** e seguem o princípio do RoadMap 7
 | RNF-05 | Observabilidade | Logs de evento, erro e estado, com carimbo de tempo da simulação | mestre RNF-09 |
 | RNF-06 | Modularidade e extensibilidade | Novo dispositivo sem reescrever o núcleo | mestre RNF-01/02 |
 | RNF-07 | Idioma | Interface e documentação em português (Brasil); inglês pode vir depois **[P]** | CLAUDE.md |
-| RNF-08 | Plataforma | **Windows**, no computador do aluno **[P]**; desktop ou web **ainda não decidido [A]** (pendência 10) | `01-inventario.md` |
+| RNF-08 | Plataforma | **Windows**, no computador do aluno **[P]**. Com o Godot, desktop é o caminho natural, mas o usuário **não disse expressamente** desktop ou web **[A]** (pendência 10; dúvida 6 da §2.4.1) | `01-inventario.md` |
 | RNF-09 | Segurança digital | Ponte com PLC apenas local e **nunca** ligada a máquina em produção | mestre RNF-08 e seção 16 |
 | RNF-10 | Dados de cliente | Nenhum arquivo do cliente (Mercedes/Dürr) no repositório; GLB e PDF só no armazenamento do projeto | `01-inventario.md` §5 |
 | RNF-11 | Manutenibilidade | Código, dados e documentos versionados; cronologia e marcos atualizados a cada etapa | CLAUDE.md |
