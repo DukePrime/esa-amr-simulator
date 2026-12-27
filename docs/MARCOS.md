@@ -43,3 +43,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **27/12/2026 (Energia, PLC):** levantadas as tags e blocos de energia da cópia do projeto (bateria por CAN transparente, disjuntores FC, contator de carga, hibernação). Em revisão; falta ler a conversão do BMS e fechar nomes de QA7 e do disjuntor eletrônico (`docs/08-dados-energia-plc.md`).
 
 **27/12/2026 (Godot, aba Energia):** aba "Energia" simulada ao lado do Drive virtual (árvore, diagrama unifilar, ficha, o que o PLC lê, 24 V, bateria simulada, exercício de defeito). Em revisão; sem PLC. Falta conferir QA4 (comando), escala do BMS e retornos FC6 a FC14 (`docs/instrucoes/14-aba-energia-no-godot.md`).
+
+**27/12/2026 (Godot, aba Segurança):** aba simulada com emergência, scanners, bypass SF6, F-DI/F-DQ e STO de TL1 a TL8, só didática (não valida segurança); regras de ensino marcadas como hipótese. Em revisão; divergências em `docs/09-matriz-seguranca.md`. O cabeçalho agora mostra o nome da aba ativa.

@@ -83,6 +83,7 @@ var pagina: Control
 # --- testes ---
 var pasta_saida := ""
 var captura := false
+var cap_aba := 0
 var com_raiox := false
 var diag := ""
 var io_rtt := 0
@@ -1351,7 +1352,35 @@ func _rotina_captura(dt: float) -> void:
 		cap_passo = 33
 		_salvar_tela("energia_2.png")
 	elif cap_passo == 33 and t_cap > 4.0:
-		get_tree().quit()
+		cap_passo = 34
+		t_cap = 0.0
+		cap_aba = 0
+	elif cap_passo == 34 and t_cap > 1.0:
+		var ks: Array = pagina.paginas.keys()
+		if cap_aba >= ks.size():
+			get_tree().quit()
+			return
+		var k: String = ks[cap_aba]
+		pagina.call("mostrar_aba", k)
+		cap_passo = 35
+		t_cap = 0.0
+	elif cap_passo == 35 and t_cap > 0.8:
+		var k2: String = pagina.paginas.keys()[cap_aba]
+		_salvar_tela("aba_%s_1.png" % k2)
+		cap_passo = 36
+		t_cap = 0.0
+	elif cap_passo == 36 and t_cap > 0.8:
+		var pg: PaginaSistema = pagina.paginas.values()[cap_aba]
+		pg.sim.iniciar_aula(0)
+		pg.sel = pg.sim.comps()[3]['tag']
+		pg.atualizar()
+		cap_passo = 37
+		t_cap = 0.0
+	elif cap_passo == 37 and t_cap > 0.8:
+		_salvar_tela("aba_%s_2.png" % pagina.paginas.keys()[cap_aba])
+		cap_aba += 1
+		cap_passo = 34
+		t_cap = 0.0
 
 func _rotina_ponte(dt: float) -> void:
 	if not ligado and ap_passo == 0:

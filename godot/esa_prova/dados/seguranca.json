@@ -1,0 +1,1692 @@
+{
+ "versao": 1,
+ "estado": "Em revisão",
+ "fonte": "docs/09-matriz-seguranca.md (esquema E250905 e tabelas da cópia do PLC, só leitura)",
+ "aviso": "DIDÁTICO: o ESA não certifica PL/SIL e não valida função de segurança. Aba SIMULADA, sem PLC e sem escrita no PLC.",
+ "aviso_topo": "Regras de ensino (hipótese): a lógica real está em blocos F_LAD, que não foram lidos. Aqui: qualquer emergência ou falha F remove o STO de todos os drives; área do scanner invadida remove o STO de TL1 a TL4, salvo bypass SF6. Não use para validar segurança.",
+ "dica": "Acione uma emergência ou invada a área do scanner na ficha e veja o STO dos drives e o que o PLC comanda.",
+ "titulo_le": "O que o PLC lê (F-DI, 1 = contato fechado, simulado)",
+ "titulo_comanda": "O que o PLC comanda (F-DQ, STO, simulado)",
+ "quadro": [
+  900,
+  520
+ ],
+ "componentes": [
+  {
+   "id": "SEG_FN1_EMERGENCIA",
+   "tag": "FN1",
+   "nome": "Botão de emergência FN1",
+   "grupo": "Entradas de segurança",
+   "x": 30,
+   "y": 30,
+   "rotulos": {
+    "ok": "liberado",
+    "trip": "ACIONADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Liberar"
+    ],
+    [
+     "trip",
+     "Acionar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "parada de emergência do AMR",
+     "status": "confirmado",
+     "origem": "tags FN1/FN2 da cópia; esquema pág. 84"
+    },
+    {
+     "rotulo": "Canal 1",
+     "valor": "%I5000.0",
+     "status": "confirmado",
+     "origem": "esquema pág. 84; tabela de tags da cópia"
+    },
+    {
+     "rotulo": "Canal 2",
+     "valor": "%I5000.4",
+     "status": "confirmado",
+     "origem": "esquema pág. 84; tabela de tags da cópia"
+    },
+    {
+     "rotulo": "Local no AMR",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "os blocos citam FRONT LEFT, REAR RIGHT, TABLE LEFT e TABLE RIGHT; só FN1 e FN2 aparecem no F-DI (a conferir)"
+    },
+    {
+     "rotulo": "Modelo",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "lista de peças não associada com segurança"
+    }
+   ]
+  },
+  {
+   "id": "SEG_FN2_EMERGENCIA",
+   "tag": "FN2",
+   "nome": "Botão de emergência FN2",
+   "grupo": "Entradas de segurança",
+   "x": 30,
+   "y": 100,
+   "rotulos": {
+    "ok": "liberado",
+    "trip": "ACIONADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Liberar"
+    ],
+    [
+     "trip",
+     "Acionar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "parada de emergência do AMR",
+     "status": "confirmado",
+     "origem": "tags FN1/FN2 da cópia; esquema pág. 84"
+    },
+    {
+     "rotulo": "Canal 1",
+     "valor": "%I5000.1",
+     "status": "confirmado",
+     "origem": "esquema pág. 84; tabela de tags da cópia"
+    },
+    {
+     "rotulo": "Canal 2",
+     "valor": "%I5000.5",
+     "status": "confirmado",
+     "origem": "esquema pág. 84; tabela de tags da cópia"
+    },
+    {
+     "rotulo": "Local no AMR",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "os blocos citam FRONT LEFT, REAR RIGHT, TABLE LEFT e TABLE RIGHT; só FN1 e FN2 aparecem no F-DI (a conferir)"
+    },
+    {
+     "rotulo": "Modelo",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "lista de peças não associada com segurança"
+    }
+   ]
+  },
+  {
+   "id": "SEG_SF6_BYPASS_SCANNER",
+   "tag": "SF6",
+   "nome": "Seletora SF6 (bypass do scanner)",
+   "grupo": "Entradas de segurança",
+   "x": 30,
+   "y": 170,
+   "rotulos": {
+    "ok": "sem bypass",
+    "open": "BYPASS"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Sem bypass"
+    ],
+    [
+     "open",
+     "Bypass"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "seletora de bypass do scanner, dois canais",
+     "status": "confirmado",
+     "origem": "tags SF6CH1/SF6CH2"
+    },
+    {
+     "rotulo": "Canal 1",
+     "valor": "%I5000.2",
+     "status": "confirmado",
+     "origem": "esquema pág. 84; tabela de tags da cópia"
+    },
+    {
+     "rotulo": "Canal 2",
+     "valor": "%I5000.6",
+     "status": "confirmado",
+     "origem": "esquema pág. 84; tabela de tags da cópia"
+    },
+    {
+     "rotulo": "Regra de bypass (o que libera, por quanto tempo)",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "lógica F_LAD não lida"
+    }
+   ]
+  },
+  {
+   "id": "SEG_FQ1_SCANNER",
+   "tag": "FQ1",
+   "nome": "Scanner de segurança FQ1",
+   "grupo": "Entradas de segurança",
+   "x": 30,
+   "y": 240,
+   "rotulos": {
+    "ok": "área livre",
+    "trip": "INVADIDA"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Liberar área"
+    ],
+    [
+     "trip",
+     "Invadir área"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "scanner a laser de proteção de área, via PROFINET",
+     "status": "confirmado",
+     "origem": "tags -80FQ1/-80FQ2 da cópia (tipo udtSFT - Laser)"
+    },
+    {
+     "rotulo": "Entradas / saídas",
+     "valor": "%I100.0 / %Q100.0 (UDT, sem bits individuais lidos aqui)",
+     "status": "confirmado",
+     "origem": "tabelas Profinet da cópia"
+    },
+    {
+     "rotulo": "Modelo",
+     "valor": "SICK microScan3 (hipótese)",
+     "status": "hipotese",
+     "origem": "árvore da cópia tem GSD MICROSCAN3 (2 instâncias) e a lista de peças tem a referência SICK MICS3-CBAZ90PZ1P01; ligação a FQ1/FQ2 a confirmar"
+    },
+    {
+     "rotulo": "Zonas e campos configurados",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "configuração do scanner não lida"
+    }
+   ]
+  },
+  {
+   "id": "SEG_FQ2_SCANNER",
+   "tag": "FQ2",
+   "nome": "Scanner de segurança FQ2",
+   "grupo": "Entradas de segurança",
+   "x": 30,
+   "y": 310,
+   "rotulos": {
+    "ok": "área livre",
+    "trip": "INVADIDA"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Liberar área"
+    ],
+    [
+     "trip",
+     "Invadir área"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "scanner a laser de proteção de área, via PROFINET",
+     "status": "confirmado",
+     "origem": "tags -80FQ1/-80FQ2 da cópia (tipo udtSFT - Laser)"
+    },
+    {
+     "rotulo": "Entradas / saídas",
+     "valor": "%I120.0 / %Q120.0 (UDT, sem bits individuais lidos aqui)",
+     "status": "confirmado",
+     "origem": "tabelas Profinet da cópia"
+    },
+    {
+     "rotulo": "Modelo",
+     "valor": "SICK microScan3 (hipótese)",
+     "status": "hipotese",
+     "origem": "árvore da cópia tem GSD MICROSCAN3 (2 instâncias) e a lista de peças tem a referência SICK MICS3-CBAZ90PZ1P01; ligação a FQ1/FQ2 a confirmar"
+    },
+    {
+     "rotulo": "Zonas e campos configurados",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "configuração do scanner não lida"
+    }
+   ]
+  },
+  {
+   "id": "SEG_KF010_F_DI",
+   "tag": "KF010",
+   "nome": "Módulo F-DI -KF001.10",
+   "grupo": "Processamento F",
+   "x": 250,
+   "y": 170,
+   "w": 120,
+   "rotulos": {
+    "ok": "ok",
+    "trip": "falha"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "entradas digitais de segurança (FAIL - DIGITAL INPUT)",
+     "status": "confirmado",
+     "origem": "esquema pág. 84"
+    },
+    {
+     "rotulo": "Referência Siemens",
+     "valor": "6ES7136-6BA01-0CA0 com base 6ES7193-6BP00-0DA0",
+     "status": "confirmado",
+     "origem": "esquema pág. 84"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I5000.0 a %I5000.6",
+     "status": "confirmado",
+     "origem": "tabela de tags"
+    },
+    {
+     "rotulo": "Diagnóstico",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "não lido"
+    }
+   ]
+  },
+  {
+   "id": "SEG_SFT_PROGRAMA_F",
+   "tag": "SFT",
+   "nome": "Programa de segurança (blocos F)",
+   "grupo": "Processamento F",
+   "x": 420,
+   "y": 170,
+   "w": 120,
+   "rotulos": {
+    "ok": "ok",
+    "trip": "falha F"
+   },
+   "campos": [
+    {
+     "rotulo": "Blocos (só nomes)",
+     "valor": "FB - SFT - Main, SFT - Emergency, SFT - Generals, SFT - PLS, SFT - Wheels, SFT - Lift, SFT - SafetyTAG, FB - SFT - DoubleQAContactors",
+     "status": "confirmado",
+     "origem": "árvore de blocos da cópia"
+    },
+    {
+     "rotulo": "Etapas citadas nos blocos",
+     "valor": "reconhecimento global, reintegração, modo automático, STO 1 e 2 de tração e de direção com feedback, SLS",
+     "status": "confirmado",
+     "origem": "títulos das redes dos blocos"
+    },
+    {
+     "rotulo": "Lógica interna",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "blocos F_LAD: lógica não decodificada e não copiada"
+    },
+    {
+     "rotulo": "Reset de emergência",
+     "valor": "botão SF1 em %I0.6 (lâmpada %Q0.4); reset de falha SF2 em %I0.7",
+     "status": "confirmado",
+     "origem": "tabelas de tags e esquema pág. 85"
+    }
+   ]
+  },
+  {
+   "id": "SEG_KF020_F_DQ",
+   "tag": "KF020",
+   "nome": "Módulo F-DQ -KF001.20",
+   "grupo": "Processamento F",
+   "x": 590,
+   "y": 170,
+   "w": 120,
+   "rotulos": {
+    "ok": "ok",
+    "trip": "falha"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "saídas de segurança que comandam o STO dos drives (FAIL - DIGITAL OUTPUT)",
+     "status": "confirmado",
+     "origem": "esquema pág. 84"
+    },
+    {
+     "rotulo": "Referência Siemens",
+     "valor": "6ES7136-6DC00-0CA0 com base 6ES7193-6BP00-0BA0",
+     "status": "confirmado",
+     "origem": "esquema pág. 84"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%Q5010.0 a %Q5010.7 e %Q5020.0 a %Q5020.7",
+     "status": "confirmado",
+     "origem": "tabela de tags"
+    }
+   ]
+  },
+  {
+   "id": "SEG_STO_TL1",
+   "tag": "STO_TL1",
+   "nome": "STO do drive TL1",
+   "grupo": "Saídas STO",
+   "x": 770,
+   "y": 15,
+   "w": 110,
+   "h": 46,
+   "sem_traco": true,
+   "derivado": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ],
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "STO do drive de tração dianteira",
+     "status": "confirmado",
+     "origem": "matriz 07"
+    },
+    {
+     "rotulo": "Canais",
+     "valor": "CH1 %Q5010.0 e CH2 %Q5010.1",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs da cópia"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "habilitado se FN1, FN2, F-DI, programa F e F-DQ estão ok e (FQ1 e FQ2 livres ou bypass SF6)",
+     "status": "decisao",
+     "origem": "regra de ensino do ESA, não é a lógica real (F_LAD não lida)"
+    },
+    {
+     "rotulo": "Retorno do STO",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "retornos em %I3.2 a %I3.5 e %I6.0 a %I6.3: associação a cada TL não confirmada"
+    }
+   ]
+  },
+  {
+   "id": "SEG_STO_TL2",
+   "tag": "STO_TL2",
+   "nome": "STO do drive TL2",
+   "grupo": "Saídas STO",
+   "x": 770,
+   "y": 77,
+   "w": 110,
+   "h": 46,
+   "sem_traco": true,
+   "derivado": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ],
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "STO do drive de direção dianteira",
+     "status": "confirmado",
+     "origem": "matriz 07"
+    },
+    {
+     "rotulo": "Canais",
+     "valor": "CH1 %Q5010.2 e CH2 %Q5010.3",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs da cópia"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "habilitado se FN1, FN2, F-DI, programa F e F-DQ estão ok e (FQ1 e FQ2 livres ou bypass SF6)",
+     "status": "decisao",
+     "origem": "regra de ensino do ESA, não é a lógica real (F_LAD não lida)"
+    },
+    {
+     "rotulo": "Retorno do STO",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "retornos em %I3.2 a %I3.5 e %I6.0 a %I6.3: associação a cada TL não confirmada"
+    }
+   ]
+  },
+  {
+   "id": "SEG_STO_TL3",
+   "tag": "STO_TL3",
+   "nome": "STO do drive TL3",
+   "grupo": "Saídas STO",
+   "x": 770,
+   "y": 139,
+   "w": 110,
+   "h": 46,
+   "sem_traco": true,
+   "derivado": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ],
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "STO do drive de tração traseira",
+     "status": "confirmado",
+     "origem": "matriz 07"
+    },
+    {
+     "rotulo": "Canais",
+     "valor": "CH1 %Q5010.4 e CH2 %Q5010.5",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs da cópia"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "habilitado se FN1, FN2, F-DI, programa F e F-DQ estão ok e (FQ1 e FQ2 livres ou bypass SF6)",
+     "status": "decisao",
+     "origem": "regra de ensino do ESA, não é a lógica real (F_LAD não lida)"
+    },
+    {
+     "rotulo": "Retorno do STO",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "retornos em %I3.2 a %I3.5 e %I6.0 a %I6.3: associação a cada TL não confirmada"
+    }
+   ]
+  },
+  {
+   "id": "SEG_STO_TL4",
+   "tag": "STO_TL4",
+   "nome": "STO do drive TL4",
+   "grupo": "Saídas STO",
+   "x": 770,
+   "y": 201,
+   "w": 110,
+   "h": 46,
+   "sem_traco": true,
+   "derivado": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ],
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "STO do drive de direção traseira",
+     "status": "confirmado",
+     "origem": "matriz 07"
+    },
+    {
+     "rotulo": "Canais",
+     "valor": "CH1 %Q5010.6 e CH2 %Q5010.7",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs da cópia"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "habilitado se FN1, FN2, F-DI, programa F e F-DQ estão ok e (FQ1 e FQ2 livres ou bypass SF6)",
+     "status": "decisao",
+     "origem": "regra de ensino do ESA, não é a lógica real (F_LAD não lida)"
+    },
+    {
+     "rotulo": "Retorno do STO",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "retornos em %I3.2 a %I3.5 e %I6.0 a %I6.3: associação a cada TL não confirmada"
+    }
+   ]
+  },
+  {
+   "id": "SEG_STO_TL5",
+   "tag": "STO_TL5",
+   "nome": "STO do drive TL5",
+   "grupo": "Saídas STO",
+   "x": 770,
+   "y": 263,
+   "w": 110,
+   "h": 46,
+   "sem_traco": true,
+   "derivado": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ],
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "STO do drive TL5 (função a conferir)",
+     "status": "hipotese",
+     "origem": "tag diz tração; esquema pág. 49 liga TL5 a MA3 (elevação); divergência a conferir"
+    },
+    {
+     "rotulo": "Canais",
+     "valor": "CH1 %Q5020.0 e CH2 %Q5020.1",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs da cópia"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "habilitado se FN1, FN2, F-DI, programa F e F-DQ estão ok (sem scanner)",
+     "status": "decisao",
+     "origem": "regra de ensino do ESA, não é a lógica real (F_LAD não lida)"
+    },
+    {
+     "rotulo": "Retorno do STO",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "retornos em %I3.2 a %I3.5 e %I6.0 a %I6.3: associação a cada TL não confirmada"
+    }
+   ]
+  },
+  {
+   "id": "SEG_STO_TL6",
+   "tag": "STO_TL6",
+   "nome": "STO do drive TL6",
+   "grupo": "Saídas STO",
+   "x": 770,
+   "y": 325,
+   "w": 110,
+   "h": 46,
+   "sem_traco": true,
+   "derivado": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ],
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "STO do drive TL6 (função a conferir)",
+     "status": "hipotese",
+     "origem": "tag diz tração; esquema pág. 49 liga TL5 a MA3 (elevação); divergência a conferir"
+    },
+    {
+     "rotulo": "Canais",
+     "valor": "CH1 %Q5020.2 e CH2 %Q5020.3",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs da cópia"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "habilitado se FN1, FN2, F-DI, programa F e F-DQ estão ok (sem scanner)",
+     "status": "decisao",
+     "origem": "regra de ensino do ESA, não é a lógica real (F_LAD não lida)"
+    },
+    {
+     "rotulo": "Retorno do STO",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "retornos em %I3.2 a %I3.5 e %I6.0 a %I6.3: associação a cada TL não confirmada"
+    }
+   ]
+  },
+  {
+   "id": "SEG_STO_TL7",
+   "tag": "STO_TL7",
+   "nome": "STO do drive TL7",
+   "grupo": "Saídas STO",
+   "x": 770,
+   "y": 387,
+   "w": 110,
+   "h": 46,
+   "sem_traco": true,
+   "derivado": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ],
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "STO do drive TL7 (função a conferir)",
+     "status": "hipotese",
+     "origem": "tag diz tração; esquema pág. 49 liga TL5 a MA3 (elevação); divergência a conferir"
+    },
+    {
+     "rotulo": "Canais",
+     "valor": "CH1 %Q5020.4 e CH2 %Q5020.5",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs da cópia"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "habilitado se FN1, FN2, F-DI, programa F e F-DQ estão ok (sem scanner)",
+     "status": "decisao",
+     "origem": "regra de ensino do ESA, não é a lógica real (F_LAD não lida)"
+    },
+    {
+     "rotulo": "Retorno do STO",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "retornos em %I3.2 a %I3.5 e %I6.0 a %I6.3: associação a cada TL não confirmada"
+    }
+   ]
+  },
+  {
+   "id": "SEG_STO_TL8",
+   "tag": "STO_TL8",
+   "nome": "STO do drive TL8",
+   "grupo": "Saídas STO",
+   "x": 770,
+   "y": 449,
+   "w": 110,
+   "h": 46,
+   "sem_traco": true,
+   "derivado": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ],
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "STO do drive TL8 (função a conferir)",
+     "status": "hipotese",
+     "origem": "tag diz tração; esquema pág. 49 liga TL5 a MA3 (elevação); divergência a conferir"
+    },
+    {
+     "rotulo": "Canais",
+     "valor": "CH1 %Q5020.6 e CH2 %Q5020.7",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs da cópia"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "habilitado se FN1, FN2, F-DI, programa F e F-DQ estão ok (sem scanner)",
+     "status": "decisao",
+     "origem": "regra de ensino do ESA, não é a lógica real (F_LAD não lida)"
+    },
+    {
+     "rotulo": "Retorno do STO",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "retornos em %I3.2 a %I3.5 e %I6.0 a %I6.3: associação a cada TL não confirmada"
+    }
+   ]
+  }
+ ],
+ "fios": [
+  {
+   "p": [
+    [
+     140,
+     55
+    ],
+    [
+     200,
+     55
+    ],
+    [
+     200,
+     195
+    ],
+    [
+     250,
+     195
+    ]
+   ],
+   "quando": [
+    "FN1"
+   ]
+  },
+  {
+   "p": [
+    [
+     140,
+     125
+    ],
+    [
+     190,
+     125
+    ],
+    [
+     190,
+     205
+    ],
+    [
+     250,
+     205
+    ]
+   ],
+   "quando": [
+    "FN2"
+   ]
+  },
+  {
+   "p": [
+    [
+     140,
+     195
+    ],
+    [
+     180,
+     195
+    ],
+    [
+     180,
+     215
+    ],
+    [
+     250,
+     215
+    ]
+   ],
+   "quando": [
+    "SF6"
+   ]
+  },
+  {
+   "p": [
+    [
+     140,
+     265
+    ],
+    [
+     170,
+     265
+    ],
+    [
+     170,
+     225
+    ],
+    [
+     250,
+     225
+    ]
+   ],
+   "quando": [
+    "FQ1"
+   ]
+  },
+  {
+   "p": [
+    [
+     140,
+     335
+    ],
+    [
+     160,
+     335
+    ],
+    [
+     160,
+     230
+    ],
+    [
+     250,
+     230
+    ]
+   ],
+   "quando": [
+    "FQ2"
+   ]
+  },
+  {
+   "p": [
+    [
+     370,
+     195
+    ],
+    [
+     420,
+     195
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010"
+   ]
+  },
+  {
+   "p": [
+    [
+     540,
+     195
+    ],
+    [
+     590,
+     195
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT"
+   ]
+  },
+  {
+   "p": [
+    [
+     710,
+     195
+    ],
+    [
+     740,
+     195
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "p": [
+    [
+     740,
+     195
+    ],
+    [
+     740,
+     38
+    ],
+    [
+     770,
+     38
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "p": [
+    [
+     740,
+     195
+    ],
+    [
+     740,
+     100
+    ],
+    [
+     770,
+     100
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "p": [
+    [
+     740,
+     195
+    ],
+    [
+     740,
+     162
+    ],
+    [
+     770,
+     162
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "p": [
+    [
+     740,
+     195
+    ],
+    [
+     740,
+     224
+    ],
+    [
+     770,
+     224
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "p": [
+    [
+     740,
+     195
+    ],
+    [
+     740,
+     286
+    ],
+    [
+     770,
+     286
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "p": [
+    [
+     740,
+     195
+    ],
+    [
+     740,
+     348
+    ],
+    [
+     770,
+     348
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "p": [
+    [
+     740,
+     195
+    ],
+    [
+     740,
+     410
+    ],
+    [
+     770,
+     410
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "p": [
+    [
+     740,
+     195
+    ],
+    [
+     740,
+     472
+    ],
+    [
+     770,
+     472
+    ]
+   ],
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  }
+ ],
+ "rotulos": [
+  {
+   "t": "Entradas de segurança",
+   "x": 30,
+   "y": 14
+  },
+  {
+   "t": "F-DI",
+   "x": 250,
+   "y": 160
+  },
+  {
+   "t": "Programa F",
+   "x": 420,
+   "y": 160
+  },
+  {
+   "t": "F-DQ",
+   "x": 590,
+   "y": 160
+  },
+  {
+   "t": "Saídas STO por drive",
+   "x": 770,
+   "y": 12
+  }
+ ],
+ "le": [
+  {
+   "end": "%I5000.0",
+   "nome": "FN1 canal 1",
+   "quando": [
+    "FN1"
+   ]
+  },
+  {
+   "end": "%I5000.4",
+   "nome": "FN1 canal 2",
+   "quando": [
+    "FN1"
+   ]
+  },
+  {
+   "end": "%I5000.1",
+   "nome": "FN2 canal 1",
+   "quando": [
+    "FN2"
+   ]
+  },
+  {
+   "end": "%I5000.5",
+   "nome": "FN2 canal 2",
+   "quando": [
+    "FN2"
+   ]
+  },
+  {
+   "end": "%I5000.2",
+   "nome": "SF6 canal 1 (1 = sem bypass)",
+   "quando": [
+    "SF6"
+   ]
+  },
+  {
+   "end": "%I5000.6",
+   "nome": "SF6 canal 2 (1 = sem bypass)",
+   "quando": [
+    "SF6"
+   ]
+  }
+ ],
+ "comanda": [
+  {
+   "end": "%Q5010.0",
+   "nome": "TL1 STO CH1 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q5010.1",
+   "nome": "TL1 STO CH2 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q5010.2",
+   "nome": "TL2 STO CH1 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q5010.3",
+   "nome": "TL2 STO CH2 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q5010.4",
+   "nome": "TL3 STO CH1 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q5010.5",
+   "nome": "TL3 STO CH2 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q5010.6",
+   "nome": "TL4 STO CH1 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q5010.7",
+   "nome": "TL4 STO CH2 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020",
+    {
+     "ou": [
+      [
+       "FQ1",
+       "FQ2"
+      ],
+      [
+       "!SF6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q5020.0",
+   "nome": "TL5 STO CH1 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "end": "%Q5020.1",
+   "nome": "TL5 STO CH2 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "end": "%Q5020.2",
+   "nome": "TL6 STO CH1 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "end": "%Q5020.3",
+   "nome": "TL6 STO CH2 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "end": "%Q5020.4",
+   "nome": "TL7 STO CH1 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "end": "%Q5020.5",
+   "nome": "TL7 STO CH2 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "end": "%Q5020.6",
+   "nome": "TL8 STO CH1 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  },
+  {
+   "end": "%Q5020.7",
+   "nome": "TL8 STO CH2 (1 = habilitado)",
+   "quando": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  }
+ ],
+ "alarmes": [
+  {
+   "quando": [
+    "!FN1"
+   ],
+   "texto": "Emergência FN1 acionada: STO removido em TL1 a TL8 (mensagem didática do ESA)"
+  },
+  {
+   "quando": [
+    "!FN2"
+   ],
+   "texto": "Emergência FN2 acionada: STO removido em TL1 a TL8 (mensagem didática do ESA)"
+  },
+  {
+   "quando": [
+    {
+     "ou": [
+      [
+       "!FQ1"
+      ],
+      [
+       "!FQ2"
+      ]
+     ]
+    },
+    "SF6"
+   ],
+   "texto": "Scanner com área invadida sem bypass: STO removido em TL1 a TL4 (regra de ensino)"
+  },
+  {
+   "quando": [
+    "!SF6"
+   ],
+   "texto": "Bypass do scanner SF6 ativo"
+  },
+  {
+   "quando": [
+    {
+     "ou": [
+      [
+       "!KF010"
+      ],
+      [
+       "!SFT"
+      ],
+      [
+       "!KF020"
+      ]
+     ]
+    }
+   ],
+   "texto": "Falha no processamento de segurança: STO removido (mensagem didática do ESA)"
+  }
+ ],
+ "defeitos": [
+  {
+   "tag": "FN1",
+   "estado": "trip"
+  },
+  {
+   "tag": "FN2",
+   "estado": "trip"
+  },
+  {
+   "tag": "FQ1",
+   "estado": "trip"
+  },
+  {
+   "tag": "FQ2",
+   "estado": "trip"
+  },
+  {
+   "tag": "KF010",
+   "estado": "trip"
+  },
+  {
+   "tag": "SFT",
+   "estado": "trip"
+  },
+  {
+   "tag": "KF020",
+   "estado": "trip"
+  }
+ ],
+ "medicao": {
+  "FN1": {
+   "saida": [
+    "FN1"
+   ],
+   "rotulo_saida": "Contato do canal"
+  },
+  "FN2": {
+   "saida": [
+    "FN2"
+   ],
+   "rotulo_saida": "Contato do canal"
+  },
+  "FQ1": {
+   "saida": [
+    "FQ1"
+   ],
+   "rotulo_saida": "Sinal OSSD"
+  },
+  "FQ2": {
+   "saida": [
+    "FQ2"
+   ],
+   "rotulo_saida": "Sinal OSSD"
+  },
+  "KF010": {
+   "entrada": [
+    "FN1",
+    "FN2"
+   ],
+   "saida": [
+    "FN1",
+    "FN2",
+    "KF010"
+   ]
+  },
+  "SFT": {
+   "entrada": [
+    "FN1",
+    "FN2",
+    "KF010"
+   ],
+   "saida": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT"
+   ]
+  },
+  "KF020": {
+   "entrada": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT"
+   ],
+   "saida": [
+    "FN1",
+    "FN2",
+    "KF010",
+    "SFT",
+    "KF020"
+   ]
+  }
+ }
+}

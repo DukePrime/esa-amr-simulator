@@ -33,6 +33,8 @@ var m: Control
 var w := {}                      # id -> widget
 var rolagem: ScrollContainer
 var energia: PaginaEnergia
+var paginas := {}                # id da aba -> Control (abas de sistema)
+const SISTEMAS := [["seguranca", "Segurança"], ["elevacao", "Elevação"], ["navegacao", "Navegação"], ["ihm", "IHM"], ["automacao", "Automação e comunicação"]]
 var _bt_abas := {}
 var _t := 0.0
 var _sync := false               # evita realimentar sliders alterados por codigo
@@ -67,6 +69,14 @@ func _ready() -> void:
 	energia.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	energia.visible = false
 	raiz.add_child(energia)
+	for s in SISTEMAS:
+		var arq := "res://dados/%s.json" % s[0]
+		if FileAccess.file_exists(arq):
+			var pg := PaginaSistema.new(arq)
+			pg.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			pg.visible = false
+			raiz.add_child(pg)
+			paginas[s[0]] = pg
 	var pagina := VBoxContainer.new()
 	pagina.add_theme_constant_override("separation", 14)
 	pagina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -93,12 +103,16 @@ func _abas() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	pc.add_child(h)
-	for a in [["drive", "Drive virtual"], ["energia", "Energia"]]:
+	var abas: Array = [["drive", "Drive virtual"], ["energia", "Energia"]]
+	for s in SISTEMAS:
+		if FileAccess.file_exists("res://dados/%s.json" % s[0]):
+			abas.append(s)
+	for a in abas:
 		var id: String = a[0]
 		var b := _botao(a[1], func() -> void: mostrar_aba(id), "ghost")
 		_bt_abas[id] = b
 		h.add_child(b)
-	h.add_child(_par("Outros sistemas (segurança, navegação, automação, IHM, elevação, comunicação) virão depois.", Tema.MUT, 12))
+	h.add_child(_par("Abas de sistema: SIMULADAS, sem PLC e sem escrita no PLC. As demais abas virão uma por vez.", Tema.MUT, 12))
 	mostrar_aba("drive")
 	return pc
 
@@ -107,6 +121,13 @@ func mostrar_aba(id: String) -> void:
 		rolagem.visible = id == "drive"
 	if energia != null:
 		energia.visible = id == "energia"
+	for k in paginas:
+		(paginas[k] as Control).visible = id == k
+	var nomes := {"drive": "Drive virtual MOONS", "energia": "Energia", "seguranca": "Segurança", "elevacao": "Elevação", "navegacao": "Navegação", "ihm": "IHM", "automacao": "Automação e comunicação"}
+	if w.has("cab_titulo"):
+		(w["cab_titulo"] as Label).text = "ESA · " + String(nomes.get(id, id))
+		(w["cab_sub"] as Control).visible = id == "drive"
+		(w["cab_ctrl"] as Control).visible = id == "drive"
 	for k in _bt_abas:
 		Tema.aplicar_tipo(_bt_abas[k], "ativo" if k == id else "ghost")
 
@@ -382,12 +403,14 @@ func _cabecalho() -> Control:
 	var t := _rot("ESA · Drive virtual MOONS", Tema.TXT, 20)
 	t.add_theme_font_override("font", _negrito())
 	marca.add_child(t)
+	w["cab_titulo"] = t
 	var p := HBoxContainer.new()
 	p.add_theme_constant_override("separation", 6)
 	p.add_child(_rot("Comporta-se como um drive CANopen (CiA 402) visto pelo PLC.", Tema.MUT, 14))
 	p.add_child(_pilula("Etapa 1: sem PLC, sem PLCSIM", "warn"))
 	p.add_child(_ajuda("Nesta etapa só existe o drive e esta tela. Você faz o papel do PLC. A ligação com o PLCSIM Advanced vem na etapa 3."))
 	marca.add_child(p)
+	w["cab_sub"] = p
 	h.add_child(marca)
 	var tb := HBoxContainer.new()
 	tb.add_theme_constant_override("separation", 12)
@@ -413,6 +436,7 @@ func _cabecalho() -> Control:
 	var rb := _botao("Reiniciar drive", func() -> void: m.reiniciar_tudo(), "ghost", "Volta o drive ao estado inicial (posição zero, sem falhas).")
 	tb.add_child(rb)
 	h.add_child(tb)
+	w["cab_ctrl"] = tb
 	return pc
 
 # ============================================================ 1. Ligacao com o PLC

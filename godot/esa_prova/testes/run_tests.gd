@@ -477,3 +477,63 @@ func t_energia_exercicio() -> void:
 		if m.size() == 2:
 			ok(m[0][1] and not m[1][1], "defeito: entrada com tensao e saida sem em " + tag)
 		ok(s.responder(tag) and s.aula == "", "acertou " + tag)
+
+# ---------- abas de sistema (SistemaSim) ----------
+func _sist(nome: String) -> SistemaSim:
+	return SistemaSim.new("res://dados/%s.json" % nome)
+
+func _valida_sistema(nome: String, n_comp: int) -> void:
+	var s := _sist(nome)
+	ok(not s.db.is_empty(), "dados/%s.json carrega" % nome)
+	var vistos := {}
+	for c in s.comps():
+		ok(not vistos.has(c["id"]) and not vistos.has(c["tag"]), "id e tag unicos: " + c["id"])
+		vistos[c["id"]] = true
+		vistos[c["tag"]] = true
+		for campo in c["campos"]:
+			ok(Componentes.STATUS.has(campo["status"]), "status valido em " + c["id"])
+			ok(String(campo.get("origem", "")) != "", "origem preenchida em " + c["id"])
+			if campo["status"] == "nao_identificado":
+				ok(String(campo["valor"]).begins_with("não identificado"), "ausente = não identificado em " + c["id"])
+	for f in s.db.get("fios", []):
+		for t in f["quando"]:
+			if t is String:
+				ok(not s.por_tag(String(t).trim_prefix("!")).is_empty(), "fio cita tag existente " + String(t))
+	for d in s.defeitos():
+		ok(not s.por_tag(d["tag"]).is_empty() and s.db["medicao"].has(d["tag"]), "defeito com medicao: " + d["tag"])
+	ok(s.comps().size() == n_comp, "%d componentes em %s" % [n_comp, nome])
+	ok(String(s.db.get("aviso", "")) != "", "aviso presente em " + nome)
+
+func t_sistema_seguranca_json() -> void:
+	_valida_sistema("seguranca", 16)
+	ok(String(_sist("seguranca").db["aviso"]).contains("não certifica"), "aviso didatico de seguranca")
+
+func t_sistema_seguranca_regras() -> void:
+	var s := _sist("seguranca")
+	for i in 8:
+		eq(s.est("STO_TL%d" % (i + 1)), "ok")
+	s.definir("FN1", "trip")
+	for i in 8:
+		eq(s.est("STO_TL%d" % (i + 1)), "open")
+	ok(s.alarmes().size() >= 1, "alarme de emergencia")
+	s.restaurar()
+	s.definir("FQ1", "trip")
+	eq(s.est("STO_TL1"), "open")
+	eq(s.est("STO_TL5"), "ok")
+	s.definir("SF6", "open")
+	eq(s.est("STO_TL1"), "ok")
+	s.restaurar()
+	s.definir("KF020", "trip")
+	eq(s.est("STO_TL8"), "open")
+	var cmd: Array = s.tabela("comanda")
+	ok(not cmd[0][2], "Q5010.0 em 0 com F-DQ em falha")
+
+func t_sistema_seguranca_exercicio() -> void:
+	var s := _sist("seguranca")
+	for i in s.defeitos().size():
+		var tag := s.iniciar_aula(i)
+		ok(s.est("STO_TL1") == "open", "defeito %s tira o STO" % tag)
+		var m := s.medir(tag)
+		ok(not m.is_empty() and not m[m.size() - 1][1], "saida ausente no defeito " + tag)
+		ok(not s.responder("FN1" if tag != "FN1" else "FN2"), "peca errada nao acerta")
+		ok(s.responder(tag), "acertou " + tag)
