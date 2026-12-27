@@ -35,3 +35,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **Escopo em duas fases (decisão do usuário, 26/12/2026):** 1) o AMR, com sua estrutura interna e programação (foco atual); 2) cenário de Fleetmanager com outros dispositivos. O editor de piso e as estações ficam para depois da estrutura do AMR.
 
 **27/12/2026 (Godot, interface):** a tela do Godot repete a página web (painéis, veículo 2D, Vista 3D com legendas, gráficos, parâmetros, registro). Em revisão. Corrigido em 27/12/2026: o erro 6 no mover de lado vinha da troca de I/O do Godot (HTTPRequest ~90 ms; agora ~34 ms com TCP sem atraso) e o caranguejo passou a parar em 90,0°. Falha injetada: o PLC não envia 0080 ao drive; a ordem é Reset 0080 no drive, Reconhecer falha, Ligar (igual à página). Falta conferência do usuário.
+
+**27/12/2026 (Godot, vista 3D):** corpo transparente com contorno do chassi, módulos de tração e direção com acabamento das fotos e faixa nas rodas aprovado pelo usuário e levado para `main`.
