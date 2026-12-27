@@ -26,6 +26,13 @@ static func preset(id: String) -> Dictionary:
 			"maxVelocity": 3000.0, "profileVelocity": 200.0, "accel": 400.0, "decel": 400.0,
 			"positionMin": -350000.0, "positionMax": 350000.0,
 		}, true)
+	elif id == "lift":
+		# Elevacao (TL5 a TL8, CAN 2): modo velocidade. Valores ESTIMADOS; o modo real nao foi identificado.
+		c.merge({
+			"id": "lift", "label": "Elevação (TL5 a TL8)", "defaultMode": Cia402.MODE_PROFILE_VELOCITY,
+			"maxVelocity": 3000.0, "profileVelocity": 1000.0, "accel": 800.0, "decel": 800.0,
+			"positionMin": -2147483648.0, "positionMax": 2147483647.0,
+		}, true)
 	else:
 		push_error("Preset desconhecido: " + id)
 	return c

@@ -495,6 +495,33 @@ func t_energia_setores() -> void:
 		ok(u.setor == st[0] and (st[0] == "geral" or u.trechos.size() > 0), "setor abre: " + st[0])
 	u.free()
 
+func t_elevacao_can2() -> void:
+	var e := ElevacaoSim.new()
+	ok(e.drives.size() == 4 and ElevacaoSim.CANTOS.size() == 4, "4 drives TL5 a TL8")
+	e.habilitar_todos(true)
+	for i in 200: e.step(0.02)
+	for i in 4: eq(e.drives[i].state, Cia402.OPERATION_ENABLED)
+	ok(e.freio_aberto(0), "freio abre com o drive habilitado (regra do ESA)")
+	e.mover(600.0)
+	for i in 100: e.step(0.02)
+	ok(e.altura[0] > 1.0, "sobe")
+	var h1: float = e.altura[1]
+	e.disjuntor[1] = false
+	for i in 50: e.step(0.02)
+	ok(absf(e.altura[1] - h1) < 0.01 and e.altura[0] > h1, "disjuntor aberto para so aquele canto")
+	e.sto_ok[2] = false
+	for i in 5: e.step(0.02)
+	ok(not e.freio_aberto(2), "STO fecha o freio")
+	e.disjuntor[1] = true
+	e.sto_ok[2] = true
+	e.habilitar_todos(true)
+	e.referenciar()
+	for i in 3000: e.step(0.02)
+	ok(e.referenciado and e.todos_baixo(), "referenciar leva os 4 ate o fim de curso baixo")
+	e.ir_para(30.0)
+	for i in 2000: e.step(0.02)
+	ok(absf(e.altura[0] - 30.0) < 3.0, "vai ate a altura alvo")
+
 func t_energia_faixas() -> void:
 	var s := EnergiaSim.new()
 	for p in [[100, "Cheio"], [75, "Cheio"], [74, "Normal"], [50, "Normal"], [49, "Baixo"], [30, "Baixo"], [29, "Crítico"]]:

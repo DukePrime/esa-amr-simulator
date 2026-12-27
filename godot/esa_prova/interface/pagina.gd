@@ -33,6 +33,7 @@ var m: Control
 var w := {}                      # id -> widget
 var rolagem: ScrollContainer
 var energia: PaginaEnergia
+var can2: PaginaCan2
 var paginas := {}                # id da aba -> Control (abas de sistema)
 const SISTEMAS := [["seguranca", "Segurança"], ["elevacao", "Elevação"], ["navegacao", "Navegação"], ["ihm", "IHM"], ["automacao", "Automação e comunicação"]]
 var _bt_abas := {}
@@ -69,6 +70,10 @@ func _ready() -> void:
 	energia.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	energia.visible = false
 	raiz.add_child(energia)
+	can2 = PaginaCan2.new()
+	can2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	can2.visible = false
+	raiz.add_child(can2)
 	for s in SISTEMAS:
 		var arq := "res://dados/%s.json" % s[0]
 		if FileAccess.file_exists(arq):
@@ -81,6 +86,7 @@ func _ready() -> void:
 	pagina.add_theme_constant_override("separation", 14)
 	pagina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mg.add_child(pagina)
+	pagina.add_child(_faixa_can1())
 	pagina.add_child(_linha([_card_ligacao(), _card_resposta(), _card_comando()], [1, 1, 1]))
 	pagina.add_child(_linha([_card_painel(), _card_falhas()], [2, 1]))
 	pagina.add_child(_card_veiculo())
@@ -90,6 +96,18 @@ func _ready() -> void:
 	var rodape := _par("ESA · material didático. Valores de statusword são típicos do CiA 402 e ainda não foram conferidos com o manual da MOONS.")
 	pagina.add_child(rodape)
 	ao_selecionar()
+
+# Faixa que diz a rede CAN e o modulo desta aba (CAN 1, -KF001.70).
+func _faixa_can1() -> Control:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Tema.caixa(Color("#16202c"), Tema.AZUL, 8, 10))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	p.add_child(v)
+	v.add_child(_rot("REDE CAN 1 · módulo CM CAN -KF001.70 (ET 200SP) · Tração e direção · %IB/%QB 1999 (gerenciamento) e 2000 em diante", Tema.AZUL, 14))
+	v.add_child(_par("Nesta rede (projeto elétrico, folhas 72 e 73): drives TL1, TL2, TL3 e TL4; encoders BS1 e BS4 (%ID2048, %ID2052); sensor Götting BG20 (%I2056.0, %QW2064). Nós do TIA: M1 a M4, ENC1, ENC2 e ANT1 (desabilitado). A associação M1-M4 e ENC1/ENC2 aos drives e encoders é HIPÓTESE (pela ordem dos endereços); o node ID real não foi identificado.", Tema.MUT, 12))
+	v.add_child(_par("Esta é a aba com a ligação opcional ao PLC de teste. A aba CAN 2 (elevação) é só simulada.", Tema.AMBAR, 12))
+	return p
 
 # Abas: Drive virtual (pagina original) e Energia (simulada, sem PLC).
 func _abas() -> Control:
@@ -103,7 +121,7 @@ func _abas() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	pc.add_child(h)
-	var abas: Array = [["drive", "Drive virtual"], ["energia", "Energia"]]
+	var abas: Array = [["drive", "Drive virtual · CAN 1"], ["can2", "Drive virtual · CAN 2"], ["energia", "Energia"]]
 	for s in SISTEMAS:
 		if FileAccess.file_exists("res://dados/%s.json" % s[0]):
 			abas.append(s)
@@ -121,9 +139,11 @@ func mostrar_aba(id: String) -> void:
 		rolagem.visible = id == "drive"
 	if energia != null:
 		energia.visible = id == "energia"
+	if can2 != null:
+		can2.visible = id == "can2"
 	for k in paginas:
 		(paginas[k] as Control).visible = id == k
-	var nomes := {"drive": "Drive virtual MOONS", "energia": "Energia", "seguranca": "Segurança", "elevacao": "Elevação", "navegacao": "Navegação", "ihm": "IHM", "automacao": "Automação e comunicação"}
+	var nomes := {"drive": "Drive virtual MOONS · CAN 1 · -KF001.70 · Tração e direção", "can2": "Drive virtual MOONS · CAN 2 · -KF001.71 · Elevação", "energia": "Energia", "seguranca": "Segurança", "elevacao": "Elevação", "navegacao": "Navegação", "ihm": "IHM", "automacao": "Automação e comunicação"}
 	if w.has("cab_titulo"):
 		(w["cab_titulo"] as Label).text = "ESA · " + String(nomes.get(id, id))
 		(w["cab_sub"] as Control).visible = id == "drive"
