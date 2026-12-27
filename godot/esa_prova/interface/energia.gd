@@ -28,6 +28,8 @@ var ponte_ligada := false
 var rapido := HttpRapido.new()
 var t_envio := 0.0
 var lbl_ponte: Label
+var vista3d: Vista3DEnergia
+var lbl_pos3d: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -119,6 +121,13 @@ func _centro() -> Control:
 	diag.custom_minimum_size = Vector2(700, 440)
 	diag.clicou.connect(_selecionar)
 	v.add_child(diag)
+	v.add_child(_rot("Posição no AMR (3D, a partir do CAD) · arraste para girar, roda aproxima, clique numa caixa para selecionar", Tema.MUT, 12))
+	vista3d = Vista3DEnergia.new()
+	vista3d.clicou.connect(_selecionar)
+	v.add_child(vista3d)
+	lbl_pos3d = _rot("", Tema.TXT, 12)
+	v.add_child(lbl_pos3d)
+	v.add_child(_rot("Cores: verde = peça identificada no CAD · âmbar = provável (nome truncado, conferir) · azul = zona (posição exata não identificada) · cinza = função não identificada. Não é planta oficial: didático, não valida nada.", Tema.MUT, 10))
 	v.add_child(_rot("O que o PLC lê (simulado)", Tema.MUT, 12))
 	grade_io = GridContainer.new()
 	grade_io.columns = 3
@@ -212,6 +221,9 @@ func atualizar() -> void:
 		return
 	diag.sel = sel
 	diag.queue_redraw()
+	if vista3d != null:
+		vista3d.selecionar(sel)
+		lbl_pos3d.text = (vista3d.msg_falta + " " if vista3d.msg_falta != "" else "") + vista3d.info(sel)
 	lbl_soc.text = "%d %%" % sim.soc
 	_bateria()
 	_arvore()
