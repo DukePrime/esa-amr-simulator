@@ -39,3 +39,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **27/12/2026 (Godot, vista 3D):** corpo transparente com contorno do chassi, módulos de tração e direção com acabamento das fotos e faixa nas rodas aprovado pelo usuário e levado para `main`.
 
 **27/12/2026 (Godot, ficha da peça):** nas vistas 3D (chassi em "Corpo transparente" e módulo) passar o mouse destaca motor de tração, motor de direção, encoder BS, fins de curso BG e roda; clicar abre a ficha com tag, drive, endereços, cabos, origem e status de cada campo, copiados só da matriz 07. Arrastar e zoom não abrem ficha. Aprovado pelo usuário em 27/12/2026 (Validado como funcionalidade). Continua valendo: a identificação da peça no 3D é leitura visual (hipótese) e a matriz 07 ainda é rascunho em revisão.
+
+**27/12/2026 (documentação do AMR):** Manual de Operação v1.0 do AMR incluído na base (`07_Operacao/Manuais_Operador/` nos arquivos do projeto; ficha em `docs/08-manual-operacao-amr.md`). Fonte para alarmes, modos de operação e telas da IHM. Em revisão.
