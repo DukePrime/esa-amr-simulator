@@ -62,6 +62,7 @@ var cam_m: Camera3D
 var yaw_c := 0.7
 var pit_c := 0.5
 var dist_c := 5.2
+var dist_c_arg := 0.0   # --distc=<m>: so para capturas de teste
 var yaw_m := 0.6
 var pit_m := 0.35
 var dist_m := 1.5
@@ -107,6 +108,8 @@ func _ready() -> void:
 		elif a.begins_with("--diag="):
 			diag = a.substr(7)
 			auto_ponte = true
+		elif a.begins_with("--distc="):
+			dist_c_arg = float(a.substr(8))
 		elif a == "--raiox":
 			com_raiox = true
 		elif a == "--auto-ponte":
@@ -400,6 +403,10 @@ var motor_no: Node3D                  # nó ESA_Motor do glb (quadro do módulo)
 var motor_roda: Node3D
 var motor_roda_base := Basis.IDENTITY
 var dir_meshes: Array = []            # [{m, roda}] meshes que giram com a direção
+var arestas_no: MeshInstance3D
+var vidro_mat: StandardMaterial3D
+var env_chassi: Environment
+var elo_no: MeshInstance3D
 var trilha_mesh: ImmediateMesh
 var piso_chassi: MeshInstance3D
 
@@ -418,6 +425,8 @@ func _ambiente(vp: SubViewport, extra_luz := false) -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color.WHITE
 	env.ambient_light_energy = 1.0
+	if extra_luz == false and vp == vp_chassi:
+		env_chassi = env
 	var we := WorldEnvironment.new()
 	we.environment = env
 	vp.add_child(we)
@@ -505,6 +514,7 @@ func _montar_chassi() -> void:
 				marca2.material_override = _mat(COR_AMARELO)
 				marca2.position = Vector3(80, 0, 5.7)
 				(roda_nos[i] as Node3D).add_child(marca2)
+		_montar_arestas(raiz)
 		_coletar_corpo(raiz)
 		for i in 2:
 			if dir_nos[i]:
@@ -522,7 +532,9 @@ func _montar_chassi() -> void:
 	vp_chassi.add_child(cam_c)
 	yaw_c = 0.9
 	pit_c = 0.35 if tem_modelo else 0.5
-	dist_c = 5.2 if tem_modelo else 3.0
+	dist_c = 3.4 if tem_modelo else 3.0
+	if dist_c_arg > 0.0:
+		dist_c = dist_c_arg
 	_atualiza_cam(cam_c, yaw_c, pit_c, dist_c, Vector3(0, 0.3, 0))
 
 # O glb leve so traz POSITION; o Godot gera normais por face (aspecto chapado). A pagina (three.js) usa
@@ -582,6 +594,60 @@ func _cores_como_web(raiz: Node, feitos: Dictionary) -> void:
 				feitos[mat.get_instance_id()] = true
 				mat.albedo_color = mat.albedo_color.srgb_to_linear()
 				mat.metallic = minf(mat.metallic, 0.5)
+
+# Contorno do chassi no estilo "vidro com arestas" (gerado por ferramentas/arestas_glb.js a partir do glb; fora do git).
+func _montar_arestas(raiz: Node3D) -> void:
+	var caminho := "res://chassi_arestas.bin"
+	if not FileAccess.file_exists(caminho):
+		return
+	var f := FileAccess.open(caminho, FileAccess.READ)
+	var bytes := f.get_buffer(f.get_length())
+	f.close()
+	var fl := bytes.to_float32_array()
+	var pts := PackedVector3Array()
+	pts.resize(fl.size() / 3)
+	for i in pts.size():
+		pts[i] = Vector3(fl[i * 3], fl[i * 3 + 1], fl[i * 3 + 2])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pts
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arr)
+	arestas_no = MeshInstance3D.new()
+	arestas_no.mesh = am
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.albedo_color = Color(0.35, 1.0, 0.95)
+	arestas_no.material_override = mt
+	arestas_no.visible = false
+	raiz.add_child(arestas_no)
+
+# linha luminosa tracejada ligando os dois modulos (ilustrativa, nao e cabo real); criada no primeiro uso
+func _montar_elo() -> void:
+	if modelo_no != null and dir_nos[0] != null and dir_nos[1] != null:
+		var p0 := modelo_no.to_local((dir_nos[0] as Node3D).global_position)
+		var p1 := modelo_no.to_local((dir_nos[1] as Node3D).global_position)
+		p0.y += 90.0
+		p1.y += 90.0
+		var pts2 := PackedVector3Array()
+		var n := 60
+		for i in n:
+			if i % 2 == 0:
+				pts2.append(p0.lerp(p1, float(i) / n))
+				pts2.append(p0.lerp(p1, float(i + 1) / n))
+		var arr2 := []
+		arr2.resize(Mesh.ARRAY_MAX)
+		arr2[Mesh.ARRAY_VERTEX] = pts2
+		var am2 := ArrayMesh.new()
+		am2.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arr2)
+		elo_no = MeshInstance3D.new()
+		elo_no.mesh = am2
+		var m2 := StandardMaterial3D.new()
+		m2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m2.albedo_color = Color(1.0, 0.92, 0.35)
+		elo_no.material_override = m2
+		elo_no.visible = false
+		modelo_no.add_child(elo_no)
 
 func _coletar_corpo(no: Node) -> void:
 	for f in no.get_children():
@@ -693,6 +759,8 @@ func _atualiza_cam(cam: Camera3D, yaw: float, pit: float, dist: float, alvo: Vec
 	cam.look_at_from_position(alvo + Vector3(cos(pit) * sin(yaw), sin(pit), cos(pit) * cos(yaw)) * dist, alvo, Vector3.UP)
 
 func orbitar(qual: String, rel: Vector2) -> void:
+	if captura:
+		return
 	if qual == "chassi":
 		yaw_c -= rel.x * 0.008
 		pit_c = clampf(pit_c + rel.y * 0.006, -1.4 if tem_modelo else 0.08, 1.5)
@@ -701,6 +769,8 @@ func orbitar(qual: String, rel: Vector2) -> void:
 		pit_m = clampf(pit_m + rel.y * 0.006, 0.08, 1.5)
 
 func zoom3d(qual: String, f: float) -> void:
+	if captura:
+		return   # capturas de teste ignoram o mouse real
 	var k := 1.0 + (0.1 if f > 1.0 else -0.1)
 	if qual == "chassi":
 		dist_c = clampf(dist_c * k, 1.5 if tem_modelo else 1.2, 14.0 if tem_modelo else 9.0)
@@ -709,10 +779,31 @@ func zoom3d(qual: String, f: float) -> void:
 
 func set_raiox(v: bool) -> void:
 	raiox = v
+	if arestas_no != null:
+		arestas_no.visible = v
+	if v and elo_no == null:
+		_montar_elo()
+	if elo_no != null:
+		elo_no.visible = v
+	if env_chassi != null:
+		env_chassi.glow_enabled = v
+		env_chassi.glow_intensity = 1.2
+		env_chassi.glow_bloom = 0.15
+		env_chassi.glow_hdr_threshold = 0.8
+	if pagina != null:
+		pagina.call("hud_visivel", not v)
+	if vidro_mat == null:
+		vidro_mat = StandardMaterial3D.new()
+		vidro_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		vidro_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		vidro_mat.albedo_color = Color(0.1, 0.75, 0.8, 0.016)
+		vidro_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for mi in corpo_meshes:
-		(mi as GeometryInstance3D).transparency = 0.95 if v else 0.0
+		if String(mi.name).to_upper().contains("SCANNER") or String(mi.name).to_upper().contains("MICROSCAN"):
+			(mi as Node3D).visible = not v
+		(mi as GeometryInstance3D).material_override = vidro_mat if v else null
 	for d in dir_meshes:
-		(d["m"] as GeometryInstance3D).material_override = (_mat(COR_LARANJA) if d["roda"] else _mat(COR_AZUL)) if v else null
+		(d["m"] as GeometryInstance3D).material_override = (_mat(COR_LARANJA) if d["roda"] else _mat(Color(0.8, 0.82, 0.86), 0.35, 0.6)) if v else null
 
 func _atualizar_3d() -> void:
 	for i in 2:
@@ -834,22 +925,22 @@ func _rotina_captura(dt: float) -> void:
 	elif cap_passo == 6 and t_cap > 15.0:
 		cap_passo = 7
 		pagina.call("rolar", 1400)
-	elif cap_passo == 7 and t_cap > 16.0:
+	elif cap_passo == 7 and t_cap > 18.0:
 		cap_passo = 8
 		_salvar_tela("pagina_2.png")
-	elif cap_passo == 8 and t_cap > 17.0:
+	elif cap_passo == 8 and t_cap > 19.0:
 		cap_passo = 9
 		pagina.call("rolar", 2100)
-	elif cap_passo == 9 and t_cap > 18.0:
+	elif cap_passo == 9 and t_cap > 20.0:
 		cap_passo = 10
 		_salvar_tela("pagina_3.png")
-	elif cap_passo == 10 and t_cap > 19.0:
+	elif cap_passo == 10 and t_cap > 21.0:
 		cap_passo = 11
 		pagina.call("rolar", 99999)
-	elif cap_passo == 11 and t_cap > 20.0:
+	elif cap_passo == 11 and t_cap > 22.0:
 		cap_passo = 12
 		_salvar_tela("pagina_4.png")
-	elif cap_passo == 12 and t_cap > 21.0:
+	elif cap_passo == 12 and t_cap > 23.0:
 		get_tree().quit()
 
 func _rotina_ponte(dt: float) -> void:

@@ -802,23 +802,27 @@ func _card_3d() -> Control:
 			hv.add_child(st)
 			w["hudTxt"] = st
 			vpc.add_child(hud)
-			f.add_child(_par("Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima"))
+			w["hud"] = hud
 		else:
 			var et := Etiquetas3D.new()
 			et.main = m
 			et.vpc = vpc
 			vpc.add_child(et)
 			w["etiq"] = et
-			f.add_child(_par("Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração"))
 		linha.add_child(f)
 	v.add_child(linha)
 	var mm := _dica("")
 	w["v3modelo"] = mm
+	mm.visible = false
 	v.add_child(mm)
-	v.add_child(_dica("Sem PLC, comande pelo quadro \"AMR com dois módulos\"; ligado ao PLC, pelo Painel de operação. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado."))
+	#v.add_child(_dica("Sem PLC, comande pelo quadro \"AMR com dois módulos\"; ligado ao PLC, pelo Painel de operação. Cores dos rótulos dos motores: verde = Operação habilitada, vermelho = falha, cinza = desabilitado."))
 	return _cardroot(v)
 
 # ============================================================ Graficos, parametros, registro
+func hud_visivel(v: bool) -> void:
+	if w.has("hud"):
+		(w["hud"] as Control).visible = v
+
 func _card_graficos() -> Control:
 	var v := _card("Gráficos", "últimos 12 s", "Linha cheia = valor real do drive. Linha tracejada = valor desejado pelo PLC. Mostra os últimos 12 s.")
 	var linha := HBoxContainer.new()
