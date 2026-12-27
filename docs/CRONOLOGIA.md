@@ -177,3 +177,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 27/12/2026 | Teste_CM_CAN: dependências do original importadas (tipos LSimoveC/UDTs, DBs Alarms/Generals/System/Null); FB - Battery e BMS compilam; 9 erros restantes por DB - Main (FB - Main inteiro) e constante RouteIP - NR; nada baixado | `docs/instrucoes/17-bateria-virtual.md` | Em revisão |
 | 27/12/2026 | Teste_CM_CAN: PLC_2 compila com 0 erros (blocos de bateria do original + dependências; DB - Main substituto só de teste); FB - Battery ainda não chamado; nada baixado | `docs/instrucoes/17-bateria-virtual.md` | Em revisão |
 | 27/12/2026 | Checkpoint do dia gerado para retomada | `docs/checkpoints/2026-12-27.md` | Em revisão |
+| 27/12/2026 | Teste_CM_CAN: bateria ligada (tag BatteryData, Parameters, mc_bateria, FB - Battery_DB, FC_Bateria chamado na rede 2 do Main); compila 0 erros; nada baixado; opção Godot→PLC pendente | `docs/instrucoes/17-bateria-virtual.md` | Em revisão |

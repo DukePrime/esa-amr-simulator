@@ -34,3 +34,18 @@ Seguindo o padrão do projeto (reaproveitar os blocos do original, inclusive LSi
 - Importados mais: UDT `udtnavigation - Route - IP`. A constante `RouteIP - NR` (= 5) já existia no Teste.
 - **`DB - Main` é um SUBSTITUTO SÓ DE TESTE.** No original, `DB - Main` é o DB de instância do `FB - Main` (programa principal inteiro). No Teste criei um DB global de mesmo nome com apenas `Generals.statAlarms` (tipo `udtAlarm - MNG`), que é o único trecho que `sys - Alarms` lê. O bloco `sys - Alarms` não foi alterado. Não representa o programa principal do AMR e não deve ir para o AMR real.
 - **Ainda não feito:** nenhum bloco chama `FB - Battery` (no original quem chama é o `FB - Main`); a ligação dos bytes do módulo (`%I3999...`) ao `Input.CANOpen` de `FB - Battery` é o próximo passo e mexe no `OB Main` do Teste; aguarda decisão do usuário. Nada foi baixado ao PLC.
+
+### Bateria ligada no `Teste_CM_CAN` (27/12/2026) · Em revisão, **não baixada nem testada no PLC**
+
+Autorizado pelo usuário ("pode ligar a bateria"). Só no PC; PLC_2 compila **0 erros, 0 avisos**. Backup antes: `04_Automacao/Backups_TIA/Teste_CM_CAN_antes_ligar_bateria_20261227.zap20`.
+
+Criado no PLC_2 (tudo aditivo; chamadas dos drives intactas):
+- Tag `BatteryData` (`%I4000.0`, tipo `utdBattery - CanInput`) na `Default tag table`: mesma tipagem do original.
+- DB `Parameters` (só `Batteries : udtBattery - PRM`) e DB `mc_bateria` (`LSimoveC_typeInterfaceMC`), próprios do teste. No original o `FB - Battery` recebe `"Parameters".Batteries` e `"Global".interface.mc`.
+- Instance DB `FB - Battery_DB` (DB11).
+- `FC_Bateria`: copia `BatteryData` para `"Battery".BMS.Input.CANOpen` e chama `FB - Battery`. **Essa cópia de bytes é nossa, não do original** (não foi encontrado no original quem a faz).
+- `Main`: rede 1 (`FC_Movimento_E_Drives`) inalterada; rede 2 nova chama `FC_Bateria`.
+
+Limites: `DB - Main` segue substituto só de teste; o alarme do original (`sys - Alarms`) roda com ele. A opção de a bateria virtual do Godot escrever no PLC **não foi feita** (aguarda definição da ponte/OK).
+
+**Teste (quando o usuário baixar):** baixar só o PLC_2; escrever os 81 bytes da bateria virtual em `%IB4000..4079` (PLCSIM ou ponte) e ver em `"Battery".BMS.Status` SOC/tensão/corrente e `"FB - Battery_DB".HMI.ToHMI`.
