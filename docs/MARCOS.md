@@ -31,3 +31,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **Decisão de 26/12/2026:** plataforma do ESA é o **Godot**, com meta de experiência no estilo Factory IO focada em AMR e recursos de aprendizagem. O protótipo web (three.js) e a ponte continuam como referência.
 
 **26/12/2026 (Godot):** painel no Godot comanda o PLC simulado (teste no simulador). Faltam vistas 2D, status completo, editor de piso e exercícios. Ver `instrucoes/13-simulador-no-godot.md`.
+
+**Escopo em duas fases (decisão do usuário, 26/12/2026):** 1) o AMR, com sua estrutura interna e programação (foco atual); 2) cenário de Fleetmanager com outros dispositivos. O editor de piso e as estações ficam para depois da estrutura do AMR.

@@ -143,3 +143,4 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 ## Estado em 24/12/2026
 
 Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de navegação, objetivos revisados. Drive virtual etapa 1 validada pelo usuário (25/12/2026). Próximas etapas: drive virtual etapas 2 e 3, teste do CM CAN no PLCSIM, matriz de rastreabilidade semente, extração da fatia 1 (tração e direção).
+| 26/12/2026 21:38 (Brasília) | Escopo em duas fases | Usuário: fase 1, o AMR (estrutura e programação, foco inicial); fase 2, com o AMR estruturado, cenário de Fleetmanager interagindo com outros dispositivos (esteiras, robôs etc.) | Validado (decisão do usuário) |
