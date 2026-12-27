@@ -27,7 +27,7 @@ class Mesa extends Control:
 		draw_circle(pd, 6, Tema.VERDE)
 		var f := ThemeDB.fallback_font
 		draw_string(f, Vector2(10, 18), "Vista lateral esquemática (mesa) · altura média %.1f mm · diferença entre cantos %.1f mm" % [(he + hd) * 0.5, sim.inclinacao_mm()], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Tema.MUT)
-		draw_string(f, Vector2(10, size.y - 6), "Altura, curso e mm por volta: ESTIMADOS (decisão do ESA).", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Tema.AMBAR)
+		draw_string(f, Vector2(10, size.y - 6), "Curso (≈150 mm, pela distância entre os sensores do fuso no CAD), mm por volta e contagens: ESTIMADOS.", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Tema.AMBAR)
 
 # Grafico no tempo: um traco por drive (TL5 a TL8), ultimos 20 s.
 class Graf extends Control:
@@ -65,95 +65,238 @@ class Graf extends Control:
 			draw_string(f, Vector2(W - 150 + k * 36, 14), "TL%d" % (5 + k), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, CORES[k])
 		draw_string(f, Vector2(8, H - 4), "%.0f a %.0f" % [lo, hi], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Tema.MUT)
 
-# Vista 3D ESQUEMATICA da mesa (4 colunas e plataforma). Nao e o CAD do AMR.
+# Vista 3D da elevacao com PECAS DO CAD (amr-leve.glb): contorno ciano do chassi (como a vista do Drive virtual CAN 1),
+# 4 conjuntos motor+macaco TZDS-H1, 8 sensores IME18 (BG11 a BG18), mesa e celulas de carga que sobem e descem.
+# Posicoes lidas do CAD (mm, referencial do glb; frente = +x). Canto de cada TL e hipotese (docs/10).
 class Vista3D extends SubViewportContainer:
 	var sim: ElevacaoSim
-	var cols: Array = []
-	var plat: MeshInstance3D
 	var cam: Camera3D
-	var yaw := 0.7
-	var pit := 0.45
-	var dist := 1.7
+	var raiz: Node3D
+	var vp: SubViewport
+	var montado := false
+	var msg := ""
+	var pivo_mesa: Node3D
+	var pivo_canto: Array = []
+	var hastes: Array = []
+	var sens: Array = [[null, null], [null, null], [null, null], [null, null]]   # [canto][0 = sensor alto, 1 = sensor baixo]
+	var rotulos: Array = []
+	var mat_on: StandardMaterial3D
+	var mat_off: StandardMaterial3D
+	var yaw := 0.95
+	var pit := 0.5
+	var dist := 2.35
 	var _arr := false
+	# canto -> posicao (x, z) do eixo do macaco, em mm (CAD)
+	const EIXO := [Vector2(859, -307), Vector2(859, 307), Vector2(-859, -307), Vector2(-859, 307)]
+	const TOPO_MACACO_MM := 491.0
 	func _init() -> void:
-		custom_minimum_size = Vector2(420, 260)
+		custom_minimum_size = Vector2(520, 560)
 		stretch = true
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	func _ready() -> void:
-		var vp := SubViewport.new()
-		vp.size = Vector2i(800, 400)
+	static func canto_de(x: float, z: float) -> int:
+		return (0 if z < 0.0 else 1) + (0 if x > 0.0 else 2)
+	func _mat(c: Color) -> StandardMaterial3D:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		return m
+	func _montar() -> void:
+		montado = true
+		vp = SubViewport.new()
+		vp.size = Vector2i(1200, 640)
 		vp.own_world_3d = true
 		add_child(vp)
 		var env := WorldEnvironment.new()
 		var e := Environment.new()
 		e.background_mode = Environment.BG_COLOR
 		e.background_color = Color("#10151c")
-		e.ambient_light_color = Color("#aab4c0")
-		e.ambient_light_energy = 0.8
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		e.ambient_light_color = Color("#b8c4d0")
+		e.ambient_light_energy = 0.9
 		env.environment = e
 		vp.add_child(env)
 		var luz := DirectionalLight3D.new()
-		luz.rotation_degrees = Vector3(-50, 30, 0)
+		luz.rotation_degrees = Vector3(-55, 35, 0)
 		vp.add_child(luz)
+		var chao := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(3.4, 2.2)
+		chao.mesh = pm
+		chao.material_override = _mat(Color("#1a212b"))
+		chao.position.y = -0.002
+		vp.add_child(chao)
 		cam = Camera3D.new()
+		cam.fov = 40
+		cam.far = 40
 		vp.add_child(cam)
-		var base := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(1.6, 0.05, 1.0)
-		base.mesh = bm
-		base.position.y = -0.025
-		base.material_override = _mat(Color("#3a4656"))
-		vp.add_child(base)
-		for i in 4:
-			var c := MeshInstance3D.new()
-			var cm := BoxMesh.new()
-			cm.size = Vector3(0.09, 1.0, 0.09)
-			c.mesh = cm
-			c.material_override = _mat(Color("#4da3ff") if i % 2 == 0 else Color("#3ddc84"))
-			vp.add_child(c)
-			cols.append(c)
-		plat = MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(1.4, 0.05, 0.8)
-		plat.mesh = pm
-		plat.material_override = _mat(Color("#f5b942"))
-		vp.add_child(plat)
-	func _mat(c: Color) -> StandardMaterial3D:
-		var m := StandardMaterial3D.new()
-		m.albedo_color = c
-		return m
-	# Cantos: 0 diant. esq., 1 diant. dir., 2 tras. esq., 3 tras. dir. (x para a frente, z para a direita)
-	func _process(_dt: float) -> void:
-		if sim == null or cam == null:
+		var cena: PackedScene = load("res://amr-leve.glb") if ResourceLoader.exists("res://amr-leve.glb") else null
+		if cena == null:
+			msg = "modelo CAD (amr-leve.glb) não encontrado; veja o README"
 			return
-		var xs := [0.65, 0.65, -0.65, -0.65]
-		var zs := [-0.35, 0.35, -0.35, 0.35]
-		var esc := 0.5 / ElevacaoSim.CURSO_MM
+		raiz = cena.instantiate() as Node3D
+		raiz.scale = Vector3.ONE * 0.001
+		vp.add_child(raiz)
+		var mot := raiz.find_child("ESA_Motor", true, false)
+		if mot != null:
+			mot.get_parent().remove_child(mot)
+			mot.queue_free()
+		mat_on = _mat(Color("#3ddc84"))
+		mat_on.emission_enabled = true
+		mat_on.emission = Color("#3ddc84")
+		mat_off = _mat(Color("#5b6573"))
+		pivo_mesa = Node3D.new()
+		raiz.add_child(pivo_mesa)
+		for i in 4:
+			var p := Node3D.new()
+			raiz.add_child(p)
+			pivo_canto.append(p)
+		var feitos := {}
+		var lista: Array = []
+		for mi in raiz.find_children("*", "MeshInstance3D", true, false):
+			lista.append(mi)
+		var n_mesa := 0
+		var n_canto := 0
+		for mi in lista:
+			var m := mi as MeshInstance3D
+			var nm := String(m.name)
+			var c := _centro_mm(m)
+			var modulo := _sob(m, "ESA_Direcao")
+			var destino := -2   # -2 esconde, -1 fixo, 0..3 canto, 10 mesa
+			if modulo or nm.begins_with("TZDS-H1") or nm.begins_with("TZ08") or nm.begins_with("IME18") or nm.contains("ELEVAÇÃO") or nm.contains("CHAPA_BASE_SENSOR_DETEC"):
+				destino = -1
+			elif nm.begins_with("CELULA_DE_CARGA") or nm.contains("BASE_LADO") or nm.contains("FLANGE_SUPERIOR_CELULA") or nm.contains("FLANGE_ALOJ_CELULA") or nm.contains("BUCHA_LIGACAO_SUP") or nm.contains("ISO4762_M16x30"):
+				destino = canto_de(c.x, c.z)
+			elif nm.contains("ARO_MESA") or nm.contains("TUBO_TRAVESSA") or nm.contains("TAMPA_FRONTAL_MESA") or nm.contains("TAMPA_INTERMEDIARIA_MESA"):
+				destino = 10
+			if destino == -2:
+				m.visible = false
+				continue
+			_cores_web(m, feitos)
+			if destino == 10:
+				if nm.contains("TAMPA_"):
+					var mt := _mat(Color(0.95, 0.75, 0.2, 0.28))
+					mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					m.material_override = mt
+				m.reparent(pivo_mesa, true)
+				n_mesa += 1
+			elif destino >= 0:
+				m.reparent(pivo_canto[destino], true)
+				n_canto += 1
+			elif nm.begins_with("IME18"):
+				var k := canto_de(c.x, c.z)
+				var alto := 0 if c.y > 160.0 else 1
+				sens[k][alto] = m
+				m.material_override = mat_off
+		for i in 4:
+			var h := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 20
+			cm.bottom_radius = 20
+			cm.height = 1
+			h.mesh = cm
+			h.material_override = _mat(Color("#f5b942"))
+			raiz.add_child(h)
+			hastes.append(h)
+			var rt := Label3D.new()
+			rt.text = "TL%d · MA%d" % [5 + i, 3 + i]
+			rt.font_size = 42
+			rt.pixel_size = 0.0011
+			rt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			rt.no_depth_test = true
+			rt.outline_size = 10
+			rt.position = Vector3(EIXO[i].x * 0.001 * 0.92, 0.66, EIXO[i].y * 0.001 * 1.25)
+			vp.add_child(rt)
+			rotulos.append(rt)
+		for caminho in [["res://chassi_arestas.bin", Color(0.184, 0.902, 0.902, 0.4)], ["res://chassi_arestas_casca.bin", Color(0.184, 0.902, 0.902, 0.8)]]:
+			_contorno(caminho[0], caminho[1])
+		msg = "CAD amr-leve.glb: %d peças da mesa e %d das células de carga animadas" % [n_mesa, n_canto]
+	func _sob(no: Node, prefixo: String) -> bool:
+		var p := no
+		while p != null and p != raiz:
+			if String(p.name).begins_with(prefixo):
+				return true
+			p = p.get_parent()
+		return false
+	func _centro_mm(mi: MeshInstance3D) -> Vector3:
+		var t := Transform3D.IDENTITY
+		var p: Node = mi
+		while p != raiz and p != null:
+			if p is Node3D:
+				t = (p as Node3D).transform * t
+			p = p.get_parent()
+		return t * mi.get_aabb().get_center()
+	func _cores_web(no: MeshInstance3D, feitos: Dictionary) -> void:
+		var m := no.mesh
+		if m == null:
+			return
+		for s in m.get_surface_count():
+			var mat := m.surface_get_material(s) as StandardMaterial3D
+			if mat != null and not feitos.has(mat.get_instance_id()):
+				feitos[mat.get_instance_id()] = true
+				mat.albedo_color = mat.albedo_color.srgb_to_linear()
+				mat.metallic = minf(mat.metallic, 0.5)
+	func _contorno(caminho: String, cor: Color) -> void:
+		if not FileAccess.file_exists(caminho):
+			return
+		var f := FileAccess.open(caminho, FileAccess.READ)
+		var fl := f.get_buffer(f.get_length()).to_float32_array()
+		f.close()
+		if fl.size() < 6:
+			return
+		var pts := PackedVector3Array()
+		pts.resize(fl.size() / 3)
+		for i in pts.size():
+			pts[i] = Vector3(fl[i * 3], fl[i * 3 + 1], fl[i * 3 + 2])
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = pts
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arr)
+		var no := MeshInstance3D.new()
+		no.mesh = am
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.albedo_color = cor
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		no.material_override = mt
+		raiz.add_child(no)
+	func _process(_dt: float) -> void:
+		if not montado:
+			if is_visible_in_tree():
+				_montar()
+			return
+		if sim == null or raiz == null:
+			return
 		var y: Array = []
 		for i in 4:
-			var h: float = 0.08 + sim.altura[i] * esc * 1.0
-			y.append(h)
-			var c: MeshInstance3D = cols[i]
-			(c.mesh as BoxMesh).size.y = h
-			c.position = Vector3(xs[i], h * 0.5, zs[i])
-		var ym: float = (y[0] + y[1] + y[2] + y[3]) * 0.25
-		plat.position = Vector3(0, ym + 0.025, 0)
-		var inc_x: float = ((y[0] + y[1]) - (y[2] + y[3])) * 0.5 / 1.3
-		var inc_z: float = ((y[1] + y[3]) - (y[0] + y[2])) * 0.5 / 0.7
-		plat.rotation = Vector3(-inc_z * 0.5, 0, inc_x * 0.5)
-		cam.position = Vector3(cos(yaw) * cos(pit), sin(pit), sin(yaw) * cos(pit)) * dist + Vector3(0, 0.3, 0)
-		cam.look_at(Vector3(0, 0.3, 0))
+			y.append(sim.altura[i])
+			(pivo_canto[i] as Node3D).position.y = sim.altura[i]
+			var h: MeshInstance3D = hastes[i]
+			var alt: float = maxf(sim.altura[i], 0.5)
+			(h.mesh as CylinderMesh).height = alt
+			h.position = Vector3(EIXO[i].x, TOPO_MACACO_MM + alt * 0.5, EIXO[i].y)
+			var rot := rotulos[i] as Label3D
+			var d: VirtualDrive = sim.drives[i]
+			rot.modulate = Color("#3ddc84") if (d.state == Cia402.OPERATION_ENABLED and sim.disjuntor[i]) else (Color("#ff6b6b") if (not sim.disjuntor[i] or d.state == Cia402.FAULT) else Color("#f5b942"))
+			(sens[i][0] as MeshInstance3D).material_override = mat_on if sim.sensor_inicial(i) else mat_off
+			(sens[i][1] as MeshInstance3D).material_override = mat_on if sim.sensor_baixo(i) else mat_off
+		var media: float = (y[0] + y[1] + y[2] + y[3]) * 0.25
+		var a: float = ((y[0] + y[1]) - (y[2] + y[3])) / (4.0 * 859.0)
+		var b: float = ((y[1] + y[3]) - (y[0] + y[2])) / (4.0 * 307.0)
+		pivo_mesa.transform = Transform3D(Basis(Vector3.BACK, a) * Basis(Vector3.RIGHT, -b), Vector3(0, media, 0))
+		cam.position = Vector3(cos(yaw) * cos(pit), sin(pit), sin(yaw) * cos(pit)) * dist + Vector3(0, 0.28, 0)
+		cam.look_at(Vector3(0, 0.28, 0))
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton:
 			if ev.button_index == MOUSE_BUTTON_LEFT:
 				_arr = ev.pressed
 			elif ev.pressed and ev.button_index == MOUSE_BUTTON_WHEEL_UP:
-				dist = maxf(1.5, dist * 0.92)
+				dist = maxf(1.2, dist * 0.92)
 			elif ev.pressed and ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				dist = minf(8.0, dist * 1.08)
+				dist = minf(7.0, dist * 1.08)
 		elif ev is InputEventMouseMotion and _arr:
 			yaw -= ev.relative.x * 0.01
-			pit = clampf(pit + ev.relative.y * 0.01, 0.1, 1.4)
+			pit = clampf(pit + ev.relative.y * 0.01, 0.05, 1.45)
 
 var sim := ElevacaoSim.new()
 var _graf: Array = []
@@ -193,7 +336,7 @@ func _ready() -> void:
 	_mesa = Mesa.new()
 	_mesa.sim = sim
 	v.add_child(_mesa)
-	v.add_child(_lbl("Vista 3D animada (ESQUEMÁTICA, não é o CAD; altura em escala ilustrativa) · arraste para girar, roda aproxima · SIMULADA", Tema.MUT, 12))
+	v.add_child(_lbl("Vista 3D com peças do CAD (conjuntos TZDS-H1, sensores IME18, mesa e células de carga); haste do macaco ESQUEMÁTICA (não existe separada no CAD); posição do eixo do CAD, canto de cada TL é hipótese · arraste para girar, roda aproxima · SIMULADA", Tema.MUT, 12))
 	_v3d = Vista3D.new()
 	_v3d.sim = sim
 	v.add_child(_v3d)

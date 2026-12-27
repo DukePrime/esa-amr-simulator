@@ -7,7 +7,7 @@ extends RefCounted
 #   regra do freio (abre com o drive habilitado); comando do freio nao identificado.
 # ESTIMADO (decisao do ESA): curso, mm por volta, contagens do encoder.
 
-const CURSO_MM := 120.0        # ESTIMADO
+const CURSO_MM := 150.0        # ESTIMADO
 const MM_POR_VOLTA := 0.5      # ESTIMADO (motor -> fuso, com reducao)
 const CONTAGENS_VOLTA := 10000.0   # ESTIMADO (igual aos demais drives do simulador)
 const SENSOR_INICIAL_MM := 2.0     # ESTIMADO; polaridade nao identificada
