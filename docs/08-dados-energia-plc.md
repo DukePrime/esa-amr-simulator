@@ -128,3 +128,17 @@ Impacto no ESA: a aba Energia pode mostrar tensão, corrente e SOC com escala re
 
 ### Informação do usuário (27/12/2026, a registrar como "informado")
 A rede CAN da bateria já existe no programa original; é **CAN bus puro (não CANopen)** e usa o **modo transparente** do módulo CM CAN (-KF001.72). Isso explica os bytes crus em `%IB4000..4079` e o conversor próprio (`sys - Selettra BMS - Conversion`), em vez de objetos CANopen como nos drives. Status: informado pelo usuário; a configuração do módulo (velocidade, IDs, modo) ainda não foi lida.
+
+### Configuração do módulo CM CAN -KF001.72 (lida na tela da cópia, 27/12/2026, só leitura)
+Fonte: propriedades do módulo no TIA aberto pelo usuário (`AMR_copia_leitura`); prints em `00_Gestao/Imagens/tia_cmcan72_*.jpg` (fora do git). Nada foi alterado.
+
+| Parâmetro | Valor lido | Status |
+|---|---|---|
+| Modo | CAN transparent (CAN bus puro) | confirmado |
+| Taxa de transmissão | 250 kbit/s | confirmado |
+| Endereços | entradas a partir de %I 3999 (1024 B), saídas a partir de %Q 3999 (128 B) | confirmado |
+| Mensagem de transmissão | `BMS_Outputs`, ID 0400FF80 (hex), 29 bits, ordem de bytes "Adjust" (CAN little endian, S7 big endian), envio cíclico/mudança de valor/remoto/ativação, ciclo 2000 ms, 8 bytes em %QB4000..4007 (BMS_Outputs.01..08, Unsigned 8) | confirmado |
+| Mensagens de recepção | 10, todas 29 bits, ordem "Adjust", "Update on power = Yes", 8 bytes cada: BatteryInformation.1 (%IB4000..4007, ID 04028005), BatteryInformation.2 (4008..4015), Cell.Voltage (4016..4023), Temperature.Statistics (4024..4031), Status.Information (4032..4039), Status.Information.1 (4040..4047), Status.Information.2 (4048..4055), FailureInformation (4056..4063), ChargingInformation (4064..4071), Limiting (4072..4079) | confirmado (nomes, tamanhos, endereços); ID lido só da 1ª (04028005); os demais seguem a lista de quadros do bloco de conversão (0x0403.., 0x0404.., 0x0405.., 0x0406.., 0x0407.., 0x0408.., 0x0409.., 0x040B.., 0x040D..) com o mesmo final 8005: hipótese, a conferir |
+| Proxies (transmissão/recepção) | não abertos | não identificado |
+
+Isso **confirma** a hipótese de que a struct `utdBattery - CanInput` ocupa %IB4000..%IB4079, na ordem das mensagens acima. Cada mensagem de 8 bytes carrega um grupo da struct (BatteryInformation.1 = tensão, corrente, SOC, vida; etc.).
