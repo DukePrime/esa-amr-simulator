@@ -436,7 +436,7 @@ func t_energia_json_valido() -> void:
 			if campo["status"] == "nao_identificado":
 				ok(campo["valor"] == "não identificado" or String(campo["valor"]).begins_with("não identificado"), "ausente = não identificado em " + c["id"])
 			ok(String(campo.get("origem", "")) != "", "origem preenchida em " + c["id"])
-	ok(vistos.size() == EnergiaSim.TAGS.size(), "10 componentes de energia")
+	ok(vistos.size() == EnergiaSim.TAGS.size(), "um componente por tag de energia")
 
 func t_energia_cadeia() -> void:
 	var s := EnergiaSim.new()
@@ -458,6 +458,25 @@ func t_energia_carga_e_entradas() -> void:
 	ok(s.entradas()[3][2] and s.entradas()[0][2], "retornos I2.5 e I1.4 em 1")
 	s.definir("FC1", "open")
 	ok(not s.calc()["ch"] and not s.entradas()[0][2], "FC1 aberto: sem carga e I1.4 = 0")
+
+func t_energia_chave_sf3() -> void:
+	var s := EnergiaSim.new()
+	s.definir("QA7", "ok")
+	s.sf3 = "off"
+	var c := s.calc()
+	ok(c["o"] and not c["qa"] and not c["q7"] and not c["ch"], "SF3 em OFF: QA4 e QA7 abrem, hibernacao continua")
+	s.sf3 = "auto"
+	c = s.calc()
+	ok(c["qa"] and c["aut"] and not c["man"], "SF3 em AUTO")
+
+func t_energia_folhas() -> void:
+	var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dados/folhas_energia.json"))
+	var c := EnergiaSim.new().calc()
+	for f in r["folhas"]:
+		for v in f["vivos"]:
+			ok(c.has(v["c"]), "condicao conhecida em %s: %s" % [f["id"], v["c"]])
+		for p in f["pecas"]:
+			ok(p["tag"] == "SF3" or EnergiaSim.TAGS.has(p["tag"]), "tag conhecida na folha: " + p["tag"])
 
 func t_energia_faixas() -> void:
 	var s := EnergiaSim.new()

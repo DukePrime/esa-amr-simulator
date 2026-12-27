@@ -1,13 +1,13 @@
 class_name PaginaEnergia
 extends Control
-# Aba Energia (SIMULADA por padrao; so escreve no PLC de teste AMR_Test se o usuario ligar a opcao): arvore, diagrama unifilar, ficha, "o que o PLC le",
+# Aba Energia (SIMULADA por padrao; so escreve no PLC de teste AMR_Test se o usuario ligar a opcao): arvore, folhas do eletrico, ficha, "o que o PLC le",
 # alimentacao 24 V, nivel de bateria simulado, ligar/desligar/desarmar e exercicio com medicao.
 # Dados: dados/energia.json (mesmo formato de componentes.json). Referencia: referencia/demo-energia.html.
 
 var sim := EnergiaSim.new()
 var db := {}
 var sel := "GB1"
-var diag: DiagramaEnergia
+var diag: FolhasEnergia
 var arvore: VBoxContainer
 var msg: Label
 var msg_box: PanelContainer
@@ -114,13 +114,22 @@ func _centro() -> Control:
 	msg_box.add_child(msg)
 	v.add_child(msg_box)
 	_msg("Clique em uma peça do diagrama ou da árvore. Na ficha, ligue, desligue ou desarme.")
-	diag = DiagramaEnergia.new()
+	var hs := HBoxContainer.new()
+	hs.add_theme_constant_override("separation", 6)
+	hs.add_child(_rot("Chave -SF3:", Tema.MUT, 13, false))
+	for pos in ["off", "manual", "auto"]:
+		var b := _bt(pos.to_upper(), func() -> void:
+			sim.sf3 = pos
+			atualizar(), "")
+		b.name = "sf3_" + pos
+		hs.add_child(b)
+	v.add_child(hs)
+	diag = FolhasEnergia.new()
 	diag.sim = sim
-	diag.db = db
 	diag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	diag.custom_minimum_size = Vector2(700, 440)
 	diag.clicou.connect(_selecionar)
 	v.add_child(diag)
+	v.add_child(_rot("Folhas do projeto elétrico E250905.AGV.001 R1V3, com o estado simulado por cima. Faixa colorida = trecho com tensão (laranja 48 V, azul 24 V, verde carga). Roda aproxima, arraste move, duplo clique volta.", Tema.MUT, 10))
 	v.add_child(_rot("Posição no AMR (3D) · arraste para girar, roda aproxima, clique numa caixa para selecionar", Tema.MUT, 12))
 	vista3d = Vista3DEnergia.new()
 	vista3d.clicou.connect(_selecionar)
@@ -230,8 +239,7 @@ func _restaurar() -> void:
 func atualizar() -> void:
 	if diag == null:
 		return
-	diag.sel = sel
-	diag.queue_redraw()
+	diag.atualizar(sel)
 	if vista3d != null:
 		vista3d.selecionar(sel)
 		vista3d.energizar(sim.calc(), sim.aula != "")
