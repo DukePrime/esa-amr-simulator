@@ -21,6 +21,7 @@ function acc(i) {
   return r;
 }
 const classe = (x, y, z, sx, sy, sz) => {
+  if (Math.abs(x) < 70 && z < -70 && y < 170 && Math.max(sx, sy) > 60) return "freio";
   if (Math.max(sx, sz) > 250) return "quadro";
   if (x < -60 && z < -80 && y < 240 && Math.abs(y - 158) < 60) return "direcao";
   if (x < -50 && z > 60 && y > 165) return "encoder";
@@ -78,7 +79,9 @@ for (const ci of motor.children) {
   for (const q of grupos.values()) {
     const ct = q.lo.map((v, c) => (v + q.hi[c]) / 2), sz = q.lo.map((v, c) => q.hi[c] - v);
     const cls = tipo === "Roda" ? "roda" : tipo === "Topo" ? "topo" : classe(ct[0], ct[1], ct[2], sz[0], sz[1], sz[2]);
-    { const L = por[cls] || (por[cls] = []); for (const t of q.t) L.push(t); }
+    if (cls === "quadro") { // quadro com y>212 vira preto (gabarito)
+      for (const t of q.t) { const yy = (P[I[t] * 3 + 1] + P[I[t + 1] * 3 + 1] + P[I[t + 2] * 3 + 1]) / 3; const kk = yy > 212 ? "preto" : "quadro"; (por[kk] || (por[kk] = [])).push(t); }
+    } else { const L = por[cls] || (por[cls] = []); for (const t of q.t) L.push(t); }
   }
   for (const cls in por) {
     const tris = new Float32Array(por[cls].length * 9);
@@ -92,7 +95,14 @@ for (const ci of motor.children) {
     entradas.push(e);
   }
 }
+let hub = null;
+{ const rn = j.nodes[motor.children.find((c) => j.nodes[c].name === "ESA_Motor_Roda")]; const p = j.meshes[rn.mesh].primitives[0]; const P = acc(p.attributes.POSITION);
+  const lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30];
+  for (let i = 0; i < P.length; i += 3) for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], P[i + c]); hi[c] = Math.max(hi[c], P[i + c]); }
+  const c0 = lo.map((v, c) => (v + hi[c]) / 2); let ro = 1e30;
+  for (let i = 0; i < P.length; i += 3) ro = Math.min(ro, Math.hypot(P[i] - c0[0], P[i + 1] - c0[1]));
+  hub = { c0, ro, szz: hi[2] - lo[2] }; }
 const roda = j.nodes[motor.children.find((c) => j.nodes[c].name === "ESA_Motor_Roda")];
 fs.writeFileSync(outBase + ".bin", Buffer.from(new Float32Array(floats).buffer));
-fs.writeFileSync(outBase + ".json", JSON.stringify({ entradas, roda_pos: roda.translation || [0, 0, 0] }));
+fs.writeFileSync(outBase + ".json", JSON.stringify({ entradas, roda_pos: roda.translation || [0, 0, 0], hub }));
 console.log("entradas:", entradas.map((e) => e.mesh + "/" + e.cls + " " + e.tri[1] / 9 + "tri " + e.edge[1] / 6 + "ar").join(" | "), "floats:", floats.length);

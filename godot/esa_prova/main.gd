@@ -842,10 +842,11 @@ var mat_mod: StandardMaterial3D
 var mat_roda: StandardMaterial3D
 
 var det_raizes: Array = []     # [{root, roda}] os dois modulos detalhados da vista Corpo transparente
-const DET_CLASSES := {
-	"quadro": [Color("#aeb9c6"), 0.55, 0.38], "topo": [Color("#4a515c"), 0.75, 0.3], "tracao": [Color("#1f6fe0"), 0.45, 0.32],
-	"direcao": [Color("#18a558"), 0.45, 0.32], "mola": [Color("#e8eef5"), 0.9, 0.18], "encoder": [Color("#8b4fd6"), 0.4, 0.35],
-	"fc": [Color("#e53935"), 0.3, 0.4], "roda": [Color("#ffc400"), 0.15, 0.5]}
+const DET_CLASSES := {   # paleta das fotos do modulo real (gabarito): preto, prata, freio zincado, roda amarela
+	"quadro": [Color("#e2e6ea"), 0.3, 0.34], "preto": [Color("#3a3f47"), 0.3, 0.36], "topo": [Color("#363b43"), 0.35, 0.34],
+	"tracao": [Color("#353a42"), 0.25, 0.4], "direcao": [Color("#353a42"), 0.25, 0.4], "mola": [Color("#23262b"), 0.4, 0.3],
+	"encoder": [Color("#353a42"), 0.25, 0.4], "fc": [Color("#e0e4e8"), 0.35, 0.28], "freio": [Color("#c3ccb4"), 0.35, 0.3],
+	"roda": [Color("#ffd200"), 0.05, 0.5]}
 
 # Modulos detalhados (ESA_Motor) com cor por componente e arestas escuras, como referencia/render-referencia.cjs.
 # Dados gerados por ferramentas/modulo_detalhe.js (modulo_detalhe.json/.bin, fora do git). Sem eles, ficam os TZ08 do chassi.
@@ -861,7 +862,7 @@ func _montar_detalhe() -> void:
 	var matE := StandardMaterial3D.new()
 	matE.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	matE.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	matE.albedo_color = Color(0.043, 0.055, 0.075, 0.55)
+	matE.albedo_color = Color(0.667, 0.706, 0.753, 0.38)
 	var partes: Array = []
 	for e in man["entradas"]:
 		var tri_off := int(e["tri"][0])
@@ -893,7 +894,7 @@ func _montar_detalhe() -> void:
 		mt.metallic = cfg[1]
 		mt.roughness = cfg[2]
 		mt.emission_enabled = true
-		mt.emission = (cfg[0] as Color) * 0.12
+		mt.emission = (cfg[0] as Color) * 0.16
 		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 		am.surface_set_material(0, mt)
 		var ev := PackedVector3Array()
@@ -932,6 +933,26 @@ func _montar_detalhe() -> void:
 				if pai == roda:
 					me.position = -roda.position
 				pai.add_child(me)
+		var hb: Dictionary = man.get("hub", {})
+		if not hb.is_empty():
+			var c0: Array = hb["c0"]
+			for par in [[float(hb["ro"]) + 1.0, float(hb["szz"]) * 0.82, Color("#d6dade")], [float(hb["ro"]) * 0.42, float(hb["szz"]) * 1.05, Color("#3a3f47")]]:
+				var cm := CylinderMesh.new()
+				cm.top_radius = par[0]
+				cm.bottom_radius = par[0]
+				cm.height = par[1]
+				var hm := StandardMaterial3D.new()
+				hm.albedo_color = par[2]
+				hm.metallic = 0.35
+				hm.roughness = 0.3
+				hm.emission_enabled = true
+				hm.emission = (par[2] as Color) * 0.16
+				cm.material = hm
+				var hi := MeshInstance3D.new()
+				hi.mesh = cm
+				hi.rotation.x = PI / 2.0   # eixo do cilindro em z
+				hi.position = Vector3(c0[0], c0[1], c0[2]) - roda.position   # cubo ilustrativo, gira com a roda
+				roda.add_child(hi)
 		root.visible = false
 		modelo_no.add_child(root)
 		det_raizes.append({"root": root, "roda": roda})
