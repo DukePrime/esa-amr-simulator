@@ -68,6 +68,17 @@ function Read-BatOut() {
   for ($k = 0; $k -lt $BatOutCount; $k++) { $q[$k] = [int]$inst.OutputArea.ReadByte([uint32]($BatOutStart + $k)) }
   return $q
 }
+# ---- Elevação virtual (v9): escreve %IB3000..3067 (68 B) e lê %QB3000..3063 (64 B). Godot faz o papel dos drives TL5..TL8 ----
+$ElvInStart = 3000; $ElvInCount = 68; $ElvOutStart = 3000; $ElvOutCount = 64
+$script:elvLast = [DateTime]::MinValue; $script:elvLinked = $false
+function Write-Elv($bytes) {
+  for ($k = 0; $k -lt $ElvInCount; $k++) { $inst.InputArea.WriteByte([uint32]($ElvInStart + $k), [byte]($bytes[$k] -band 0xFF)) }
+}
+function Read-ElvOut() {
+  $q = New-Object 'int[]' $ElvOutCount
+  for ($k = 0; $k -lt $ElvOutCount; $k++) { $q[$k] = [int]$inst.OutputArea.ReadByte([uint32]($ElvOutStart + $k)) }
+  return $q
+}
 function Read-Outputs() {
   $q = New-Object 'int[]' 64
   for ($k = 0; $k -lt 64; $k++) { $q[$k] = [int]$inst.OutputArea.ReadByte([uint32](1 + $k)) }
@@ -102,7 +113,6 @@ function SleepHb($ms) { $t = 0; while ($t -lt $ms) { Start-Sleep -Milliseconds 5
 # $d = -1 endereça essa DB. Com programa antigo as tags não existem.
 function Mov-Ativo { try { return [bool](PRd 'b' -1 'Habilitar') } catch { return $false } }
 function Set-MovimentoOff { try { foreach ($n in 'vNormX', 'vNormY', 'vNormA') { PWr 'f' -1 $n 0 }; PWr 'b' -1 'Habilitar' $false } catch { } }
-# Comando por módulo (sliders, fim de curso): desabilita o movimento do AMR e religa os drives, que o FB para ao desabilitar.
 function Sai-DoMovimento {
   if (-not (Mov-Ativo)) { return }
   Set-MovimentoOff; SleepHb 200
@@ -133,7 +143,7 @@ function Painel-Cmd($m) {
       foreach ($t in $st.tl) { if ($t.tl -eq 2 -or $t.tl -eq 4) { PWr 'f' $t.tl 'AnguloAlvoGraus' $t.angulo; PWr 'b' $t.tl 'ControleAngulo' $true } }   # Ligar não gira a direção: alvo = ângulo atual
       SleepHb 200
       foreach ($d in 1..4) { PWr 'b' $d 'Iniciar' $true }   # nova borda de Iniciar
-      try { PWr 'b' -1 'Manual' $true; PWr 'b' -1 'Habilitar' $true } catch { }   # o FB_Movimento_AMR escreve Iniciar/Parar dos drives a partir de Habilitar (vNorm = 0 até o 'mover')
+      PWr 'b' -1 'Manual' $true; PWr 'b' -1 'Habilitar' $true   # programa novo: o FB_Movimento_AMR escreve Iniciar/Parar dos drives a partir de Habilitar (vNorm = 0 até o 'mover')
       return @{ ok = $true; msg = 'Ligando os 4 drives.' }
     }
     'parar' {
@@ -177,7 +187,7 @@ function Painel-Cmd($m) {
       $st = Painel-Status
       if ($null -eq $st.veiculo) { return @{ ok = $false; msg = 'O PLC não tem a DB_Movimento_Cmd: baixe o programa novo no TIA.' } }
       if (@($st.tl | Where-Object { $_.estado -ne 40 }).Count -gt 0) { return @{ ok = $false; msg = 'Ligue os 4 drives antes de mover o AMR.' } }
-      # -1.0 / 1.0 (double): com inteiros o PowerShell escolhe Min(int,int) e arredonda 0,6 para 1
+      # -1.0 / 1.0 (double): com -1 e 1 inteiros o PowerShell escolhe Min(int,int) e arredonda 0,6 para 1 e 0,4 para 0.
       $x = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.x / 0.5)); $y = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.y / 0.35)); $a = [math]::Max(-1.0, [math]::Min(1.0, [double]$m.a / 25.0))
       PWr 'f' -1 'vNormX' $x; PWr 'f' -1 'vNormY' $y; PWr 'f' -1 'vNormA' $a
       PWr 'b' -1 'Habilitar' $true
@@ -307,6 +317,23 @@ try {
             Send-Json $ctx 500 @{ error = "erro na área de E/S do PLCSIM: $($_.Exception.Message)" } $origin
           }
         }
+        elseif ($path -eq '/elevacao' -and $ctx.Request.HttpMethod -eq 'POST') {
+          # Elevação virtual (Godot, aba CAN 2). Independe da página dos drives de tração; não mexe nos bytes deles.
+          $ebody = (New-Object System.IO.StreamReader($ctx.Request.InputStream, [System.Text.Encoding]::UTF8)).ReadToEnd()
+          $emsg = ConvertFrom-Json $ebody
+          $ei = @($emsg.i)
+          if ($ei.Count -ne $ElvInCount) { Send-Json $ctx 400 @{ error = "esperava $ElvInCount bytes em i (%IB3000..3067)" } $origin; continue }
+          try {
+            Write-Elv $ei
+            $eq = @(Read-ElvOut | ForEach-Object { [int]$_ })
+            $script:elvLast = Get-Date
+            if (-not $script:elvLinked) { $script:elvLinked = $true; Write-Host "  Elevação virtual conectada (%IB3000..3067 / %QB3000..3063)." -ForegroundColor Green }
+            Send-Json $ctx 200 @{ q = $eq; plc = "$($inst.OperatingState)"; instance = $inst.Name } $origin
+          } catch {
+            Write-Host "  Elevação: erro ao escrever/ler a área de E/S: $($_.Exception.Message)" -ForegroundColor Yellow
+            Send-Json $ctx 500 @{ error = "erro na área de E/S do PLCSIM: $($_.Exception.Message)" } $origin
+          }
+        }
         elseif ($path -eq '/io4' -and $ctx.Request.HttpMethod -eq 'POST') {
           $body = (New-Object System.IO.StreamReader($ctx.Request.InputStream, [System.Text.Encoding]::UTF8)).ReadToEnd()
           $msg = ConvertFrom-Json $body
@@ -343,6 +370,11 @@ try {
       try { Write-Bat (@(0) * $BatInCount) } catch { }
       Write-Host ("  {0}  Bateria virtual parou de responder: %IB3999..4079 = 00 (BMS sem resposta)." -f (Get-Date -Format 'HH:mm:ss')) -ForegroundColor Yellow
     }
+    if ($script:elvLinked -and ((Get-Date) - $script:elvLast).TotalMilliseconds -gt $TimeoutMs) {
+      $script:elvLinked = $false
+      try { Write-Elv (@(0) * $ElvInCount) } catch { }
+      Write-Host ("  {0}  Elevação virtual parou de responder: %IB3000..3067 = 00." -f (Get-Date -Format 'HH:mm:ss')) -ForegroundColor Yellow
+    }
     if ($linked -and ((Get-Date) - $lastPost).TotalMilliseconds -gt $TimeoutMs) {
       $linked = $false
       Write-Inputs $zeros
@@ -359,6 +391,7 @@ catch {
 finally {
   try { if ($inst) { Write-Inputs $zeros; Write-Host "Saindo: %IB1..%IB56 = 00 (sem resposta)." } } catch {}
   try { if ($inst -and $script:batLinked) { Write-Bat (@(0) * $BatInCount); Write-Host "Saindo: %IB3999..4079 = 00 (bateria sem resposta)." } } catch {}
+  try { if ($inst -and $script:elvLinked) { Write-Elv (@(0) * $ElvInCount); Write-Host "Saindo: %IB3000..3067 = 00 (elevação sem resposta)." } } catch {}
   try { if ($listener) { $listener.Stop(); $listener.Close() } } catch {}
   try { Stop-Transcript | Out-Null } catch {}
 }

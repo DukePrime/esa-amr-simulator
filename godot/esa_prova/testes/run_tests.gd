@@ -522,6 +522,45 @@ func t_elevacao_can2() -> void:
 	for i in 2000: e.step(0.02)
 	ok(absf(e.altura[0] - 30.0) < 3.0, "vai ate a altura alvo")
 
+func t_elevacao_plc() -> void:
+	var e := ElevacaoSim.new()
+	e.modo_plc = true
+	ok(ElevacaoSim.CURSO_MM == 161.0, "curso 161 mm (Parameters: 168 - 7)")
+	# saidas do PLC: TL5..TL8 com ControlWord 0x000F e 6000 pps (= 36 rpm), modo 3, big-endian (ordem S7)
+	var q := PackedByteArray()
+	q.resize(64)
+	for i in 4:
+		var o := i * 16
+		q[o + 1] = 0x0F
+		var v := 6000
+		q[o + 2] = (v >> 24) & 0xff; q[o + 3] = (v >> 16) & 0xff; q[o + 4] = (v >> 8) & 0xff; q[o + 5] = v & 0xff
+		q[o + 6] = 3
+	e.aplicar_saidas_plc(q)
+	ok(e.plc_recebido and e.plc_cw[2] == 0x000F and e.plc_pps[3] == 6000, "decodifica saidas %QB3000..3063")
+	e.altura = [80.0, 80.0, 80.0, 80.0]
+	for cwv in [0x06, 0x07, 0x0F]:   # partida CiA 402 feita pelo PLC
+		for i in 4: q[i * 16 + 1] = cwv
+		e.aplicar_saidas_plc(q)
+		for i in 50: e.step(0.02)
+	for i in 400: e.step(0.02)
+	for i in 4: eq(e.drives[i].state, Cia402.OPERATION_ENABLED)
+	ok(e.altura[1] > 80.0 and e.altura[0] < 80.0, "FR sobe e FL (inversao) desce com velocidade positiva")
+	e.mover(600.0)
+	ok(e.aviso.begins_with("Comando local ignorado"), "comando local ignorado no modo PLC")
+	var b := e.montar_entradas_plc()
+	ok(b.size() == 68 and b[67] > 0, "entradas %IB3000..3067 (68 B) com contador de vida")
+	# encoder: inverso do sys - EncoderTZBOT (CenterMode, 12 bits x 1200 voltas, -175..175, preset 78)
+	e.altura = [0.0, 0.0, 0.0, 0.0]
+	var total := 4096 * 1200
+	var raw := e.encoder_raw(1)
+	var signed := raw - total if raw >= total / 2 else raw
+	var n := (float(signed) + total / 2.0) / total
+	ok(absf((-175.0 + n * 350.0 + 78.0) - 7.0) < 0.01, "encoder FR: escalado = posicao minima 7,0")
+	var rawi := e.encoder_raw(0)
+	var signi := rawi - total if rawi >= total / 2 else rawi
+	var ni := 1.0 - (float(signi) + total / 2.0) / total
+	ok(absf((-175.0 + ni * 350.0 + 78.0) - 7.0) < 0.01, "encoder FL invertido: escalado = 7,0")
+
 func t_energia_faixas() -> void:
 	var s := EnergiaSim.new()
 	for p in [[100, "Cheio"], [75, "Cheio"], [74, "Normal"], [50, "Normal"], [49, "Baixo"], [30, "Baixo"], [29, "Crítico"]]:

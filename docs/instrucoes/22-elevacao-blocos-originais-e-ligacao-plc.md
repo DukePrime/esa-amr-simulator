@@ -1,0 +1,39 @@
+# 22 — Elevação: blocos originais do AMR no PLC de teste e ligação bidirecional com o Godot
+
+Data: 27/12/2026. Status: **Em revisão** (compila; falta o módulo CM CAN da elevação no Teste_CM_CAN e o teste no PLCSIM).
+
+## Regra do usuário (permanente)
+Todas as lógicas vêm do TIA original. O comando é sempre bidirecional: o que o TIA envia tem que surtir efeito no ESA, e o ESA devolve o retorno (posição, estado do drive, sensores). Quando ligado ao PLC, o Godot não inventa comportamento: só faz o papel dos drives, encoders e sensores.
+
+## O que foi feito no Teste_CM_CAN (Software PLC_2, só compilado, sem download)
+Os arquivos Siemens ficam em `04_Automacao\Export_AMR_elevacao` (fora do git). A AMR_copia_leitura só foi lida e exportada; nada foi salvo, compilado ou alterado nela.
+
+1. Backup do Teste antes da elevação (`Backups_TIA\Teste_CM_CAN_antes_elevacao_20261227.zap20`).
+2. Exportação dos blocos da elevação do AMR (`ExportBlocks`) e remoção dos textos pt-BR (o Teste só tem a cultura en-US).
+3. Importação em camadas (UDTs → FBs): FB - Lift, sys - Lift, sys - Lift - External, JogControl, PositionControl, sys - Spindle e PositionControl, sys - CIA402, sys - MoonsBLDV, sys - EncoderTZBOT, sys - Request(WithHMI), sys - TrapezoidalProfile, sys - Limit - MIN, st - limiter, DB Lift.
+4. Contexto de dados puros: UDTs do mc, DBs Global, Pls, Breakers, CanOpen, constante `CANOpenDevices` (valor 8 no AMR; a importação avisou que ela já existe no Teste, na tabela LSimoveC_Constantes).
+5. `Parameters_Lift`: só o membro `Lift` do DB Parameters do AMR (curso 7 a 168, VelMax 6, jog 0,5, Pitch 7, GearRation 24, encoder TZBOT 12 bits × 1200 voltas, escala -175..175, preset 78, InvertDirection/InvertScale em FL e RR).
+6. `STANDARD <> SFT`: o nome tem `<>` e não exporta; criado um **stub do ESA** com `Lift.Enabled` e `Emergency.FromSafety.Restored.OnBoard/Ok`. É simulado.
+7. Tags de E/S na tabela `Elevacao_IO` (tags com tipo UDT, como o AMR): TL5..TL8 Inputs em %I3000.0/3012.0/3024.0/3036.0, Outputs em %Q3000.0/3016.0/3032.0/3048.0, encoders BS2/BS3/BS5/BS6 em %ID3048/3052/3056/3060, home em %I3065.4..7 (hipótese do ESA).
+8. `FC_Elevacao_Chamada` (código do ESA em `bridge/plc/FC_Elevacao_Chamada.scl`) copia as E/S como o FC - Hardware Inputs/Outputs do AMR, força as entradas de contexto em TRUE (simulado) e chama `FB - Lift_DB` com `prm := Parameters_Lift.Lift`, `this := Lift`. O `Main` chama o bloco no OB1.
+9. Resultado: 0 erros; 2 avisos esperados (E/S sem módulo configurado; ProDiag).
+
+## Não copiado
+FB - SFT - Lift, FB - SFT - Spindle, SFT - Lift (segurança; o ESA não valida segurança), sys - Alarms_LiftTask, DBs Parameters e HMI inteiros. Nenhum erro na lógica original foi encontrado.
+
+## Ponte e Godot
+- Ponte (`bridge/plcsim-ponte-parte3.ps1`): nova rota `POST /elevacao` (escreve %IB3000..3067, lê %QB3000..3063), com zeragem em 3 s sem resposta e na saída. Backup `.bak_v8_antes_elevacao`.
+- Godot (aba CAN 2): opção "Ligar ao PLC de teste" (desligada por padrão). Ligada, o ESA segue as saídas do PLC, devolve status/velocidade dos drives, encoders (inverso do sys - EncoderTZBOT), disjuntores, freios, STO e sensor de home. Curso 161 mm (168 − 7) e mm por volta 7/24 (hipótese: Pitch/GearRation).
+- 71/71 testes (novo: `t_elevacao_plc`).
+
+## Confirmado, hipótese, decisão
+- Confirmado (Parameters do AMR): limites 7 e 168, 10000 pulsos/volta, Pitch, GearRation, parâmetros do encoder, inversões FL/RR; home do sys - Spindle é o limite superior.
+- Hipótese: ordem dos bytes do CM CAN (usado big-endian S7); bytes digitais %IB3064..3067 e home em %I3065.4..7; polaridade do home; sentido positivo sobe nos cantos sem inversão; pitch em mm/volta.
+- Decisão do ESA: stub de segurança, entradas de contexto em TRUE.
+
+## Roteiro de teste (quando o módulo CM CAN da elevação estiver no Teste)
+1. No TIA, no Teste_CM_CAN, confira que o módulo está no -KF002 e que os endereços são %I/%Q 3000 a 3063 (se não, ajuste no módulo ou nas tags de `Elevacao_IO`).
+2. Compile hardware e software e baixe o PLC_2 (o download é seu).
+3. Inicie a ponte (`bridge\EXECUTAR-parte3.bat`) e o Godot; na aba CAN 2 ligue "Ligar ao PLC de teste".
+4. Na tabela de monitoramento do Teste (`Elevacao_Teste`, vazia: adicione as linhas no TIA), modifique os bits `"Lift".Request.Enable."!On"`, depois `Request.Home."!On"` ou `Request.GoTo."!On"` com `Request.Data.Setpoint` entre 7 e 168 (os nomes exatos estão no DB Lift).
+5. Observe: os 4 cantos sobem/descem no 3D, `"Lift".Status.PositionControl.CurrentPosition` acompanha, e o home acende no topo.

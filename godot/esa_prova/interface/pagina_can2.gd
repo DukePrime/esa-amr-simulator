@@ -308,6 +308,13 @@ var _bt_fc := []
 var _bt_sto := []
 var _mesa: Mesa
 var _pulso := 0.0
+const PONTE_HOST := "127.0.0.1"
+const PONTE_PORTA := 8402
+const PONTE_PERIODO := 0.05
+var rapido := HttpRapido.new()
+var ponte_ligada := false
+var t_envio := 0.0
+var lbl_ponte: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -333,6 +340,7 @@ func _ready() -> void:
 	v.add_child(_selos("REDE CAN 2", "Módulo CM CAN -KF001.71 (ET 200SP)", "Elevação · TL5 a TL8"))
 	v.add_child(_aviso())
 	v.add_child(_barra())
+	v.add_child(_ponte_ui())
 	_mesa = Mesa.new()
 	_mesa.sim = sim
 	v.add_child(_mesa)
@@ -495,6 +503,59 @@ func _cartao(i: int) -> Control:
 	v.add_child(hb)
 	return p
 
+func _ponte_ui() -> Control:
+	var b := VBoxContainer.new()
+	var cb := CheckButton.new()
+	cb.text = "Ligar ao PLC de teste (ponte, FB - Lift original do AMR)"
+	cb.button_pressed = false
+	cb.tooltip_text = "Desligada por padrão (aba só simulada). Ligada, o ESA para de comandar: segue as saídas %QB3000..3063 do PLC de teste (TL5 a TL8) e devolve estado dos drives, encoders e sensores em %IB3000..3067, pela ponte 127.0.0.1:8402 (rota /elevacao). Só o PLC de teste; não valida segurança."
+	cb.toggled.connect(_ligar_ponte)
+	b.add_child(cb)
+	lbl_ponte = _lbl("PLC de teste: desligado (a ponte zera %IB3000..3067 em 3 s). Aba só simulada.", Tema.MUT, 12)
+	b.add_child(lbl_ponte)
+	b.add_child(_nota("Modo PLC: a lógica é a do TIA original (FB - Lift copiado do AMR). O ESA só faz o papel dos drives, encoders e sensores. Ordem dos bytes (S7), bytes digitais %IB3064..3067 e polaridade do home são HIPÓTESE; a confirmar no PLCSIM."))
+	return b
+
+func _ligar_ponte(ligar: bool) -> void:
+	ponte_ligada = ligar
+	sim.modo_plc = ligar
+	sim.plc_recebido = false
+	t_envio = PONTE_PERIODO
+	if ligar:
+		sim.reset()
+		sim.altura = [ElevacaoSim.CURSO_MM * 0.5, ElevacaoSim.CURSO_MM * 0.5, ElevacaoSim.CURSO_MM * 0.5, ElevacaoSim.CURSO_MM * 0.5]
+	if lbl_ponte != null:
+		lbl_ponte.text = "PLC de teste: conectando à ponte…" if ligar else "PLC de teste: desligado (a ponte zera %IB3000..3067 em 3 s). Aba só simulada."
+
+func _enviar_ponte(dt: float) -> void:
+	if not ponte_ligada:
+		return
+	var r: Variant = rapido.poll()
+	if r != null:
+		_resposta_ponte(r)
+	t_envio += dt
+	if not rapido.ocupado() and t_envio >= PONTE_PERIODO:
+		t_envio = 0.0
+		var corpo := JSON.stringify({"i": Array(sim.montar_entradas_plc())})
+		if not rapido.enviar(PONTE_HOST, PONTE_PORTA, "/elevacao", corpo):
+			lbl_ponte.text = "PLC de teste: não consegui abrir a conexão com a ponte."
+
+func _resposta_ponte(r: Dictionary) -> void:
+	var txt := (r["corpo"] as PackedByteArray).get_string_from_utf8()
+	if not r["ok"] or r["codigo"] == 0:
+		lbl_ponte.text = "PLC de teste: ponte não alcançada em %s:%d. Rode 04_Automacao\\Ponte_PLC_real\\EXECUTAR-parte3.bat." % [PONTE_HOST, PONTE_PORTA]
+		return
+	var j: Variant = JSON.parse_string(txt)
+	if r["codigo"] != 200 or typeof(j) != TYPE_DICTIONARY:
+		var e := str(j.get("error", txt)) if typeof(j) == TYPE_DICTIONARY else txt
+		lbl_ponte.text = "PLC de teste: a ponte respondeu %d: %s" % [r["codigo"], e.left(160)]
+		return
+	var q := PackedByteArray()
+	for x in j.get("q", []):
+		q.append(int(x) & 0xFF)
+	sim.aplicar_saidas_plc(q)
+	lbl_ponte.text = "PLC de teste: CONECTADO (%s, CPU %s). TL5 cw=0x%04X vel=%d pps · TL6 cw=0x%04X · TL7 cw=0x%04X · TL8 cw=0x%04X." % [j.get("instance", "?"), j.get("plc", "?"), sim.plc_cw[0], sim.plc_pps[0], sim.plc_cw[1], sim.plc_cw[2], sim.plc_cw[3]]
+
 func _sincronizar_botoes() -> void:
 	for g in _graf:
 		g.hist.clear()
@@ -514,7 +575,8 @@ func _amostrar() -> void:
 func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
-	sim.step(minf(dt, 0.1) * vel_sim)
+	_enviar_ponte(dt)
+	sim.step(minf(dt, 0.1) * (1.0 if ponte_ligada else vel_sim))
 	_pulso += dt
 	_amostrar()
 	_mesa.queue_redraw()

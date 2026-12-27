@@ -1,0 +1,35 @@
+FUNCTION "FC_Elevacao_Chamada" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+    // Chamada minima do FB - Lift original (copiado do AMR) para o PLCSIM de teste. Didatico ESA.
+    // Equivale a FC - Hardware Inputs/Outputs (NW14..21) do AMR: copia E/S dos drives TL5..TL8 e encoders BS2/3/5/6.
+    "Lift".FL.Drive.Input := "TL5_Inputs";
+    "Lift".FR.Drive.Input := "TL6_Inputs";
+    "Lift".RL.Drive.Input := "TL7_Inputs";
+    "Lift".RR.Drive.Input := "TL8_Inputs";
+    "Lift".FL.Encoder.Input.RawPosition := "BS2";
+    "Lift".FR.Encoder.Input.RawPosition := "BS3";
+    "Lift".RL.Encoder.Input.RawPosition := "BS5";
+    "Lift".RR.Encoder.Input.RawPosition := "BS6";
+    // Sensores de home (fim de curso superior) vindos da simulacao
+    "Lift".FL.Inputs.HomeSensor := "Elevacao_Home_FL";
+    "Lift".FR.Inputs.HomeSensor := "Elevacao_Home_FR";
+    "Lift".RL.Inputs.HomeSensor := "Elevacao_Home_RL";
+    "Lift".RR.Inputs.HomeSensor := "Elevacao_Home_RR";
+
+    // Entradas de contexto SIMULADAS (no AMR vem da seguranca/PLS/disjuntores - nao copiados)
+    "STANDARD <> SFT".Emergency.FromSafety.Restored.OnBoard := TRUE;
+    "STANDARD <> SFT".Emergency.FromSafety.Restored.Ok := TRUE;
+    "STANDARD <> SFT".Lift.Enabled := TRUE;
+    "Pls".Safe := TRUE;
+    "System".Status.Booted := TRUE;
+
+    // FB original, sem alteracao
+    "FB - Lift_DB"(prm := "Parameters_Lift".Lift, this := "Lift");
+
+    "TL5_Outputs" := "Lift".FL.Drive.Outputs;
+    "TL6_Outputs" := "Lift".FR.Drive.Outputs;
+    "TL7_Outputs" := "Lift".RL.Drive.Outputs;
+    "TL8_Outputs" := "Lift".RR.Drive.Outputs;
+END_FUNCTION
