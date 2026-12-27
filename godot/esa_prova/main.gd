@@ -409,6 +409,7 @@ var env_chassi: Environment
 var bat_mat := StandardMaterial3D.new()
 var mot_mat := StandardMaterial3D.new()
 var elo_no: MeshInstance3D
+var casca_no: MeshInstance3D
 var trilha_mesh: ImmediateMesh
 var piso_chassi: MeshInstance3D
 
@@ -599,13 +600,18 @@ func _cores_como_web(raiz: Node, feitos: Dictionary) -> void:
 
 # Contorno do chassi no estilo "vidro com arestas" (gerado por ferramentas/arestas_glb.js a partir do glb; fora do git).
 func _montar_arestas(raiz: Node3D) -> void:
-	var caminho := "res://chassi_arestas.bin"
+	arestas_no = _malha_arestas(raiz, "res://chassi_arestas.bin", Color(0.3, 0.9, 0.85))
+	casca_no = _malha_arestas(raiz, "res://chassi_arestas_casca.bin", Color(1.5, 2.2, 2.2))
+
+func _malha_arestas(raiz: Node3D, caminho: String, cor: Color) -> MeshInstance3D:
 	if not FileAccess.file_exists(caminho):
-		return
+		return null
 	var f := FileAccess.open(caminho, FileAccess.READ)
 	var bytes := f.get_buffer(f.get_length())
 	f.close()
 	var fl := bytes.to_float32_array()
+	if fl.size() < 6:
+		return null
 	var pts := PackedVector3Array()
 	pts.resize(fl.size() / 3)
 	for i in pts.size():
@@ -615,14 +621,15 @@ func _montar_arestas(raiz: Node3D) -> void:
 	arr[Mesh.ARRAY_VERTEX] = pts
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arr)
-	arestas_no = MeshInstance3D.new()
-	arestas_no.mesh = am
+	var no := MeshInstance3D.new()
+	no.mesh = am
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mt.albedo_color = Color(0.35, 1.0, 0.95)
-	arestas_no.material_override = mt
-	arestas_no.visible = false
-	raiz.add_child(arestas_no)
+	mt.albedo_color = cor
+	no.material_override = mt
+	no.visible = false
+	raiz.add_child(no)
+	return no
 
 # linha luminosa tracejada ligando os dois modulos (ilustrativa, nao e cabo real); criada no primeiro uso
 func _montar_elo() -> void:
@@ -667,7 +674,7 @@ func _coletar_corpo(no: Node) -> void:
 	for f in no.get_children():
 		if f.name.begins_with("ESA_Direcao"):
 			continue
-		if f is MeshInstance3D and f != arestas_no and not (f.name.begins_with("ESA_Roda")):
+		if f is MeshInstance3D and f != arestas_no and f != casca_no and not (f.name.begins_with("ESA_Roda")):
 			corpo_meshes.append(f)
 		_coletar_corpo(f)
 
@@ -795,6 +802,8 @@ func set_raiox(v: bool) -> void:
 	raiox = v
 	if arestas_no != null:
 		arestas_no.visible = v
+	if casca_no != null:
+		casca_no.visible = v
 	if elo_no != null:
 		elo_no.visible = v
 	if env_chassi != null:

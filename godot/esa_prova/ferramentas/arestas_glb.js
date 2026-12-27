@@ -33,16 +33,17 @@ function mat(n) { // TRS/matrix -> 4x4 coluna-maior
 const mul = (A, B) => { const r = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let rr = 0; rr < 4; rr++) for (let k = 0; k < 4; k++) r[c * 4 + rr] += A[k * 4 + rr] * B[c * 4 + k]; return r; };
 const apply = (M, v) => [M[0] * v[0] + M[4] * v[1] + M[8] * v[2] + M[12], M[1] * v[0] + M[5] * v[1] + M[9] * v[2] + M[13], M[2] * v[0] + M[6] * v[1] + M[10] * v[2] + M[14]];
 const cosLim = Math.cos((Number(ang) * Math.PI) / 180), minL2 = Number(minLen) ** 2;
-const saida = [];
+const saida = [], casca = [];
+const CASCA = /(CHAPA_FRONTAL|CHAPA_TRASEIRA|LATERAL_FRONTAL_|LATERAL_TRASEIRA_|LATERAL_CENTRAL|LATERAL_CANTO|PORTA_LATERAL|TAMPA_LATERAL|FECHAMENTO_TRASEIRO)/;
 function visita(i, M, pular) {
   const n = j.nodes[i];
   const nome = n.name || "";
   if (nome === "ESA_Motor" || /^ESA_(Direcao|Roda)/.test(nome) || /^TZ08/.test(nome) || /SCANNER|MICROSCAN|BATERIA|^HC-48V|^TZDS-H1/i.test(nome)) return;
   const W = mul(M, mat(n));
-  if (n.mesh !== undefined) arestas(j.meshes[n.mesh], W);
+  if (n.mesh !== undefined) arestas(j.meshes[n.mesh], W, CASCA.test(nome) && !/VEDA/i.test(nome));
   for (const c of n.children || []) visita(c, W);
 }
-function arestas(mesh, W) {
+function arestas(mesh, W, ehCasca) {
   for (const p of mesh.primitives) {
     if (p.mode !== undefined && p.mode !== 4) continue;
     const pos = acc(p.attributes.POSITION);
@@ -51,7 +52,7 @@ function arestas(mesh, W) {
     const chave = new Map(); // posicao soldada -> id
     const id = (k) => { const v = P(k); const kk = v.map((x) => Math.round(x * 20)).join(","); let r = chave.get(kk); if (r === undefined) { r = chave.size; chave.set(kk, r); } return r; };
     const vs = new Map(); const ids = new Array(pos.length / 3);
-    { let lo=[1e30,1e30,1e30],hi=[-1e30,-1e30,-1e30]; for(let k=0;k<pos.length/3;k++){const v=P(k);for(let q=0;q<3;q++){lo[q]=Math.min(lo[q],v[q]);hi[q]=Math.max(hi[q],v[q]);}} if(Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])<Number(minDiag)) continue; }
+    { let lo=[1e30,1e30,1e30],hi=[-1e30,-1e30,-1e30]; for(let k=0;k<pos.length/3;k++){const v=P(k);for(let q=0;q<3;q++){lo[q]=Math.min(lo[q],v[q]);hi[q]=Math.max(hi[q],v[q]);}} if(Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])<Number(minDiag) && !ehCasca) continue; }
     const faces = [];
     for (let t = 0; t + 2 < idx.length; t += 3) {
       const a = idx[t], bb = idx[t + 1], c = idx[t + 2];
@@ -72,10 +73,11 @@ function arestas(mesh, W) {
       const d = r.p[0].map((x, q) => x - r.p[1][q]); if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] < minL2) continue;
       let marca = r.n.length === 1;
       if (r.n.length >= 2) { const a = r.n[0], c = r.n[1]; marca = a[0] * c[0] + a[1] * c[1] + a[2] * c[2] < cosLim; }
-      if (marca) saida.push(...r.p[0], ...r.p[1]);
+      if (marca) (ehCasca ? casca : saida).push(...r.p[0], ...r.p[1]);
     }
   }
 }
 for (const s of j.scenes[0].nodes) visita(s, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 fs.writeFileSync(out, Buffer.from(new Float32Array(saida).buffer));
-console.log("segmentos:", saida.length / 6, "bytes:", saida.length * 4);
+fs.writeFileSync(out.replace(/\.bin$/, "_casca.bin"), Buffer.from(new Float32Array(casca).buffer));
+console.log("casca:", casca.length / 6, "segmentos:", saida.length / 6, "bytes:", saida.length * 4);
