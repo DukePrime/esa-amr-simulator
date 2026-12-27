@@ -790,8 +790,6 @@ func set_raiox(v: bool) -> void:
 		env_chassi.glow_intensity = 1.2
 		env_chassi.glow_bloom = 0.15
 		env_chassi.glow_hdr_threshold = 0.8
-	if pagina != null:
-		pagina.call("hud_visivel", not v)
 	if vidro_mat == null:
 		vidro_mat = StandardMaterial3D.new()
 		vidro_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
