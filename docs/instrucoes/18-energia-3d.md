@@ -2,6 +2,9 @@
 
 Status: **Em revisão** (não validado pelo usuário). Didático; não valida segurança.
 
+## Atualização: prévia aprovada aplicada no Godot (27/12/2026)
+A vista usa agora `godot/esa_prova/dados/energia_prancha.json` (no git), com os 15 itens numerados, cor por função e legenda. Sem `*`: posição do modelo 3D. Com `*`: posição aproximada lida do projeto elétrico. Botões **Vista 3D** e **Vista de cima**. O usuário aprovou a prévia ("ok aplique no godot"); a tela no Godot ainda precisa da conferência dele. O `energia_posicoes.json` e os níveis cad/provável/zona abaixo ficam como registro da primeira versão.
+
 ## O que é
 Abaixo do diagrama unifilar da aba Energia há uma vista 3D do AMR (contorno do chassi do CAD, mesmo estilo do Drive virtual) com caixas nas posições das peças de energia. Arraste para girar, roda aproxima, clique numa caixa para selecionar o componente (ficha e diagrama acompanham). A linha abaixo da vista diz o que se sabe da posição do componente selecionado.
 
@@ -22,7 +25,7 @@ Abaixo do diagrama unifilar da aba Energia há uma vista 3D do AMR (contorno do 
 
 Cores na tela: verde = cad, âmbar = provável, azul = zona, cinza = não identificado.
 
-## Posições lidas do projeto elétrico (prévia, ainda não aplicada no Godot)
+## Posições lidas do projeto elétrico (aplicadas no Godot)
 Aproximadas, a partir dos desenhos. Confirmar no AMR.
 
 | Tag | Onde | Folha (página do PDF) |

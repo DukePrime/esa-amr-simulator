@@ -1,17 +1,17 @@
 class_name Vista3DEnergia
 extends SubViewportContainer
 # Vista 3D da aba Energia: contorno do chassi (arestas do CAD) + caixas nas posicoes das pecas de energia.
-# Posicoes: dados/energia_posicoes.json (extraidas do CAD por ferramentas/posicoes_glb.js; fora do git).
-# Cada item tem um nivel de evidencia: cad / provavel / zona / nao_identificado. SIMULADO/didatico: nao valida nada.
+# Posicoes: dados/energia_prancha.json (15 itens aprovados na previa). origem: "cad" = modelo 3D;
+# "projeto" = posicao aproximada lida das folhas de layout do eletrico (rotulo com *). Didatico: nao valida nada.
 
 signal clicou(tag: String)
 
 const ESCALA := 0.001                       # mm -> m
-const COR_NIVEL := {
-	"cad": Color(0.30, 0.90, 0.50),
-	"provavel": Color(1.0, 0.75, 0.25),
-	"zona": Color(0.45, 0.65, 1.0),
-	"nao_identificado": Color(0.62, 0.66, 0.70),
+const COR_CAT := {
+	"bateria": Color(1.0, 0.77, 0.19),
+	"protecao": Color(1.0, 0.42, 0.24),
+	"carga": Color(0.22, 0.89, 0.49),
+	"fonte": Color(0.30, 0.64, 1.0),
 }
 var sel := ""
 var dados := {}
@@ -60,25 +60,21 @@ func _carregar() -> void:
 	for par in [["res://chassi_arestas.bin", Color(0.184, 0.902, 0.902, 0.35)], ["res://chassi_arestas_casca.bin", Color(0.184, 0.902, 0.902, 0.7)]]:
 		if _arestas(par[0], par[1]):
 			ok_chassi = true
-	var caminho := "res://dados/energia_posicoes.json"
-	if not FileAccess.file_exists(caminho):
-		msg_falta = "Posições 3D não encontradas (dados/energia_posicoes.json fica fora do git: gere com ferramentas/posicoes_glb.js)."
-		return
-	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(caminho))
+	var caminho := "res://dados/energia_prancha.json"
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(caminho)) if FileAccess.file_exists(caminho) else null
 	if typeof(j) != TYPE_DICTIONARY:
-		msg_falta = "dados/energia_posicoes.json inválido."
+		msg_falta = "dados/energia_prancha.json ausente ou inválido."
 		return
 	dados = j
 	if not ok_chassi:
 		msg_falta = "Contorno do chassi não encontrado (chassi_arestas.bin fora do git); só as caixas das peças aparecem."
 	for d in dados.get("itens", []):
-		var cor: Color = COR_NIVEL.get(d["nivel"], Color.WHITE)
+		var cor: Color = COR_CAT.get(d["cat"], Color.WHITE)
+		var aprox: bool = d["origem"] != "cad"
 		var mt := StandardMaterial3D.new()
 		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mt.albedo_color = Color(cor, 0.45)
+		mt.albedo_color = cor
 		var caixas := []
-		var topo := Vector3(0, -1e9, 0)
 		var soma := Vector3.ZERO
 		for p in d["pecas"]:
 			var c := Vector3(p["c"][0], p["c"][1], p["c"][2])
@@ -90,22 +86,79 @@ func _carregar() -> void:
 			no.material_override = mt
 			no.position = c
 			raiz.add_child(no)
+			# arestas: claras quando a posicao e aproximada, escuras quando vem do CAD
+			_linhas(_arestas_caixa(c, t), Color(1, 1, 1, 0.9) if aprox else Color(0.05, 0.05, 0.05, 0.9))
 			caixas.append({"no": no, "aabb": AABB((c - t / 2.0) * ESCALA, t * ESCALA)})
 			soma += c
-			topo.y = maxf(topo.y, c.y + t.y / 2.0)
+		var centro := soma / float(d["pecas"].size())
+		var lp := Vector3(d["rotulo_pos"][0], d["rotulo_pos"][1], d["rotulo_pos"][2])
+		_linhas(PackedVector3Array([centro, lp]), Color(cor, 0.7)).sorting_offset = 1.0
 		var rot := Label3D.new()
-		rot.text = String(d["rotulo"])
+		rot.text = "%d  %s%s" % [int(d["n"]), d["rotulo"], " *" if aprox else ""]
 		rot.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		rot.no_depth_test = true
+		rot.render_priority = 3
+		rot.outline_render_priority = 2
 		rot.pixel_size = 1.0
-		rot.font_size = 40
-		rot.outline_size = 10
+		rot.font_size = 38
+		rot.outline_size = 14
 		rot.modulate = cor
-		var centro := soma / float(d["pecas"].size())
-		rot.position = Vector3(centro.x, topo.y + 70.0, centro.z)
+		rot.position = lp
 		raiz.add_child(rot)
 		itens.append({"def": d, "caixas": caixas, "mat": mt, "cor": cor})
 	_realcar()
+
+# Le o arquivo direto: a aba monta a legenda antes de esta vista entrar na arvore.
+static func legenda() -> Array:
+	var r := []
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://dados/energia_prancha.json"))
+	if typeof(j) != TYPE_DICTIONARY:
+		return r
+	for d in j["itens"]:
+		r.append({"texto": "%d  %s%s  %s" % [int(d["n"]), d["rotulo"], " *" if d["origem"] != "cad" else "", d["nome"]],
+			"cor": COR_CAT.get(d["cat"], Color.WHITE)})
+	return r
+
+func vista_de_cima(cima: bool) -> void:
+	yaw = 0.0 if cima else 0.75
+	pit = 1.5 if cima else 0.85
+	dist = 3.0 if cima else 2.5
+	_atualiza_cam()
+
+func _arestas_caixa(c: Vector3, t: Vector3) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	var h := t / 2.0
+	for eixo in 3:
+		var a := (eixo + 1) % 3
+		var b := (eixo + 2) % 3
+		for sa in [-1.0, 1.0]:
+			for sb in [-1.0, 1.0]:
+				var p := c
+				p[a] += sa * h[a]
+				p[b] += sb * h[b]
+				var q := p
+				p[eixo] -= h[eixo]
+				q[eixo] += h[eixo]
+				pts.append(p)
+				pts.append(q)
+	return pts
+
+func _linhas(pts: PackedVector3Array, cor: Color) -> MeshInstance3D:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pts
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arr)
+	var no := MeshInstance3D.new()
+	no.mesh = am
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.albedo_color = cor
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.no_depth_test = true
+	no.material_override = mt
+	raiz.add_child(no)
+	return no
 
 func _arestas(caminho: String, cor: Color) -> bool:
 	if not FileAccess.file_exists(caminho):
@@ -145,15 +198,25 @@ func _ativo(it: Dictionary) -> bool:
 func _realcar() -> void:
 	for it in itens:
 		var cor: Color = it["cor"]
-		(it["mat"] as StandardMaterial3D).albedo_color = Color(cor.lightened(0.35), 0.95) if _ativo(it) else Color(cor, 0.4)
+		var m := it["mat"] as StandardMaterial3D
+		if sel == "" or not _ha_item(sel):
+			m.albedo_color = cor
+		else:
+			m.albedo_color = cor.lightened(0.55) if _ativo(it) else cor.darkened(0.45)
 
-# Texto sobre a posicao do componente selecionado (ou do item sob o mouse).
+func _ha_item(tag: String) -> bool:
+	for it in itens:
+		if tag in it["def"].get("tags", []):
+			return true
+	return false
+
+# Texto sobre a posicao do componente selecionado.
 func info(tag: String) -> String:
 	for it in itens:
 		if tag in it["def"].get("tags", []):
 			var d: Dictionary = it["def"]
-			return "Posição 3D [%s]: %s" % [d["nivel"], d["nota"]]
-	return "Posição 3D: não identificada no CAD para -%s." % tag
+			return "-%s, %s: %s" % [tag, d["nome"], d["nota"]]
+	return "Posição 3D: -%s não está na vista." % tag
 
 func _atualiza_cam() -> void:
 	if cam == null:
@@ -182,7 +245,7 @@ func _entrada(ev: InputEvent) -> void:
 			if mm.position.distance_to(_press) > 4.0:
 				_moveu = true
 			yaw -= mm.relative.x * 0.008
-			pit = clampf(pit + mm.relative.y * 0.008, -0.2, 1.45)
+			pit = clampf(pit + mm.relative.y * 0.008, -0.2, 1.5)
 			_atualiza_cam()
 
 func _escolher(pos: Vector2) -> void:
