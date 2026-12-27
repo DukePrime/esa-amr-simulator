@@ -478,6 +478,23 @@ func t_energia_folhas() -> void:
 		for p in f["pecas"]:
 			ok(p["tag"] == "SF3" or EnergiaSim.TAGS.has(p["tag"]), "tag conhecida na folha: " + p["tag"])
 
+func t_energia_setores() -> void:
+	var ids := {}
+	var c := EnergiaSim.new().calc()
+	for i in UnifilarEnergia.ITENS:
+		ok(not ids.has(i["id"]), "item unico: " + i["id"])
+		ids[i["id"]] = true
+		ok(UnifilarEnergia.XD.has(i["xd"]), "borne conhecida: " + i["id"])
+		ok(i["qtd"] > 0 and String(i["pag"]) != "" and String(i["borne"]) != "", "item com origem: " + i["id"])
+	for x in UnifilarEnergia.XD:
+		ok(c.has(UnifilarEnergia.XD[x]["chave"]), "chave de tensao existe: " + x)
+	var u := UnifilarEnergia.new()
+	u.sim = EnergiaSim.new()
+	for st in UnifilarEnergia.SETORES:
+		u.abrir(st[0])
+		ok(u.setor == st[0] and (st[0] == "geral" or u.trechos.size() > 0), "setor abre: " + st[0])
+	u.free()
+
 func t_energia_faixas() -> void:
 	var s := EnergiaSim.new()
 	for p in [[100, "Cheio"], [75, "Cheio"], [74, "Normal"], [50, "Normal"], [49, "Baixo"], [30, "Baixo"], [29, "Crítico"]]:

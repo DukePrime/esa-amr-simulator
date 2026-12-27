@@ -124,10 +124,28 @@ func _centro() -> Control:
 		b.name = "sf3_" + pos
 		hs.add_child(b)
 	v.add_child(hs)
+	var fl := HFlowContainer.new()
+	fl.add_theme_constant_override("h_separation", 6)
+	fl.add_theme_constant_override("v_separation", 4)
+	var bsetor := {}
+	for st in UnifilarEnergia.SETORES:
+		var b := Button.new()
+		b.text = st[1]
+		b.toggle_mode = true
+		b.name = "setor_" + st[0]
+		var sid: String = st[0]
+		b.pressed.connect(func() -> void: diag.abrir(sid))
+		bsetor[sid] = b
+		fl.add_child(b)
+	v.add_child(fl)
 	diag = UnifilarEnergia.new()
 	diag.sim = sim
 	diag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	diag.clicou.connect(_selecionar)
+	diag.setor_mudou.connect(func(id: String) -> void:
+		for k in bsetor:
+			bsetor[k].set_pressed_no_signal(k == id))
+	bsetor["geral"].set_pressed_no_signal(true)
 	v.add_child(diag)
 	v.add_child(_rot("Componentes na ordem do projeto elétrico E250905.AGV.001 R1V3 (folhas 77 a 113). Fluxo de energia: laranja 48 V, azul 24 V, verde carga; só corre onde há tensão. Caminhos dos fios ilustrativos; não validam segurança.", Tema.MUT, 10))
 	v.add_child(_rot("Posição no AMR (3D) · arraste para girar, roda aproxima, clique numa caixa para selecionar", Tema.MUT, 12))
