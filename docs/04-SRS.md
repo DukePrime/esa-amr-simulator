@@ -86,15 +86,21 @@ O aluno usa o **TIA Portal e o PLCSIM do próprio computador**, com licença pr�
 | RF-CEN-02 | O aluno **deve** poder **acionar controles virtuais** (joystick, seletora manual/automático, botões de reset e de partida, fins de curso, disjuntores) | Acionar o controle muda a entrada do PLC no endereço correto |
 | RF-CEN-03 | **Deve** haver uma **tela de ligação** com a tabela sinal ↔ endereço ↔ origem (ESA ou PLC), com estado da conexão | A tela lista todos os sinais da fatia 1 e mostra o valor atual |
 | RF-CEN-04 | **Deve** haver controle **Executar / Pausar / Passo / Reiniciar** da simulação | Pausar congela o 3D e a escrita nas entradas do PLC; Reiniciar volta ao estado inicial |
-| RF-CEN-05 | **Pode** haver **mais de uma cena** (ex.: pista com fio no piso, estação) | FUT; lista de cenas depende de decisão do usuário |
+| RF-CEN-05 | **Pode** haver **mais de uma cena** (ex.: pista com fio no piso, estação, esteiras, outros robôs, Fleet Manager) | **Fase 2**; detalhar ao fim da Fase 1 |
 | RF-CEN-06 | Os **recursos de aprendizagem** (ficha do componente, rastreio a circuito e tag, selo de origem do dado, falhas, critérios) **devem** estar disponíveis dentro da cena, sem trocar de programa | Selecionar uma roda na cena abre ficha, circuito, tag e falhas dela |
 
 **Comparação com o Factory I/O (levantada na conversa do drive virtual, a partir de docs.factoryio.com; não reverificada aqui):** o Factory I/O tem editor de cenas, drivers de PLC, painel de tags e injeção de falhas. O ESA já tem ligação com o PLC, AMR em 3D e algumas falhas. **Faltam** editor de cenários e painel de tags (este último coberto por RF-CEN-03). Diferenciais **sugeridos, ainda não confirmados pelo usuário [P]:** exercícios guiados, diagnóstico ligado ao elétrico e ao TIA, avaliação do aluno. O **editor de cenários** não está nos requisitos: é a dúvida 2 abaixo.
 
+**Decisão do usuário, 27/12/2026 (duas vertentes) [D]:** "Ideia é ter 2 vertentes: uma para o AMR, onde vamos abordar a estrutura e programação do AMR. A outra (2ª fase) é, com o AMR todo estruturado, simular um cenário de Fleet Manager com interação com outro dispositivo (esteiras, robôs etc.). Importante: o foco inicial é no AMR e na estrutura interna, como já foi evidenciado no Roadmap."
+
+- **Fase 1 (foco inicial):** o AMR e sua estrutura interna: estrutura e programação. A v1 é a fatia tração e direção.
+- **Fase 2:** com o AMR completo, **cenário de Fleet Manager** com outros dispositivos (esteiras, robôs etc.). Requisitos de cenário com outros dispositivos e de Fleet Manager/MC ficam **fora da v1**; só se detalham ao fim da Fase 1.
+- **Efeito:** a dúvida 1 abaixo está respondida (começa só com o AMR; outras máquinas entram na Fase 2). Para a dúvida 2, **leitura minha [P]:** cenas com outros dispositivos e o editor de cenários ficam na Fase 2; na v1 basta piso e AMR. Falta o usuário confirmar. RF-CEN-05 passa a ser Fase 2.
+
 **Dúvidas que só o Nagabe pode resolver:**
 
-1. **Referência:** "parecido com o Factory I/O" significa só o **estilo** (cena 3D, controles virtuais, ligação por driver) ou também **vender/usar como biblioteca de cenas** de várias máquinas? Meu SRS assume só o AMR do SL250905.
-2. **Cenas da v1:** basta **um piso vazio com o AMR**, ou a primeira versão já precisa de **estação, carregador ou obstáculos**?
+1. ~~**Referência**~~ **Respondida (27/12/2026):** começa só com o AMR do SL250905; outros dispositivos e Fleet Manager na Fase 2.
+2. **Cenas da v1:** leitura minha é piso e AMR, com o resto na Fase 2. **A confirmar.**
 3. **Modos de aprendizagem:** a v1 tem só **laboratório** (programar e observar) ou também **demonstração** e **desafio** com pontuação?
 4. **Instrutor:** gestão de turma, relatórios e exercícios cadastrados entram na v1 ou ficam depois?
 5. **Quem usa:** o aluno programa em **um PLC próprio** (TIA e PLCSIM Advanced dele). Isso exige a **licença do Advanced para cada aluno**. Confirma que é esse o modelo, ou o ESA deve também rodar **sem PLC** (modo autônomo, RF-PLC-07) na v1?
