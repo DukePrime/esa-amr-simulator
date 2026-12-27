@@ -31,3 +31,6 @@ Uma aba "Energia" ao lado de "Drive virtual", no simulador Godot. É **simulada*
 
 ## Arquivos
 `dados/energia.json`, `nucleo/energia_sim.gd`, `interface/energia.gd`, `interface/diagrama_energia.gd`; abas em `interface/pagina.gd`. Testes: `t_energia_*` em `testes/run_tests.gd` (57/57 passam). Capturas ficam fora do git.
+
+## Validação do diagrama unifilar (27/12/2026)
+O usuário (Nagabe) conferiu o diagrama unifilar da aba Energia (GB1, QB1, FC1 a FC5, TB1, QA4, QA7 e as saídas) e confirmou: "está de acordo com o projeto elétrico". **Validado só o diagrama e a ordem da cadeia.** Continuam em revisão: vista 3D e fluxo (percursos ilustrativos), posições aproximadas (*), escala do BMS, QA4 (comando), FC6 a FC14 e a ligação com o PLC de teste (não testada ao vivo).
