@@ -136,6 +136,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 19:15 (Brasília) | Matriz de rastreabilidade semente de tração e direção (M5), primeiro rascunho | `docs/07-matriz-rastreabilidade.md`, montada com os dados já registrados | Em revisão |
 | 26/12/2026 19:22 (Brasília) | Matriz completada com encoders, fins de curso, cabos, bornes e peças 3D | Levantamento só de leitura (elétrico, cópia do TIA e GLB); 3 divergências do projeto do AMR registradas | Em revisão |
 | 26/12/2026 21:09 (Brasília) | Plataforma do ESA: **Godot** | Decisão do usuário: "vou escolher o Godot", depois de comparar com Unity e three.js. A versão web atual fica como protótipo e referência | Validado (decisão do usuário) |
+| 26/12/2026 21:17 (Brasília) | Prova no Godot 4.8 (PC do usuário, `Godot\esa_prova`) | AMR carrega; direção e roda giram (simulado); estado dos drives lido por GET na ponte; estação arrasta (mouse gerado por script); cerca de 60 FPS. Falta: direção seguindo o PLC e arrasto com mouse real | Em revisão |
 
 ## Estado em 24/12/2026
 
