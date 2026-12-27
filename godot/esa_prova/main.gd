@@ -924,14 +924,10 @@ func _montar_detalhe() -> void:
 			var pai: Node3D = roda if p["mesh"] == "Roda" else root
 			var mi := MeshInstance3D.new()
 			mi.mesh = p["tri"]
-			if pai == roda:
-				mi.position = -roda.position   # gabarito ignora a translacao do no da roda; ela so e o eixo de giro
 			pai.add_child(mi)
 			if p["edge"] != null:
 				var me := MeshInstance3D.new()
 				me.mesh = p["edge"]
-				if pai == roda:
-					me.position = -roda.position
 				pai.add_child(me)
 		var hb: Dictionary = man.get("hub", {})
 		if not hb.is_empty():
@@ -951,7 +947,7 @@ func _montar_detalhe() -> void:
 				var hi := MeshInstance3D.new()
 				hi.mesh = cm
 				hi.rotation.x = PI / 2.0   # eixo do cilindro em z
-				hi.position = Vector3(c0[0], c0[1], c0[2]) - roda.position   # cubo ilustrativo, gira com a roda
+				hi.position = Vector3(c0[0], c0[1], c0[2])   # cubo ilustrativo, no referencial do no da roda (igual a vista do modulo)
 				roda.add_child(hi)
 		root.visible = false
 		modelo_no.add_child(root)
