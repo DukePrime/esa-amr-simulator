@@ -14,6 +14,7 @@ const COR_NIVEL := {
 	"nao_identificado": Color(0.62, 0.66, 0.70),
 }
 var sel := ""
+var caminho_json := "res://dados/energia_posicoes.json"
 var dados := {}
 var itens: Array = []                       # {def, caixas: [{no, aabb}], mat}
 var msg_falta := ""
@@ -60,13 +61,13 @@ func _carregar() -> void:
 	for par in [["res://chassi_arestas.bin", Color(0.184, 0.902, 0.902, 0.35)], ["res://chassi_arestas_casca.bin", Color(0.184, 0.902, 0.902, 0.7)]]:
 		if _arestas(par[0], par[1]):
 			ok_chassi = true
-	var caminho := "res://dados/energia_posicoes.json"
+	var caminho := caminho_json
 	if not FileAccess.file_exists(caminho):
-		msg_falta = "Posições 3D não encontradas (dados/energia_posicoes.json fica fora do git: gere com ferramentas/posicoes_glb.js)."
+		msg_falta = "Posições 3D não encontradas (%s fica fora do git: gere com ferramentas/posicoes_glb.js)." % caminho_json
 		return
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(caminho))
 	if typeof(j) != TYPE_DICTIONARY:
-		msg_falta = "dados/energia_posicoes.json inválido."
+		msg_falta = "%s inválido." % caminho_json
 		return
 	dados = j
 	if not ok_chassi:
@@ -149,11 +150,14 @@ func _realcar() -> void:
 
 # Texto sobre a posicao do componente selecionado (ou do item sob o mouse).
 func info(tag: String) -> String:
+	var partes: Array[String] = []
 	for it in itens:
 		if tag in it["def"].get("tags", []):
 			var d: Dictionary = it["def"]
-			return "Posição 3D [%s]: %s" % [d["nivel"], d["nota"]]
-	return "Posição 3D: não identificada no CAD para -%s." % tag
+			partes.append("[%s] %s" % [d["nivel"], d["nota"]])
+	if partes.is_empty():
+		return "Posição 3D: não identificada no CAD para -%s." % tag
+	return "Posição 3D " + "  ·  ".join(partes)
 
 func _atualiza_cam() -> void:
 	if cam == null:

@@ -16,9 +16,13 @@ var lbl_cmd: Label
 var alarmes_box: VBoxContainer
 var ficha_box: VBoxContainer
 var bt_resp: Button
+var arq_pos := ""
+var vista3d: Vista3DEnergia
+var lbl_pos3d: Label
 
 func _init(caminho := "") -> void:
 	sim = SistemaSim.new(caminho)
+	arq_pos = caminho.get_basename() + "_posicoes.json"
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -108,6 +112,17 @@ func _centro() -> Control:
 		sel = t
 		atualizar())
 	v.add_child(diag)
+	if arq_pos != "" and FileAccess.file_exists(arq_pos):
+		v.add_child(_rot("Posição no AMR (3D, a partir do CAD) · arraste para girar, roda aproxima, clique numa caixa para selecionar", Tema.MUT, 12))
+		vista3d = Vista3DEnergia.new()
+		vista3d.caminho_json = arq_pos
+		vista3d.clicou.connect(func(t: String) -> void:
+			sel = t
+			atualizar())
+		v.add_child(vista3d)
+		lbl_pos3d = _rot("", Tema.TXT, 12)
+		v.add_child(lbl_pos3d)
+		v.add_child(_rot("Cores: verde = peça identificada no CAD · âmbar = provável (conferir) · azul = peças do tipo achadas, qual é qual não identificado · cinza = função não identificada. Não é planta oficial: didático, não valida nada.", Tema.MUT, 10))
 	lbl_le = _rot(String(sim.db.get("titulo_le", "O que o PLC lê (simulado)")), Tema.MUT, 12)
 	v.add_child(lbl_le)
 	grade_le = _grade()
@@ -166,6 +181,9 @@ func atualizar() -> void:
 		return
 	diag.sel = sel
 	diag.queue_redraw()
+	if vista3d != null:
+		vista3d.selecionar(sel)
+		lbl_pos3d.text = (vista3d.msg_falta + " " if vista3d.msg_falta != "" else "") + vista3d.info(sel)
 	_arvore()
 	_tabelas()
 	_ficha()
