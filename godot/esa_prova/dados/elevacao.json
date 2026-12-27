@@ -1,0 +1,2285 @@
+{
+ "versao": 1,
+ "estado": "Em revisão",
+ "fonte": "docs/10-matriz-elevacao.md (tabelas da cópia do PLC, docs/01, 03 e 06)",
+ "aviso": "Aba SIMULADA, sem PLC e sem escrita no PLC. Regras de movimento são de ensino. O ESA é didático e não valida segurança.",
+ "dica": "Ative Subir ou Descer e veja os quatro cantos. Desarme um disjuntor, remova um STO ou trave um freio e veja o alarme.",
+ "titulo_le": "O que o PLC lê (simulado)",
+ "titulo_comanda": "O que o PLC comanda (simulado)",
+ "quadro": [
+  900,
+  520
+ ],
+ "componentes": [
+  {
+   "id": "ELE_CMD_SUBIR",
+   "tag": "SUBIR",
+   "nome": "Comando subir (simulado)",
+   "grupo": "Comando da mesa",
+   "x": 30,
+   "y": 440,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "ATIVO",
+    "open": "inativo"
+   },
+   "padrao": "open",
+   "cmds": [
+    [
+     "ok",
+     "Subir"
+    ],
+    [
+     "open",
+     "Parar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "pedido de elevação ao PLC (FB - Lift, destino vindo do MC)",
+     "status": "confirmado",
+     "origem": "FB - Lift da cópia"
+    },
+    {
+     "rotulo": "Origem real do comando",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "targetElevation do MC; botão local não mapeado"
+    },
+    {
+     "rotulo": "Papel aqui",
+     "valor": "comando simulado do ESA",
+     "status": "decisao",
+     "origem": "simulação"
+    }
+   ]
+  },
+  {
+   "id": "ELE_CMD_DESCER",
+   "tag": "DESCER",
+   "nome": "Comando descer (simulado)",
+   "grupo": "Comando da mesa",
+   "x": 150,
+   "y": 440,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "ATIVO",
+    "open": "inativo"
+   },
+   "padrao": "open",
+   "cmds": [
+    [
+     "ok",
+     "Descer"
+    ],
+    [
+     "open",
+     "Parar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "pedido de descida ao PLC",
+     "status": "confirmado",
+     "origem": "FB - Lift da cópia"
+    },
+    {
+     "rotulo": "Papel aqui",
+     "valor": "comando simulado do ESA",
+     "status": "decisao",
+     "origem": "simulação"
+    }
+   ]
+  },
+  {
+   "id": "ELE_CE_CELULA_CARGA",
+   "tag": "CE",
+   "nome": "Célula de carga (pesagem)",
+   "grupo": "Comando da mesa",
+   "x": 270,
+   "y": 440,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "ok",
+    "trip": "falha"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Normal"
+    ],
+    [
+     "trip",
+     "Falha"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Entrada analógica",
+     "valor": "%IW9 (comentário \"Célula de carga\")",
+     "status": "confirmado",
+     "origem": "tabela IO/Standard - Input Analog"
+    },
+    {
+     "rotulo": "Quantidade e posição das células",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "a conferir no esquema"
+    },
+    {
+     "rotulo": "Escala",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "bloco LoadCell não lido"
+    }
+   ]
+  },
+  {
+   "id": "ELE_FC10_DISJUNTOR",
+   "tag": "FC10",
+   "nome": "Disjuntor FC10 (canto dianteira esquerda)",
+   "grupo": "Canto FL · dianteira esquerda",
+   "x": 30,
+   "y": 30,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "ligado",
+    "trip": "DESARMADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Ligar"
+    ],
+    [
+     "trip",
+     "Desarmar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "protege o drive de elevação TL5",
+     "status": "confirmado",
+     "origem": "tabela de tags: FEEDBACK DISJUNTOR FC10"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I5.0",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Alarme no PLC",
+     "valor": "Lift FL (FB - Breakers)",
+     "status": "confirmado",
+     "origem": "FB - Breakers da cópia"
+    }
+   ]
+  },
+  {
+   "id": "ELE_STO_TL5",
+   "tag": "STO5",
+   "nome": "STO do drive TL5 (canto dianteira esquerda)",
+   "grupo": "Canto FL · dianteira esquerda",
+   "x": 150,
+   "y": 30,
+   "w": 100,
+   "h": 44,
+   "sem_traco": false,
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Habilitar"
+    ],
+    [
+     "open",
+     "Remover STO"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Saídas STO (F-DQ)",
+     "valor": "%Q5020.0 e %Q5020.1",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I6.0",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs); polaridade a confirmar"
+    },
+    {
+     "rotulo": "Origem da decisão",
+     "valor": "ver aba Segurança (aqui o STO é um comando manual)",
+     "status": "decisao",
+     "origem": "simulação"
+    }
+   ]
+  },
+  {
+   "id": "ELE_TL5_DRIVE",
+   "tag": "TL5",
+   "nome": "Drive TL5 (canto dianteira esquerda)",
+   "grupo": "Canto FL · dianteira esquerda",
+   "x": 270,
+   "y": 30,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "pronto",
+    "trip": "FALHA"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Reiniciar"
+    ],
+    [
+     "trip",
+     "Falha"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Modelo",
+     "valor": "MOONS MBDV-53SAC, 40 A, CANopen",
+     "status": "confirmado",
+     "origem": "docs/03; lista de peças"
+    },
+    {
+     "rotulo": "Rede",
+     "valor": "CAN 2 (-KF001.71)",
+     "status": "confirmado",
+     "origem": "docs/03"
+    },
+    {
+     "rotulo": "Saídas / entradas PLC",
+     "valor": "%Q3000.0 (16 B) / %I3000.0 (12 B)",
+     "status": "confirmado",
+     "origem": "docs/06"
+    },
+    {
+     "rotulo": "Bloco no PLC",
+     "valor": "sys - Spindle (habilitar, referenciar, partir em velocidade, resetar)",
+     "status": "confirmado",
+     "origem": "DescribeBlockLogic da cópia"
+    }
+   ]
+  },
+  {
+   "id": "ELE_QA12_FREIO",
+   "tag": "QA12",
+   "nome": "Freio QA12 (canto dianteira esquerda)",
+   "grupo": "Canto FL · dianteira esquerda",
+   "x": 390,
+   "y": 30,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "liberado",
+    "open": "TRAVADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Liberar"
+    ],
+    [
+     "open",
+     "Travar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "relé do freio do motor MA3",
+     "status": "confirmado",
+     "origem": "tabela de tags: FEEDBACK RELÉ QA12"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I5.4 (polaridade a confirmar)",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Comando do PLC",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "saída do relé não lida"
+    }
+   ]
+  },
+  {
+   "id": "ELE_MA3_MOTOR",
+   "tag": "MA3",
+   "nome": "Motor de elevação MA3 (canto dianteira esquerda)",
+   "grupo": "Canto FL · dianteira esquerda",
+   "x": 510,
+   "y": 30,
+   "w": 100,
+   "h": 44,
+   "derivado": [
+    "FC10",
+    "STO5",
+    "TL5",
+    "QA12",
+    {
+     "ou": [
+      [
+       "SUBIR",
+       "BG11"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    }
+   ],
+   "rotulos": {
+    "ok": "girando",
+    "open": "parado"
+   },
+   "campos": [
+    {
+     "rotulo": "Modelo",
+     "valor": "TZBOT TZDS-H1-1500-24, 1500 W",
+     "status": "confirmado",
+     "origem": "docs/01 e docs/03"
+    },
+    {
+     "rotulo": "Encoder",
+     "valor": "não identificado (TZBOT BS2, BS3, BS5 ou BS6; associação ao canto a confirmar)",
+     "status": "nao_identificado",
+     "origem": "docs/03"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "gira se disjuntor, STO, drive e freio estão ok e há comando (subir exige o sensor de posição inicial ativo)",
+     "status": "decisao",
+     "origem": "regra de ensino; o sensor segue o sys - Spindle"
+    }
+   ]
+  },
+  {
+   "id": "ELE_BG11_HOME",
+   "tag": "BG11",
+   "nome": "Sensor BG11 posição inicial (canto dianteira esquerda)",
+   "grupo": "Canto FL · dianteira esquerda",
+   "x": 630,
+   "y": 30,
+   "w": 120,
+   "h": 44,
+   "rotulos": {
+    "ok": "ativo",
+    "open": "inativo"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Ativo"
+    ],
+    [
+     "open",
+     "Inativo"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "posição inicial do motor de elevação dianteira esquerda",
+     "status": "confirmado",
+     "origem": "comentário da tag"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I6.4",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Polaridade",
+     "valor": "não identificado (a confirmar)",
+     "status": "nao_identificado",
+     "origem": "não lida"
+    }
+   ]
+  },
+  {
+   "id": "ELE_BG15_BAIXO",
+   "tag": "BG15",
+   "nome": "Fim de curso baixo BG15 (canto dianteira esquerda)",
+   "grupo": "Canto FL · dianteira esquerda",
+   "x": 630,
+   "y": 80,
+   "w": 120,
+   "h": 36,
+   "rotulos": {
+    "ok": "livre",
+    "open": "ATUADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Livre"
+    ],
+    [
+     "open",
+     "Atuar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "fim de curso baixo do motor de elevação dianteira esquerda",
+     "status": "confirmado",
+     "origem": "comentário da tag"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I7.0",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Regra no simulador",
+     "valor": "sem regra (o bloco usa limite de posição do encoder, não este sensor)",
+     "status": "decisao",
+     "origem": "sys - Spindle"
+    }
+   ]
+  },
+  {
+   "id": "ELE_FC12_DISJUNTOR",
+   "tag": "FC12",
+   "nome": "Disjuntor FC12 (canto dianteira direita)",
+   "grupo": "Canto FR · dianteira direita",
+   "x": 30,
+   "y": 130,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "ligado",
+    "trip": "DESARMADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Ligar"
+    ],
+    [
+     "trip",
+     "Desarmar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "protege o drive de elevação TL6",
+     "status": "confirmado",
+     "origem": "tabela de tags: FEEDBACK DISJUNTOR FC12"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I5.1",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Alarme no PLC",
+     "valor": "Lift FR (FB - Breakers)",
+     "status": "confirmado",
+     "origem": "FB - Breakers da cópia"
+    }
+   ]
+  },
+  {
+   "id": "ELE_STO_TL6",
+   "tag": "STO6",
+   "nome": "STO do drive TL6 (canto dianteira direita)",
+   "grupo": "Canto FR · dianteira direita",
+   "x": 150,
+   "y": 130,
+   "w": 100,
+   "h": 44,
+   "sem_traco": false,
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Habilitar"
+    ],
+    [
+     "open",
+     "Remover STO"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Saídas STO (F-DQ)",
+     "valor": "%Q5020.2 e %Q5020.3",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I6.1",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs); polaridade a confirmar"
+    },
+    {
+     "rotulo": "Origem da decisão",
+     "valor": "ver aba Segurança (aqui o STO é um comando manual)",
+     "status": "decisao",
+     "origem": "simulação"
+    }
+   ]
+  },
+  {
+   "id": "ELE_TL6_DRIVE",
+   "tag": "TL6",
+   "nome": "Drive TL6 (canto dianteira direita)",
+   "grupo": "Canto FR · dianteira direita",
+   "x": 270,
+   "y": 130,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "pronto",
+    "trip": "FALHA"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Reiniciar"
+    ],
+    [
+     "trip",
+     "Falha"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Modelo",
+     "valor": "MOONS MBDV-53SAC, 40 A, CANopen",
+     "status": "confirmado",
+     "origem": "docs/03; lista de peças"
+    },
+    {
+     "rotulo": "Rede",
+     "valor": "CAN 2 (-KF001.71)",
+     "status": "confirmado",
+     "origem": "docs/03"
+    },
+    {
+     "rotulo": "Saídas / entradas PLC",
+     "valor": "%Q3016.0 (16 B) / %I3012.0 (12 B)",
+     "status": "confirmado",
+     "origem": "docs/06"
+    },
+    {
+     "rotulo": "Bloco no PLC",
+     "valor": "sys - Spindle (habilitar, referenciar, partir em velocidade, resetar)",
+     "status": "confirmado",
+     "origem": "DescribeBlockLogic da cópia"
+    }
+   ]
+  },
+  {
+   "id": "ELE_QA13_FREIO",
+   "tag": "QA13",
+   "nome": "Freio QA13 (canto dianteira direita)",
+   "grupo": "Canto FR · dianteira direita",
+   "x": 390,
+   "y": 130,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "liberado",
+    "open": "TRAVADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Liberar"
+    ],
+    [
+     "open",
+     "Travar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "relé do freio do motor MA4",
+     "status": "confirmado",
+     "origem": "tabela de tags: FEEDBACK RELÉ QA13"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I5.5 (polaridade a confirmar)",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Comando do PLC",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "saída do relé não lida"
+    }
+   ]
+  },
+  {
+   "id": "ELE_MA4_MOTOR",
+   "tag": "MA4",
+   "nome": "Motor de elevação MA4 (canto dianteira direita)",
+   "grupo": "Canto FR · dianteira direita",
+   "x": 510,
+   "y": 130,
+   "w": 100,
+   "h": 44,
+   "derivado": [
+    "FC12",
+    "STO6",
+    "TL6",
+    "QA13",
+    {
+     "ou": [
+      [
+       "SUBIR",
+       "BG12"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    }
+   ],
+   "rotulos": {
+    "ok": "girando",
+    "open": "parado"
+   },
+   "campos": [
+    {
+     "rotulo": "Modelo",
+     "valor": "TZBOT TZDS-H1-1500-24, 1500 W",
+     "status": "confirmado",
+     "origem": "docs/01 e docs/03"
+    },
+    {
+     "rotulo": "Encoder",
+     "valor": "não identificado (TZBOT BS2, BS3, BS5 ou BS6; associação ao canto a confirmar)",
+     "status": "nao_identificado",
+     "origem": "docs/03"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "gira se disjuntor, STO, drive e freio estão ok e há comando (subir exige o sensor de posição inicial ativo)",
+     "status": "decisao",
+     "origem": "regra de ensino; o sensor segue o sys - Spindle"
+    }
+   ]
+  },
+  {
+   "id": "ELE_BG12_HOME",
+   "tag": "BG12",
+   "nome": "Sensor BG12 posição inicial (canto dianteira direita)",
+   "grupo": "Canto FR · dianteira direita",
+   "x": 630,
+   "y": 130,
+   "w": 120,
+   "h": 44,
+   "rotulos": {
+    "ok": "ativo",
+    "open": "inativo"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Ativo"
+    ],
+    [
+     "open",
+     "Inativo"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "posição inicial do motor de elevação dianteira direita",
+     "status": "confirmado",
+     "origem": "comentário da tag"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I6.5",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Polaridade",
+     "valor": "não identificado (a confirmar)",
+     "status": "nao_identificado",
+     "origem": "não lida"
+    }
+   ]
+  },
+  {
+   "id": "ELE_BG16_BAIXO",
+   "tag": "BG16",
+   "nome": "Fim de curso baixo BG16 (canto dianteira direita)",
+   "grupo": "Canto FR · dianteira direita",
+   "x": 630,
+   "y": 180,
+   "w": 120,
+   "h": 36,
+   "rotulos": {
+    "ok": "livre",
+    "open": "ATUADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Livre"
+    ],
+    [
+     "open",
+     "Atuar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "fim de curso baixo do motor de elevação dianteira direita",
+     "status": "confirmado",
+     "origem": "comentário da tag"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I7.1",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Regra no simulador",
+     "valor": "sem regra (o bloco usa limite de posição do encoder, não este sensor)",
+     "status": "decisao",
+     "origem": "sys - Spindle"
+    }
+   ]
+  },
+  {
+   "id": "ELE_FC13_DISJUNTOR",
+   "tag": "FC13",
+   "nome": "Disjuntor FC13 (canto traseira esquerda)",
+   "grupo": "Canto RL · traseira esquerda",
+   "x": 30,
+   "y": 230,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "ligado",
+    "trip": "DESARMADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Ligar"
+    ],
+    [
+     "trip",
+     "Desarmar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "protege o drive de elevação TL7",
+     "status": "confirmado",
+     "origem": "tabela de tags: FEEDBACK DISJUNTOR FC13"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I5.2",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Alarme no PLC",
+     "valor": "Lift RL (FB - Breakers)",
+     "status": "confirmado",
+     "origem": "FB - Breakers da cópia"
+    }
+   ]
+  },
+  {
+   "id": "ELE_STO_TL7",
+   "tag": "STO7",
+   "nome": "STO do drive TL7 (canto traseira esquerda)",
+   "grupo": "Canto RL · traseira esquerda",
+   "x": 150,
+   "y": 230,
+   "w": 100,
+   "h": 44,
+   "sem_traco": false,
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Habilitar"
+    ],
+    [
+     "open",
+     "Remover STO"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Saídas STO (F-DQ)",
+     "valor": "%Q5020.4 e %Q5020.5",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I6.2",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs); polaridade a confirmar"
+    },
+    {
+     "rotulo": "Origem da decisão",
+     "valor": "ver aba Segurança (aqui o STO é um comando manual)",
+     "status": "decisao",
+     "origem": "simulação"
+    }
+   ]
+  },
+  {
+   "id": "ELE_TL7_DRIVE",
+   "tag": "TL7",
+   "nome": "Drive TL7 (canto traseira esquerda)",
+   "grupo": "Canto RL · traseira esquerda",
+   "x": 270,
+   "y": 230,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "pronto",
+    "trip": "FALHA"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Reiniciar"
+    ],
+    [
+     "trip",
+     "Falha"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Modelo",
+     "valor": "MOONS MBDV-53SAC, 40 A, CANopen",
+     "status": "confirmado",
+     "origem": "docs/03; lista de peças"
+    },
+    {
+     "rotulo": "Rede",
+     "valor": "CAN 2 (-KF001.71)",
+     "status": "confirmado",
+     "origem": "docs/03"
+    },
+    {
+     "rotulo": "Saídas / entradas PLC",
+     "valor": "%Q3032.0 (16 B) / %I3024.0 (12 B)",
+     "status": "confirmado",
+     "origem": "docs/06"
+    },
+    {
+     "rotulo": "Bloco no PLC",
+     "valor": "sys - Spindle (habilitar, referenciar, partir em velocidade, resetar)",
+     "status": "confirmado",
+     "origem": "DescribeBlockLogic da cópia"
+    }
+   ]
+  },
+  {
+   "id": "ELE_QA14_FREIO",
+   "tag": "QA14",
+   "nome": "Freio QA14 (canto traseira esquerda)",
+   "grupo": "Canto RL · traseira esquerda",
+   "x": 390,
+   "y": 230,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "liberado",
+    "open": "TRAVADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Liberar"
+    ],
+    [
+     "open",
+     "Travar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "relé do freio do motor MA5",
+     "status": "confirmado",
+     "origem": "tabela de tags: FEEDBACK RELÉ QA14"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I5.6 (polaridade a confirmar)",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Comando do PLC",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "saída do relé não lida"
+    }
+   ]
+  },
+  {
+   "id": "ELE_MA5_MOTOR",
+   "tag": "MA5",
+   "nome": "Motor de elevação MA5 (canto traseira esquerda)",
+   "grupo": "Canto RL · traseira esquerda",
+   "x": 510,
+   "y": 230,
+   "w": 100,
+   "h": 44,
+   "derivado": [
+    "FC13",
+    "STO7",
+    "TL7",
+    "QA14",
+    {
+     "ou": [
+      [
+       "SUBIR",
+       "BG13"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    }
+   ],
+   "rotulos": {
+    "ok": "girando",
+    "open": "parado"
+   },
+   "campos": [
+    {
+     "rotulo": "Modelo",
+     "valor": "TZBOT TZDS-H1-1500-24, 1500 W",
+     "status": "confirmado",
+     "origem": "docs/01 e docs/03"
+    },
+    {
+     "rotulo": "Encoder",
+     "valor": "não identificado (TZBOT BS2, BS3, BS5 ou BS6; associação ao canto a confirmar)",
+     "status": "nao_identificado",
+     "origem": "docs/03"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "gira se disjuntor, STO, drive e freio estão ok e há comando (subir exige o sensor de posição inicial ativo)",
+     "status": "decisao",
+     "origem": "regra de ensino; o sensor segue o sys - Spindle"
+    }
+   ]
+  },
+  {
+   "id": "ELE_BG13_HOME",
+   "tag": "BG13",
+   "nome": "Sensor BG13 posição inicial (canto traseira esquerda)",
+   "grupo": "Canto RL · traseira esquerda",
+   "x": 630,
+   "y": 230,
+   "w": 120,
+   "h": 44,
+   "rotulos": {
+    "ok": "ativo",
+    "open": "inativo"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Ativo"
+    ],
+    [
+     "open",
+     "Inativo"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "posição inicial do motor de elevação traseira esquerda",
+     "status": "confirmado",
+     "origem": "comentário da tag"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I6.6",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Polaridade",
+     "valor": "não identificado (a confirmar)",
+     "status": "nao_identificado",
+     "origem": "não lida"
+    }
+   ]
+  },
+  {
+   "id": "ELE_BG17_BAIXO",
+   "tag": "BG17",
+   "nome": "Fim de curso baixo BG17 (canto traseira esquerda)",
+   "grupo": "Canto RL · traseira esquerda",
+   "x": 630,
+   "y": 280,
+   "w": 120,
+   "h": 36,
+   "rotulos": {
+    "ok": "livre",
+    "open": "ATUADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Livre"
+    ],
+    [
+     "open",
+     "Atuar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "fim de curso baixo do motor de elevação traseira esquerda",
+     "status": "confirmado",
+     "origem": "comentário da tag"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I7.2",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Regra no simulador",
+     "valor": "sem regra (o bloco usa limite de posição do encoder, não este sensor)",
+     "status": "decisao",
+     "origem": "sys - Spindle"
+    }
+   ]
+  },
+  {
+   "id": "ELE_FC14_DISJUNTOR",
+   "tag": "FC14",
+   "nome": "Disjuntor FC14 (canto traseira direita)",
+   "grupo": "Canto RR · traseira direita",
+   "x": 30,
+   "y": 330,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "ligado",
+    "trip": "DESARMADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Ligar"
+    ],
+    [
+     "trip",
+     "Desarmar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "protege o drive de elevação TL8",
+     "status": "confirmado",
+     "origem": "tabela de tags: FEEDBACK DISJUNTOR FC14"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I5.3",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Alarme no PLC",
+     "valor": "Lift RR (FB - Breakers)",
+     "status": "confirmado",
+     "origem": "FB - Breakers da cópia"
+    }
+   ]
+  },
+  {
+   "id": "ELE_STO_TL8",
+   "tag": "STO8",
+   "nome": "STO do drive TL8 (canto traseira direita)",
+   "grupo": "Canto RR · traseira direita",
+   "x": 150,
+   "y": 330,
+   "w": 100,
+   "h": 44,
+   "sem_traco": false,
+   "rotulos": {
+    "ok": "habilitado",
+    "open": "STO ativo"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Habilitar"
+    ],
+    [
+     "open",
+     "Remover STO"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Saídas STO (F-DQ)",
+     "valor": "%Q5020.6 e %Q5020.7",
+     "status": "confirmado",
+     "origem": "tabela IO/Safety - Outputs"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I6.3",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs); polaridade a confirmar"
+    },
+    {
+     "rotulo": "Origem da decisão",
+     "valor": "ver aba Segurança (aqui o STO é um comando manual)",
+     "status": "decisao",
+     "origem": "simulação"
+    }
+   ]
+  },
+  {
+   "id": "ELE_TL8_DRIVE",
+   "tag": "TL8",
+   "nome": "Drive TL8 (canto traseira direita)",
+   "grupo": "Canto RR · traseira direita",
+   "x": 270,
+   "y": 330,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "pronto",
+    "trip": "FALHA"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Reiniciar"
+    ],
+    [
+     "trip",
+     "Falha"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Modelo",
+     "valor": "MOONS MBDV-53SAC, 40 A, CANopen",
+     "status": "confirmado",
+     "origem": "docs/03; lista de peças"
+    },
+    {
+     "rotulo": "Rede",
+     "valor": "CAN 2 (-KF001.71)",
+     "status": "confirmado",
+     "origem": "docs/03"
+    },
+    {
+     "rotulo": "Saídas / entradas PLC",
+     "valor": "%Q3048.0 (16 B) / %I3036.0 (12 B)",
+     "status": "confirmado",
+     "origem": "docs/06"
+    },
+    {
+     "rotulo": "Bloco no PLC",
+     "valor": "sys - Spindle (habilitar, referenciar, partir em velocidade, resetar)",
+     "status": "confirmado",
+     "origem": "DescribeBlockLogic da cópia"
+    }
+   ]
+  },
+  {
+   "id": "ELE_QA15_FREIO",
+   "tag": "QA15",
+   "nome": "Freio QA15 (canto traseira direita)",
+   "grupo": "Canto RR · traseira direita",
+   "x": 390,
+   "y": 330,
+   "w": 100,
+   "h": 44,
+   "rotulos": {
+    "ok": "liberado",
+    "open": "TRAVADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Liberar"
+    ],
+    [
+     "open",
+     "Travar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "relé do freio do motor MA6",
+     "status": "confirmado",
+     "origem": "tabela de tags: FEEDBACK RELÉ QA15"
+    },
+    {
+     "rotulo": "Retorno ao PLC",
+     "valor": "%I5.7 (polaridade a confirmar)",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Comando do PLC",
+     "valor": "não identificado",
+     "status": "nao_identificado",
+     "origem": "saída do relé não lida"
+    }
+   ]
+  },
+  {
+   "id": "ELE_MA6_MOTOR",
+   "tag": "MA6",
+   "nome": "Motor de elevação MA6 (canto traseira direita)",
+   "grupo": "Canto RR · traseira direita",
+   "x": 510,
+   "y": 330,
+   "w": 100,
+   "h": 44,
+   "derivado": [
+    "FC14",
+    "STO8",
+    "TL8",
+    "QA15",
+    {
+     "ou": [
+      [
+       "SUBIR",
+       "BG14"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    }
+   ],
+   "rotulos": {
+    "ok": "girando",
+    "open": "parado"
+   },
+   "campos": [
+    {
+     "rotulo": "Modelo",
+     "valor": "TZBOT TZDS-H1-1500-24, 1500 W",
+     "status": "confirmado",
+     "origem": "docs/01 e docs/03"
+    },
+    {
+     "rotulo": "Encoder",
+     "valor": "não identificado (TZBOT BS2, BS3, BS5 ou BS6; associação ao canto a confirmar)",
+     "status": "nao_identificado",
+     "origem": "docs/03"
+    },
+    {
+     "rotulo": "Regra simulada",
+     "valor": "gira se disjuntor, STO, drive e freio estão ok e há comando (subir exige o sensor de posição inicial ativo)",
+     "status": "decisao",
+     "origem": "regra de ensino; o sensor segue o sys - Spindle"
+    }
+   ]
+  },
+  {
+   "id": "ELE_BG14_HOME",
+   "tag": "BG14",
+   "nome": "Sensor BG14 posição inicial (canto traseira direita)",
+   "grupo": "Canto RR · traseira direita",
+   "x": 630,
+   "y": 330,
+   "w": 120,
+   "h": 44,
+   "rotulos": {
+    "ok": "ativo",
+    "open": "inativo"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Ativo"
+    ],
+    [
+     "open",
+     "Inativo"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "posição inicial do motor de elevação traseira direita",
+     "status": "confirmado",
+     "origem": "comentário da tag"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I6.7",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Polaridade",
+     "valor": "não identificado (a confirmar)",
+     "status": "nao_identificado",
+     "origem": "não lida"
+    }
+   ]
+  },
+  {
+   "id": "ELE_BG18_BAIXO",
+   "tag": "BG18",
+   "nome": "Fim de curso baixo BG18 (canto traseira direita)",
+   "grupo": "Canto RR · traseira direita",
+   "x": 630,
+   "y": 380,
+   "w": 120,
+   "h": 36,
+   "rotulos": {
+    "ok": "livre",
+    "open": "ATUADO"
+   },
+   "cmds": [
+    [
+     "ok",
+     "Livre"
+    ],
+    [
+     "open",
+     "Atuar"
+    ]
+   ],
+   "campos": [
+    {
+     "rotulo": "Função",
+     "valor": "fim de curso baixo do motor de elevação traseira direita",
+     "status": "confirmado",
+     "origem": "comentário da tag"
+    },
+    {
+     "rotulo": "Endereço",
+     "valor": "%I7.3",
+     "status": "confirmado",
+     "origem": "tabelas de tags da cópia (IO/Standard - Inputs)"
+    },
+    {
+     "rotulo": "Regra no simulador",
+     "valor": "sem regra (o bloco usa limite de posição do encoder, não este sensor)",
+     "status": "decisao",
+     "origem": "sys - Spindle"
+    }
+   ]
+  }
+ ],
+ "fios": [
+  {
+   "p": [
+    [
+     130,
+     52
+    ],
+    [
+     150,
+     52
+    ]
+   ],
+   "quando": [
+    "FC10"
+   ]
+  },
+  {
+   "p": [
+    [
+     250,
+     52
+    ],
+    [
+     270,
+     52
+    ]
+   ],
+   "quando": [
+    "FC10",
+    "STO5"
+   ]
+  },
+  {
+   "p": [
+    [
+     370,
+     52
+    ],
+    [
+     390,
+     52
+    ]
+   ],
+   "quando": [
+    "FC10",
+    "TL5"
+   ]
+  },
+  {
+   "p": [
+    [
+     490,
+     52
+    ],
+    [
+     510,
+     52
+    ]
+   ],
+   "quando": [
+    "FC10",
+    "TL5",
+    "QA12"
+   ]
+  },
+  {
+   "p": [
+    [
+     130,
+     152
+    ],
+    [
+     150,
+     152
+    ]
+   ],
+   "quando": [
+    "FC12"
+   ]
+  },
+  {
+   "p": [
+    [
+     250,
+     152
+    ],
+    [
+     270,
+     152
+    ]
+   ],
+   "quando": [
+    "FC12",
+    "STO6"
+   ]
+  },
+  {
+   "p": [
+    [
+     370,
+     152
+    ],
+    [
+     390,
+     152
+    ]
+   ],
+   "quando": [
+    "FC12",
+    "TL6"
+   ]
+  },
+  {
+   "p": [
+    [
+     490,
+     152
+    ],
+    [
+     510,
+     152
+    ]
+   ],
+   "quando": [
+    "FC12",
+    "TL6",
+    "QA13"
+   ]
+  },
+  {
+   "p": [
+    [
+     130,
+     252
+    ],
+    [
+     150,
+     252
+    ]
+   ],
+   "quando": [
+    "FC13"
+   ]
+  },
+  {
+   "p": [
+    [
+     250,
+     252
+    ],
+    [
+     270,
+     252
+    ]
+   ],
+   "quando": [
+    "FC13",
+    "STO7"
+   ]
+  },
+  {
+   "p": [
+    [
+     370,
+     252
+    ],
+    [
+     390,
+     252
+    ]
+   ],
+   "quando": [
+    "FC13",
+    "TL7"
+   ]
+  },
+  {
+   "p": [
+    [
+     490,
+     252
+    ],
+    [
+     510,
+     252
+    ]
+   ],
+   "quando": [
+    "FC13",
+    "TL7",
+    "QA14"
+   ]
+  },
+  {
+   "p": [
+    [
+     130,
+     352
+    ],
+    [
+     150,
+     352
+    ]
+   ],
+   "quando": [
+    "FC14"
+   ]
+  },
+  {
+   "p": [
+    [
+     250,
+     352
+    ],
+    [
+     270,
+     352
+    ]
+   ],
+   "quando": [
+    "FC14",
+    "STO8"
+   ]
+  },
+  {
+   "p": [
+    [
+     370,
+     352
+    ],
+    [
+     390,
+     352
+    ]
+   ],
+   "quando": [
+    "FC14",
+    "TL8"
+   ]
+  },
+  {
+   "p": [
+    [
+     490,
+     352
+    ],
+    [
+     510,
+     352
+    ]
+   ],
+   "quando": [
+    "FC14",
+    "TL8",
+    "QA15"
+   ]
+  }
+ ],
+ "rotulos": [
+  {
+   "t": "Disjuntor",
+   "x": 30,
+   "y": 20
+  },
+  {
+   "t": "STO",
+   "x": 150,
+   "y": 20
+  },
+  {
+   "t": "Drive",
+   "x": 270,
+   "y": 20
+  },
+  {
+   "t": "Freio",
+   "x": 390,
+   "y": 20
+  },
+  {
+   "t": "Motor",
+   "x": 510,
+   "y": 20
+  },
+  {
+   "t": "Sensores",
+   "x": 630,
+   "y": 20
+  }
+ ],
+ "le": [
+  {
+   "end": "%I5.0",
+   "nome": "Retorno FC10",
+   "quando": [
+    "FC10"
+   ]
+  },
+  {
+   "end": "%I5.4",
+   "nome": "Retorno relé QA12",
+   "quando": [
+    "QA12"
+   ]
+  },
+  {
+   "end": "%I6.0",
+   "nome": "Retorno STO TL5 (polaridade a confirmar)",
+   "quando": [
+    "STO5"
+   ]
+  },
+  {
+   "end": "%I6.4",
+   "nome": "Sensor BG11",
+   "quando": [
+    "BG11"
+   ]
+  },
+  {
+   "end": "%I7.0",
+   "nome": "Fim de curso BG15 (1 = livre; polaridade a confirmar)",
+   "quando": [
+    "BG15"
+   ]
+  },
+  {
+   "end": "%I5.1",
+   "nome": "Retorno FC12",
+   "quando": [
+    "FC12"
+   ]
+  },
+  {
+   "end": "%I5.5",
+   "nome": "Retorno relé QA13",
+   "quando": [
+    "QA13"
+   ]
+  },
+  {
+   "end": "%I6.1",
+   "nome": "Retorno STO TL6 (polaridade a confirmar)",
+   "quando": [
+    "STO6"
+   ]
+  },
+  {
+   "end": "%I6.5",
+   "nome": "Sensor BG12",
+   "quando": [
+    "BG12"
+   ]
+  },
+  {
+   "end": "%I7.1",
+   "nome": "Fim de curso BG16 (1 = livre; polaridade a confirmar)",
+   "quando": [
+    "BG16"
+   ]
+  },
+  {
+   "end": "%I5.2",
+   "nome": "Retorno FC13",
+   "quando": [
+    "FC13"
+   ]
+  },
+  {
+   "end": "%I5.6",
+   "nome": "Retorno relé QA14",
+   "quando": [
+    "QA14"
+   ]
+  },
+  {
+   "end": "%I6.2",
+   "nome": "Retorno STO TL7 (polaridade a confirmar)",
+   "quando": [
+    "STO7"
+   ]
+  },
+  {
+   "end": "%I6.6",
+   "nome": "Sensor BG13",
+   "quando": [
+    "BG13"
+   ]
+  },
+  {
+   "end": "%I7.2",
+   "nome": "Fim de curso BG17 (1 = livre; polaridade a confirmar)",
+   "quando": [
+    "BG17"
+   ]
+  },
+  {
+   "end": "%I5.3",
+   "nome": "Retorno FC14",
+   "quando": [
+    "FC14"
+   ]
+  },
+  {
+   "end": "%I5.7",
+   "nome": "Retorno relé QA15",
+   "quando": [
+    "QA15"
+   ]
+  },
+  {
+   "end": "%I6.3",
+   "nome": "Retorno STO TL8 (polaridade a confirmar)",
+   "quando": [
+    "STO8"
+   ]
+  },
+  {
+   "end": "%I6.7",
+   "nome": "Sensor BG14",
+   "quando": [
+    "BG14"
+   ]
+  },
+  {
+   "end": "%I7.3",
+   "nome": "Fim de curso BG18 (1 = livre; polaridade a confirmar)",
+   "quando": [
+    "BG18"
+   ]
+  }
+ ],
+ "comanda": [
+  {
+   "end": "%Q3000.0",
+   "nome": "TL5: comando de velocidade (1 = motor girando)",
+   "quando": [
+    "FC10",
+    "STO5",
+    "TL5",
+    "QA12",
+    {
+     "ou": [
+      [
+       "SUBIR",
+       "BG11"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q3016.0",
+   "nome": "TL6: comando de velocidade (1 = motor girando)",
+   "quando": [
+    "FC12",
+    "STO6",
+    "TL6",
+    "QA13",
+    {
+     "ou": [
+      [
+       "SUBIR",
+       "BG12"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q3032.0",
+   "nome": "TL7: comando de velocidade (1 = motor girando)",
+   "quando": [
+    "FC13",
+    "STO7",
+    "TL7",
+    "QA14",
+    {
+     "ou": [
+      [
+       "SUBIR",
+       "BG13"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "end": "%Q3048.0",
+   "nome": "TL8: comando de velocidade (1 = motor girando)",
+   "quando": [
+    "FC14",
+    "STO8",
+    "TL8",
+    "QA15",
+    {
+     "ou": [
+      [
+       "SUBIR",
+       "BG14"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "alarmes": [
+  {
+   "quando": [
+    "!FC10"
+   ],
+   "texto": "FC10 desarmado: alarme Lift FL (FB - Breakers)"
+  },
+  {
+   "quando": [
+    "!STO5"
+   ],
+   "texto": "STO do TL5 removido: sem movimento no canto FL"
+  },
+  {
+   "quando": [
+    "!TL5"
+   ],
+   "texto": "Falha do drive TL5: falha de seguimento de posição (sys - Spindle)"
+  },
+  {
+   "quando": [
+    "SUBIR",
+    "!BG11"
+   ],
+   "texto": "Subida interrompida no canto FL: sensor BG11 sem sinal (regra do sys - Spindle; polaridade a confirmar)"
+  },
+  {
+   "quando": [
+    "!FC12"
+   ],
+   "texto": "FC12 desarmado: alarme Lift FR (FB - Breakers)"
+  },
+  {
+   "quando": [
+    "!STO6"
+   ],
+   "texto": "STO do TL6 removido: sem movimento no canto FR"
+  },
+  {
+   "quando": [
+    "!TL6"
+   ],
+   "texto": "Falha do drive TL6: falha de seguimento de posição (sys - Spindle)"
+  },
+  {
+   "quando": [
+    "SUBIR",
+    "!BG12"
+   ],
+   "texto": "Subida interrompida no canto FR: sensor BG12 sem sinal (regra do sys - Spindle; polaridade a confirmar)"
+  },
+  {
+   "quando": [
+    "!FC13"
+   ],
+   "texto": "FC13 desarmado: alarme Lift RL (FB - Breakers)"
+  },
+  {
+   "quando": [
+    "!STO7"
+   ],
+   "texto": "STO do TL7 removido: sem movimento no canto RL"
+  },
+  {
+   "quando": [
+    "!TL7"
+   ],
+   "texto": "Falha do drive TL7: falha de seguimento de posição (sys - Spindle)"
+  },
+  {
+   "quando": [
+    "SUBIR",
+    "!BG13"
+   ],
+   "texto": "Subida interrompida no canto RL: sensor BG13 sem sinal (regra do sys - Spindle; polaridade a confirmar)"
+  },
+  {
+   "quando": [
+    "!FC14"
+   ],
+   "texto": "FC14 desarmado: alarme Lift RR (FB - Breakers)"
+  },
+  {
+   "quando": [
+    "!STO8"
+   ],
+   "texto": "STO do TL8 removido: sem movimento no canto RR"
+  },
+  {
+   "quando": [
+    "!TL8"
+   ],
+   "texto": "Falha do drive TL8: falha de seguimento de posição (sys - Spindle)"
+  },
+  {
+   "quando": [
+    "SUBIR",
+    "!BG14"
+   ],
+   "texto": "Subida interrompida no canto RR: sensor BG14 sem sinal (regra do sys - Spindle; polaridade a confirmar)"
+  },
+  {
+   "quando": [
+    {
+     "ou": [
+      [
+       "SUBIR"
+      ],
+      [
+       "DESCER"
+      ]
+     ]
+    },
+    {
+     "ou": [
+      [
+       "!MA3"
+      ],
+      [
+       "!MA4"
+      ],
+      [
+       "!MA5"
+      ],
+      [
+       "!MA6"
+      ]
+     ]
+    },
+    {
+     "ou": [
+      [
+       "MA3"
+      ],
+      [
+       "MA4"
+      ],
+      [
+       "MA5"
+      ],
+      [
+       "MA6"
+      ]
+     ]
+    }
+   ],
+   "texto": "Cantos fora de sincronismo: risco de torção da mesa (alarme de seguimento de posição no sys - Spindle)"
+  }
+ ],
+ "defeitos": [
+  {
+   "tag": "FC10",
+   "estado": "trip"
+  },
+  {
+   "tag": "STO5",
+   "estado": "open"
+  },
+  {
+   "tag": "TL5",
+   "estado": "trip"
+  },
+  {
+   "tag": "QA12",
+   "estado": "open"
+  },
+  {
+   "tag": "FC12",
+   "estado": "trip"
+  },
+  {
+   "tag": "STO6",
+   "estado": "open"
+  },
+  {
+   "tag": "TL6",
+   "estado": "trip"
+  },
+  {
+   "tag": "QA13",
+   "estado": "open"
+  },
+  {
+   "tag": "FC13",
+   "estado": "trip"
+  },
+  {
+   "tag": "STO7",
+   "estado": "open"
+  },
+  {
+   "tag": "TL7",
+   "estado": "trip"
+  },
+  {
+   "tag": "QA14",
+   "estado": "open"
+  },
+  {
+   "tag": "FC14",
+   "estado": "trip"
+  },
+  {
+   "tag": "STO8",
+   "estado": "open"
+  },
+  {
+   "tag": "TL8",
+   "estado": "trip"
+  },
+  {
+   "tag": "QA15",
+   "estado": "open"
+  }
+ ],
+ "preparo_aula": {
+  "SUBIR": "ok"
+ },
+ "medicao": {
+  "FC10": {
+   "saida": [
+    "FC10"
+   ],
+   "rotulo_saida": "Tensão na saída"
+  },
+  "STO5": {
+   "saida": [
+    "STO5"
+   ],
+   "rotulo_saida": "Canais STO"
+  },
+  "TL5": {
+   "entrada": [
+    "FC10"
+   ],
+   "saida": [
+    "FC10",
+    "TL5"
+   ],
+   "rotulo_saida": "Drive pronto",
+   "rotulo_entrada": "Alimentação"
+  },
+  "QA12": {
+   "saida": [
+    "QA12"
+   ],
+   "rotulo_saida": "Freio liberado"
+  },
+  "FC12": {
+   "saida": [
+    "FC12"
+   ],
+   "rotulo_saida": "Tensão na saída"
+  },
+  "STO6": {
+   "saida": [
+    "STO6"
+   ],
+   "rotulo_saida": "Canais STO"
+  },
+  "TL6": {
+   "entrada": [
+    "FC12"
+   ],
+   "saida": [
+    "FC12",
+    "TL6"
+   ],
+   "rotulo_saida": "Drive pronto",
+   "rotulo_entrada": "Alimentação"
+  },
+  "QA13": {
+   "saida": [
+    "QA13"
+   ],
+   "rotulo_saida": "Freio liberado"
+  },
+  "FC13": {
+   "saida": [
+    "FC13"
+   ],
+   "rotulo_saida": "Tensão na saída"
+  },
+  "STO7": {
+   "saida": [
+    "STO7"
+   ],
+   "rotulo_saida": "Canais STO"
+  },
+  "TL7": {
+   "entrada": [
+    "FC13"
+   ],
+   "saida": [
+    "FC13",
+    "TL7"
+   ],
+   "rotulo_saida": "Drive pronto",
+   "rotulo_entrada": "Alimentação"
+  },
+  "QA14": {
+   "saida": [
+    "QA14"
+   ],
+   "rotulo_saida": "Freio liberado"
+  },
+  "FC14": {
+   "saida": [
+    "FC14"
+   ],
+   "rotulo_saida": "Tensão na saída"
+  },
+  "STO8": {
+   "saida": [
+    "STO8"
+   ],
+   "rotulo_saida": "Canais STO"
+  },
+  "TL8": {
+   "entrada": [
+    "FC14"
+   ],
+   "saida": [
+    "FC14",
+    "TL8"
+   ],
+   "rotulo_saida": "Drive pronto",
+   "rotulo_entrada": "Alimentação"
+  },
+  "QA15": {
+   "saida": [
+    "QA15"
+   ],
+   "rotulo_saida": "Freio liberado"
+  }
+ }
+}

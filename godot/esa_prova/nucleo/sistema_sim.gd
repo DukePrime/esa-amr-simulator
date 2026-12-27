@@ -94,6 +94,8 @@ func iniciar_aula(idx := -1) -> String:
 		return ""
 	if idx < 0:
 		idx = randi() % d.size()
+	for k in db.get("preparo_aula", {}):
+		estado[k] = db["preparo_aula"][k]
 	aula = d[idx]["tag"]
 	estado[aula] = d[idx].get("estado", "trip")
 	return aula

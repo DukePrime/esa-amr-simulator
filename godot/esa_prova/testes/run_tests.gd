@@ -537,3 +537,41 @@ func t_sistema_seguranca_exercicio() -> void:
 		ok(not m.is_empty() and not m[m.size() - 1][1], "saida ausente no defeito " + tag)
 		ok(not s.responder("FN1" if tag != "FN1" else "FN2"), "peca errada nao acerta")
 		ok(s.responder(tag), "acertou " + tag)
+
+func t_sistema_elevacao_json() -> void:
+	_valida_sistema("elevacao", 31)
+
+func t_sistema_elevacao_regras() -> void:
+	var s := _sist("elevacao")
+	for m in ["MA3", "MA4", "MA5", "MA6"]:
+		eq(s.est(m), "open")
+	s.definir("SUBIR", "ok")
+	for m in ["MA3", "MA4", "MA5", "MA6"]:
+		eq(s.est(m), "ok")
+	ok(s.alarmes().is_empty(), "sem alarme com tudo ok")
+	s.definir("FC12", "trip")
+	eq(s.est("MA4"), "open")
+	eq(s.est("MA3"), "ok")
+	var al := " ".join(s.alarmes())
+	ok(al.contains("FC12") and al.contains("sincronismo"), "alarme de disjuntor e de sincronismo")
+	s.restaurar()
+	s.definir("SUBIR", "ok")
+	s.definir("BG13", "open")
+	eq(s.est("MA5"), "open")
+	s.definir("SUBIR", "open")
+	s.definir("DESCER", "ok")
+	eq(s.est("MA5"), "ok")
+
+func t_sistema_elevacao_exercicio() -> void:
+	var s := _sist("elevacao")
+	ok(s.defeitos().size() == 16, "16 defeitos possiveis")
+	for i in s.defeitos().size():
+		var tag := s.iniciar_aula(i)
+		var parados := 0
+		for m in ["MA3", "MA4", "MA5", "MA6"]:
+			if s.est(m) != "ok":
+				parados += 1
+		eq(parados, 1)
+		var m2 := s.medir(tag)
+		ok(not m2.is_empty() and not m2[m2.size() - 1][1], "saida ausente no defeito " + tag)
+		ok(s.responder(tag), "acertou " + tag)
