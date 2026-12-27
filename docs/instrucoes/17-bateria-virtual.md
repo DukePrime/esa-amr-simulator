@@ -26,3 +26,11 @@ Seguindo o padrão do projeto (reaproveitar os blocos do original, inclusive LSi
 **Restam 9 erros, parados de propósito:**
 - `sys - Alarms` lê `"DB - Main".Generals.statAlarms.Aux...`. `DB - Main` é o DB de instância de `FB - Main`, o programa principal inteiro (inclui `FB - Lift`). Importá-lo traria o programa principal e poderia alterar o que já funciona nos drives do Teste. Não importado.
 - `udtNavigation - Route` precisa da constante PLC `RouteIP - NR` (= 5, tabela "Defaul tag table" do original) e do UDT `udtnavigation - Route - IP`; sem isso `udtAnsHost - MNG` e o DB `Null` não compilam.
+
+### Compilação limpa do PLC_2 (27/12/2026, só PC, sem baixar)
+
+**Resultado: 0 erros, 0 avisos** no `Software PLC_2` do `Teste_CM_CAN`.
+
+- Importados mais: UDT `udtnavigation - Route - IP`. A constante `RouteIP - NR` (= 5) já existia no Teste.
+- **`DB - Main` é um SUBSTITUTO SÓ DE TESTE.** No original, `DB - Main` é o DB de instância do `FB - Main` (programa principal inteiro). No Teste criei um DB global de mesmo nome com apenas `Generals.statAlarms` (tipo `udtAlarm - MNG`), que é o único trecho que `sys - Alarms` lê. O bloco `sys - Alarms` não foi alterado. Não representa o programa principal do AMR e não deve ir para o AMR real.
+- **Ainda não feito:** nenhum bloco chama `FB - Battery` (no original quem chama é o `FB - Main`); a ligação dos bytes do módulo (`%I3999...`) ao `Input.CANOpen` de `FB - Battery` é o próximo passo e mexe no `OB Main` do Teste; aguarda decisão do usuário. Nada foi baixado ao PLC.
