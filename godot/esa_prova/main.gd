@@ -406,6 +406,7 @@ var dir_meshes: Array = []            # [{m, roda}] meshes que giram com a direÃ
 var arestas_no: MeshInstance3D
 var vidro_mat: StandardMaterial3D
 var env_chassi: Environment
+var bat_mat := StandardMaterial3D.new()
 var elo_no: MeshInstance3D
 var trilha_mesh: ImmediateMesh
 var piso_chassi: MeshInstance3D
@@ -653,7 +654,7 @@ func _coletar_corpo(no: Node) -> void:
 	for f in no.get_children():
 		if f.name.begins_with("ESA_Direcao"):
 			continue
-		if f is MeshInstance3D and not (f.name.begins_with("ESA_Roda")):
+		if f is MeshInstance3D and f != arestas_no and not (f.name.begins_with("ESA_Roda")):
 			corpo_meshes.append(f)
 		_coletar_corpo(f)
 
@@ -790,6 +791,9 @@ func set_raiox(v: bool) -> void:
 		env_chassi.glow_intensity = 1.2
 		env_chassi.glow_bloom = 0.15
 		env_chassi.glow_hdr_threshold = 0.8
+	bat_mat.albedo_color = Color(0.3, 0.85, 0.45)
+	bat_mat.metallic = 0.3
+	bat_mat.roughness = 0.5
 	if vidro_mat == null:
 		vidro_mat = StandardMaterial3D.new()
 		vidro_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -797,9 +801,10 @@ func set_raiox(v: bool) -> void:
 		vidro_mat.albedo_color = Color(0.1, 0.75, 0.8, 0.016)
 		vidro_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for mi in corpo_meshes:
-		if String(mi.name).to_upper().contains("SCANNER") or String(mi.name).to_upper().contains("MICROSCAN"):
-			(mi as Node3D).visible = not v
-		(mi as GeometryInstance3D).material_override = vidro_mat if v else null
+		var nm := String(mi.name).to_upper()
+		var bat := nm.contains("BATERIA")
+		(mi as Node3D).visible = (not v) or bat   # transparente: so a bateria fica (o resto vira so o contorno)
+		(mi as GeometryInstance3D).material_override = (bat_mat if bat else null) if v else null
 	for d in dir_meshes:
 		(d["m"] as GeometryInstance3D).material_override = (_mat(COR_LARANJA) if d["roda"] else _mat(Color(0.8, 0.82, 0.86), 0.35, 0.6)) if v else null
 
@@ -898,6 +903,18 @@ func _salvar_tela(nome: String) -> void:
 	if pasta_saida != "":
 		get_viewport().get_texture().get_image().save_png(pasta_saida + "/" + nome)
 
+# PNG da vista 3D do chassi sozinha (1920x1080, sem interface), para a documentacao
+func _png_chassi() -> void:
+	var cont := vp_chassi.get_parent() as SubViewportContainer
+	if cont != null:
+		cont.stretch = false
+	vp_chassi.size = Vector2i(1920, 1080)
+	for i in 4:
+		await RenderingServer.frame_post_draw
+	if pasta_saida != "":
+		vp_chassi.get_texture().get_image().save_png(pasta_saida + "/amr_3d_corpo_transparente.png")
+	cap_passo = 14
+
 func _rotina_captura(dt: float) -> void:
 	t_cap += dt
 	if cap_passo == 0 and t_cap > 1.5:
@@ -939,6 +956,9 @@ func _rotina_captura(dt: float) -> void:
 		cap_passo = 12
 		_salvar_tela("pagina_4.png")
 	elif cap_passo == 12 and t_cap > 23.0:
+		cap_passo = 13
+		_png_chassi()
+	elif cap_passo == 14:
 		get_tree().quit()
 
 func _rotina_ponte(dt: float) -> void:

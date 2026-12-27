@@ -3,7 +3,7 @@
 // Uso: node ferramentas/arestas_glb.js amr-leve.glb chassi_arestas.bin [graus=35] [compMinMm=12]
 // Pula o ESA_Motor e os nos ESA_Direcao*/ESA_Roda* (modulos ficam solidos). Saida derivada do CAD: nao vai ao git.
 const fs = require("fs");
-const [,, inp, out, ang = "35", minLen = "12"] = process.argv;
+const [,, inp, out, ang = "35", minLen = "12", minDiag = "0"] = process.argv;
 const b = fs.readFileSync(inp);
 const jl = b.readUInt32LE(12);
 const j = JSON.parse(b.slice(20, 20 + jl).toString());
@@ -37,7 +37,7 @@ const saida = [];
 function visita(i, M, pular) {
   const n = j.nodes[i];
   const nome = n.name || "";
-  if (nome === "ESA_Motor" || /^ESA_(Direcao|Roda)/.test(nome) || /^TZ08/.test(nome) || /SCANNER|MICROSCAN/i.test(nome)) return;
+  if (nome === "ESA_Motor" || /^ESA_(Direcao|Roda)/.test(nome) || /^TZ08/.test(nome) || /SCANNER|MICROSCAN|BATERIA/i.test(nome)) return;
   const W = mul(M, mat(n));
   if (n.mesh !== undefined) arestas(j.meshes[n.mesh], W);
   for (const c of n.children || []) visita(c, W);
@@ -51,6 +51,7 @@ function arestas(mesh, W) {
     const chave = new Map(); // posicao soldada -> id
     const id = (k) => { const v = P(k); const kk = v.map((x) => Math.round(x * 20)).join(","); let r = chave.get(kk); if (r === undefined) { r = chave.size; chave.set(kk, r); } return r; };
     const vs = new Map(); const ids = new Array(pos.length / 3);
+    { let lo=[1e30,1e30,1e30],hi=[-1e30,-1e30,-1e30]; for(let k=0;k<pos.length/3;k++){const v=P(k);for(let q=0;q<3;q++){lo[q]=Math.min(lo[q],v[q]);hi[q]=Math.max(hi[q],v[q]);}} if(Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])<Number(minDiag)) continue; }
     const faces = [];
     for (let t = 0; t + 2 < idx.length; t += 3) {
       const a = idx[t], bb = idx[t + 1], c = idx[t + 2];
