@@ -7,7 +7,7 @@ extends Control
 var sim := EnergiaSim.new()
 var db := {}
 var sel := "GB1"
-var diag: FolhasEnergia
+var diag: UnifilarEnergia
 var arvore: VBoxContainer
 var msg: Label
 var msg_box: PanelContainer
@@ -124,12 +124,12 @@ func _centro() -> Control:
 		b.name = "sf3_" + pos
 		hs.add_child(b)
 	v.add_child(hs)
-	diag = FolhasEnergia.new()
+	diag = UnifilarEnergia.new()
 	diag.sim = sim
 	diag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	diag.clicou.connect(_selecionar)
 	v.add_child(diag)
-	v.add_child(_rot("Folhas do projeto elétrico E250905.AGV.001 R1V3, com o estado simulado por cima. Faixa colorida = trecho com tensão (laranja 48 V, azul 24 V, verde carga). Roda aproxima, arraste move, duplo clique volta.", Tema.MUT, 10))
+	v.add_child(_rot("Componentes na ordem do projeto elétrico E250905.AGV.001 R1V3 (folhas 77 a 113). Fluxo de energia: laranja 48 V, azul 24 V, verde carga; só corre onde há tensão. Caminhos dos fios ilustrativos; não validam segurança.", Tema.MUT, 10))
 	v.add_child(_rot("Posição no AMR (3D) · arraste para girar, roda aproxima, clique numa caixa para selecionar", Tema.MUT, 12))
 	vista3d = Vista3DEnergia.new()
 	vista3d.clicou.connect(_selecionar)

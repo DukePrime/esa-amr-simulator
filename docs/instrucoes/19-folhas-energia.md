@@ -28,3 +28,6 @@ O diagrama simplificado foi substituído pelas próprias folhas do E250905.AGV.0
 - A faixa colorida indica tensão simulada no positivo (e nos retornos de 24 V). Os negativos não são destacados.
 - Relés QA1 a QA3, QA5, QA6 e QA8 a QA16 aparecem nas folhas, mas não são simulados.
 - Se a revisão do PDF mudar, as coordenadas em `dados/folhas_energia.json` precisam ser conferidas (`ferramentas/gerar_folhas_cfg.py`).
+
+## Mudança de rumo (27/12/2026): ícones em vez das folhas
+O usuário não gostou das folhas do PDF na aba. Pedido: manter a ideia do projeto elétrico, mas com **imagens dos componentes** (ícones) e **fluxo de energia** entre eles. A aba agora usa `interface/unifilar_energia.gd` (`UnifilarEnergia`): os 19 componentes (GB1, QB1, FC1 a FC14, QA4, QA7, TB1) na ordem das folhas 77 a 113, com partículas que correm só onde a simulação tem tensão (laranja 48 V, azul 24 V, verde carga). Os rótulos TL1 a TL8 dos drives vêm dos títulos das folhas 99 a 113. Os caminhos dos fios são ilustrativos. `folhas_energia.gd` e as folhas ficam no código, sem uso na aba, caso se queira voltar. Em revisão até o usuário confirmar.
