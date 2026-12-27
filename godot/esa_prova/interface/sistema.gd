@@ -183,6 +183,8 @@ func _arvore() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.flat = true
+		b.icon = Icones.da(c, 24)
+		b.expand_icon = false
 		var tag: String = c["tag"]
 		if tag == sel:
 			b.flat = false
@@ -221,6 +223,15 @@ func _ficha() -> void:
 	var c := sim.por_tag(sel)
 	if c.is_empty():
 		return
+	var ti := Icones.da(c, 48)
+	if ti != null:
+		var tr := TextureRect.new()
+		tr.texture = ti
+		tr.custom_minimum_size = Vector2(48, 48)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		ficha_box.add_child(tr)
 	ficha_box.add_child(_rot("%s · %s" % [sel, c["nome"]], Tema.TXT, 15))
 	ficha_box.add_child(_rot("ID: " + String(c["id"]) + "  ·  em revisão", Tema.MUT, 11))
 	for campo in c["campos"]:

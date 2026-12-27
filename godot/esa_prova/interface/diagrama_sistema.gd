@@ -55,8 +55,14 @@ func _draw() -> void:
 		draw_rect(r, {"ok": Tema.VERDE, "open": mut, "trip": Tema.VERMELHO}[st], false, 1.5 * maxf(s, 0.8))
 		if tag == sel:
 			draw_rect(r.grow(2), Color("#ffd200"), false, 3.0)
-		_texto("-" + tag if not c.get("sem_traco", false) else tag, r.position + Vector2(r.size.x * 0.5, r.size.y * 0.42), int(12 * s + 3), Tema.TXT, true)
-		_texto(txt, r.position + Vector2(r.size.x * 0.5, r.size.y * 0.8), int(11 * s + 2), mut, true)
+		var ico := Icones.da(c, 64)
+		var dx := 0.0
+		if ico != null:
+			var li := minf(r.size.y - 6.0, 34.0 * maxf(s, 0.8))
+			draw_texture_rect(ico, Rect2(r.position + Vector2(4, (r.size.y - li) * 0.5), Vector2(li, li)), false, Color(1, 1, 1, 0.55 if oculto else 1.0))
+			dx = li * 0.5 + 2.0
+		_texto("-" + tag if not c.get("sem_traco", false) else tag, r.position + Vector2(r.size.x * 0.5 + dx, r.size.y * 0.42), int(12 * s + 3), Tema.TXT, true)
+		_texto(txt, r.position + Vector2(r.size.x * 0.5 + dx, r.size.y * 0.8), int(11 * s + 2), mut, true)
 
 func _gui_input(e: InputEvent) -> void:
 	if sim != null and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

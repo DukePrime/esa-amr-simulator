@@ -575,3 +575,13 @@ func t_sistema_elevacao_exercicio() -> void:
 		var m2 := s.medir(tag)
 		ok(not m2.is_empty() and not m2[m2.size() - 1][1], "saida ausente no defeito " + tag)
 		ok(s.responder(tag), "acertou " + tag)
+
+func t_icones() -> void:
+	for n in ["bateria", "botao", "botao_emergencia", "clp", "contator", "disjuntor", "drive", "fonte", "motor", "scanner", "seccionadora", "seletora", "sensor", "sinaleiro"]:
+		ok(Icones.textura(n, 32) != null, "icone carrega: " + n)
+	for sist in ["seguranca", "elevacao"]:
+		for c in _sist(sist).comps():
+			ok(Icones.da(c, 32) != null, "icone para " + c["tag"])
+	var db: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dados/energia.json"))
+	for c in db["componentes"]:
+		ok(Icones.da(c, 32) != null, "icone para " + c["tag"])
