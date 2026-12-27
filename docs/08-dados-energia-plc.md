@@ -95,3 +95,33 @@ Fontes de alimentação (24 V etc.): **não foram encontradas tags de PLC** que 
 6. Segurança (STO, emergência, SF6 bypass de scanner): tags lidas (`%I5000.x`, `%Q5010.x`, `%Q5020.x`) mas ficam para o levantamento de Segurança.
 
 *O ESA é didático: não certifica PL/SIL nem valida funções de segurança.*
+
+## Escala e unidade dos bytes do BMS (lido em 27/12/2026, só leitura da cópia)
+
+Fonte: tipo `utdBattery - CanInput` (80 USInt, ordem dos membros) e comentários do bloco `sys - Selettra BMS - Conversion` (FB20, SCL) da cópia `AMR_copia_leitura`; nada foi salvo nem compilado e o código não foi copiado, só escala e unidade. A conversão trata os quadros CAN do BMS "Board 05" (IDs 0x040280 a 0x040D80, dez quadros). **Hipótese:** os 80 bytes da struct ocupam `%IB4000` a `%IB4079` na mesma ordem (80 bytes = 80 membros); o deslocamento abaixo é a posição na struct (endereço = 4000 + deslocamento).
+
+| Deslocamento | Grandeza | Escala / unidade (comentário do bloco) | Status |
+|---|---|---|---|
+| 0-1 | Tensão total do pack | 16 bits big-endian, 0,1 V/bit | confirmado (comentário do bloco) |
+| 2-3 | Corrente | 0,1 A/bit com deslocamento: (valor − 30000)/10; positivo = descarga, negativo = carga | confirmado |
+| 4-5 | SOC | 0,1 %/bit | confirmado |
+| 6 | Life | byte direto 0 a 255 | confirmado |
+| 8-9 | Potência | 1 W/bit | confirmado |
+| 10-11 | Energia total | 1 Wh/bit | confirmado |
+| 12, 13, 14 | Temp. MOS, placa, filme aquecedor | 1 °C/bit, deslocamento −40 °C | confirmado |
+| 15 | Corrente do aquecedor | 1 A/bit | confirmado |
+| 16-17, 19-20, 22-23 | Tensão máx., mín. e diferença de célula | 1 mV/bit (18 e 21: nº da célula) | confirmado |
+| 24, 26 | Temp. máx. e mín. dos sensores | 1 °C/bit, −40 °C (25 e 27: nº do sensor; 28: diferença 1 °C/bit) | confirmado |
+| 32-36 | Estado dos MOS: carga, descarga, pré-carga, aquecimento, ventilador | valor do byte (codificação não identificada) | parcial |
+| 40 | Estado da bateria | 0 repouso, 1 carregando, 2 descarregando | confirmado |
+| 41, 42 | Carregador e carga detectados | 1 = conectado | confirmado |
+| 43, 44 | Mapa de DO e DI | bits; DI0 chave de energia, DI1 chave auxiliar, DI2 chave por software | parcial (índices de bit não preservados na leitura) |
+| 48, 49 | Nº de células, nº de sensores NTC | contagem | confirmado |
+| 50-53 | Capacidade restante | 32 bits big-endian, mAh | confirmado |
+| 54-55 | Ciclos | contagem de ciclos | confirmado |
+| 56-63 | Bytes de falha (tensão, temperatura, corrente/SOC, diferencial/temp., MOS, sistema, proteção, balanceamento) | bits 0 = ok, 1 = falha, em níveis 1 (aviso) e 2 (proteção); inclui curto-circuito, bloqueio de carga por baixa tensão e fuga térmica | parcial (bit exato não preservado na leitura) |
+| 64-71, 72-79 | Tempo restante de carga, fonte de acordar, limites de corrente, SOH, PWM | codificação não lida | não identificado |
+
+Alarmes do `sys - Selettra BMS` (FB55): 7 mensagens (sobretensão nível 1 e 2, subtensão nível 1 e 2, sobrecorrente de carga nível 1 e 2, bloqueio de carga por baixa tensão); o bloco repassa tensão, corrente, SOC, Life, potência, energia total, carregador detectado e SOH à IHM.
+
+Impacto no ESA: a aba Energia pode mostrar tensão, corrente e SOC com escala real, marcados "lido do PLC (comentário do bloco), valores simulados". Falta confirmar o mapeamento dos 80 bytes em `%IB4000` e o bit exato dos bytes de falha.
