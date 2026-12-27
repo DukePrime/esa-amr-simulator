@@ -181,3 +181,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 27/12/2026 | Checkpoint para continuar no dia seguinte | Pedido do usuário; `CHECKPOINT.md` e `checkpoints/2026-12-27.md` | Em revisão |
 | 27/12/2026 | Aba Energia: opção "Ligar ao PLC de teste" (desligada por padrão) e rota /bateria na ponte; testado só com servidor falso; PLCSIM pendente | `docs/instrucoes/17-bateria-virtual.md` | Em revisão |
 | 27/12/2026 | Aba Energia: vista 3D com posição das peças de energia a partir do CAD (níveis cad/provável/zona/não identificado); sem manual de operação na pasta | `docs/instrucoes/18-energia-3d.md` | Em revisão |
+| 27/12/2026 | Prévia 3D da aba Energia com posições do projeto elétrico (15 itens) e divergência do FC3 registrada | docs/instrucoes/18-energia-3d.md; prévia energia-3d-posicoes.png | Em revisão |
