@@ -122,7 +122,7 @@ func _centro() -> Control:
 		v.add_child(vista3d)
 		lbl_pos3d = _rot("", Tema.TXT, 12)
 		v.add_child(lbl_pos3d)
-		v.add_child(_rot("Cores: verde = peça identificada no CAD · âmbar = provável (conferir) · azul = peças do tipo achadas, qual é qual não identificado · cinza = função não identificada. Não é planta oficial: didático, não valida nada.", Tema.MUT, 10))
+		v.add_child(_rot("Cada caixa é uma peça do modelo 3D do AMR; a linha acima diz o que não foi identificado (por exemplo, qual scanner é FQ1 ou FQ2). Não é planta oficial: didático, não valida nada.", Tema.MUT, 10))
 	lbl_le = _rot(String(sim.db.get("titulo_le", "O que o PLC lê (simulado)")), Tema.MUT, 12)
 	v.add_child(lbl_le)
 	grade_le = _grade()

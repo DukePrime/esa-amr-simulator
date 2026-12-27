@@ -2,12 +2,16 @@
 
 Status: **Em revisão** (não validado pelo usuário). Didático; não valida segurança.
 
+## Atualização: prévia aprovada aplicada no Godot (27/12/2026)
+A vista usa agora `godot/esa_prova/dados/energia_prancha.json` (no git), com os 15 itens numerados, cor por função e legenda. Sem `*`: posição do modelo 3D. Com `*`: posição aproximada lida do projeto elétrico. Botões **Vista 3D** e **Vista de cima**. O usuário aprovou a prévia ("ok aplique no godot"); a tela no Godot ainda precisa da conferência dele. O `energia_posicoes.json` e os níveis cad/provável/zona abaixo ficam como registro da primeira versão.
+
 ## O que é
 Abaixo do diagrama unifilar da aba Energia há uma vista 3D do AMR (contorno do chassi do CAD, mesmo estilo do Drive virtual) com caixas nas posições das peças de energia. Arraste para girar, roda aproxima, clique numa caixa para selecionar o componente (ficha e diagrama acompanham). A linha abaixo da vista diz o que se sabe da posição do componente selecionado.
 
 ## De onde vêm as posições (fonte e nível de evidência)
 - **Fonte:** CAD `M005932-CJTO AMR MONTADO COMPLETO.glb` (mesmo referencial do `amr-leve.glb`, conferido em 5 peças). Caixas lidas por `godot/esa_prova/ferramentas/posicoes_glb.js`. O resultado fica em `dados/energia_posicoes.json`, **fora do git** (derivado do CAD, como `modulo_detalhe.json`). Sem esse arquivo a aba mostra um aviso e segue sem a vista.
-- **Manual de operação:** a pasta `07_Operacao/Manuais_Operador` só tem o README; **não há manual para consultar**. O projeto elétrico (PDF) traz esquemas e lista de peças, **sem desenho de layout**. Então as posições vêm só do CAD, ligadas ao esquema pelos nomes/códigos das peças.
+- **Manual de operação** (documento do cliente, fica fora do git): seções 3.5 a 3.8 confirmam o que fica na traseira (QB1, XG2), o contato de carga na lateral direita e os itens do painel principal.
+- **Projeto elétrico:** as folhas de layout (páginas 52 a 65 do PDF) mostram onde cada tag fica. A versão anterior deste arquivo dizia que não havia desenho de layout; isso estava errado.
 
 | Item | Nível | Base |
 |---|---|---|
@@ -21,10 +25,23 @@ Abaixo do diagrama unifilar da aba Energia há uma vista 3D do AMR (contorno do 
 
 Cores na tela: verde = cad, âmbar = provável, azul = zona, cinza = não identificado.
 
+## Posições lidas do projeto elétrico (aplicadas no Godot)
+Aproximadas, a partir dos desenhos. Confirmar no AMR.
+
+| Tag | Onde | Folha (página do PDF) |
+|---|---|---|
+| QB1, XG2 | painel da traseira | Vista traseira (54) |
+| FC1, FC2, FC3, FC6 a FC14 | régua na lateral direita frontal | 57 e 58 |
+| FC4, TB1, FC5, QA4 | gaveta central, acima da bateria | 63 e 64 |
+| GB1, QA7, XD1, XD2 | compartimento da bateria | 65 |
+| XG1 | lateral esquerda traseira | 62 |
+
+**Divergência em aberto:** o modelo 3D traz uma peça `5SP4…` (provável FC3) na traseira direita, e o projeto elétrico põe o FC3 na régua da lateral direita frontal. Confirmar no AMR qual vale.
+
 ## Para conferir (pendências)
 1. Abrir o modelo completo e confirmar `chave_s…` e `5SP4…` (nomes truncados).
 2. Identificar TB1 e QA4 no CAD (peças com códigos numéricos `1632683`, `1632691`, `1632712`, `1634316`, `1635380` não casam com a lista de peças lida).
-3. Se houver manual de operação ou desenho de layout, colocar em `01_Referencia_AMR/Manuais` para confirmar.
+3. Aplicar no Godot as posições da tabela acima, depois que o usuário aprovar a prévia.
 
 Capturas (fora do git): `00_Gestao/Imagens/energia_3d_gb1.png`.
 
@@ -34,4 +51,4 @@ O usuário pediu o mesmo para Segurança e outras abas. Reaproveitar o que já e
 2. Ligar cada peça ao componente do esquema/lista de peças (tag) e classificar: cad / provável / zona / não identificado. Sem evidência = "não identificado".
 3. Gravar `dados/<sistema>_posicoes.json` (fora do git) no mesmo formato de `energia_posicoes.json`.
 4. Reusar `Vista3DEnergia` (hoje com o caminho do JSON fixo; ao usar em outra aba, parametrizar o caminho) e ligá-la à seleção da aba.
-Nota: antes de depender do nome da peça, procurar manual de operação/layout em `01_Referencia_AMR/Manuais` (hoje vazio).
+Nota: antes de depender do nome da peça, conferir o manual de operação e as folhas de layout do projeto elétrico.

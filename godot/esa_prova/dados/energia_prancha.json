@@ -1,0 +1,462 @@
+{
+ "estado": "Em revisão",
+ "fonte": "Modelo 3D (origem cad) e folhas de layout do E250905.AGV.001 R1V3 (origem projeto). Coordenadas em mm no referencial do modelo 3D.",
+ "itens": [
+  {
+   "n": 1,
+   "rotulo": "GB1",
+   "nome": "Bateria LiFePO4 48 V 105 Ah",
+   "cat": "bateria",
+   "origem": "cad",
+   "tags": [
+    "GB1"
+   ],
+   "pecas": [
+    {
+     "c": [
+      0,
+      194,
+      -33
+     ],
+     "t": [
+      300,
+      245,
+      443
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    -230,
+    560,
+    -230
+   ],
+   "nota": "caixa envolvente da peça no modelo 3D HC-48V105."
+  },
+  {
+   "n": 2,
+   "rotulo": "XG1",
+   "nome": "Conector da bateria",
+   "cat": "bateria",
+   "origem": "projeto",
+   "tags": [
+    "XG1"
+   ],
+   "pecas": [
+    {
+     "c": [
+      -260,
+      300,
+      -270
+     ],
+     "t": [
+      70,
+      70,
+      60
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    -420,
+    520,
+    -330
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folha 62."
+  },
+  {
+   "n": 3,
+   "rotulo": "XD1/XD2",
+   "nome": "Distribuição 48 V",
+   "cat": "bateria",
+   "origem": "cad",
+   "tags": [
+    "XD1/XD2"
+   ],
+   "pecas": [
+    {
+     "c": [
+      -151,
+      182,
+      287
+     ],
+     "t": [
+      44,
+      70,
+      74
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    -480,
+    150,
+    620
+   ],
+   "nota": "caixa envolvente da peça no modelo 3D 2502580 (bornes)."
+  },
+  {
+   "n": 4,
+   "rotulo": "QB1",
+   "nome": "Chave seccionadora 125 A",
+   "cat": "protecao",
+   "origem": "cad",
+   "tags": [
+    "QB1"
+   ],
+   "pecas": [
+    {
+     "c": [
+      -1031,
+      422,
+      35
+     ],
+     "t": [
+      114,
+      99,
+      90
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    -1100,
+    640,
+    150
+   ],
+   "nota": "caixa envolvente da peça no modelo 3D (nome truncado no CAD), conferida com a vista traseira, folha 54."
+  },
+  {
+   "n": 5,
+   "rotulo": "FC3",
+   "nome": "Disjuntor geral 100 A",
+   "cat": "protecao",
+   "origem": "projeto",
+   "tags": [
+    "FC3"
+   ],
+   "pecas": [
+    {
+     "c": [
+      298,
+      310,
+      308
+     ],
+     "t": [
+      34,
+      90,
+      76
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    300,
+    520,
+    620
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folhas 57 e 58. O modelo 3D traz uma peça 5SP4 na traseira direita: conferir no AMR."
+  },
+  {
+   "n": 6,
+   "rotulo": "FC1",
+   "nome": "Disjuntor C 63 A, carga por oportunidade",
+   "cat": "carga",
+   "origem": "projeto",
+   "tags": [
+    "FC1"
+   ],
+   "pecas": [
+    {
+     "c": [
+      223,
+      310,
+      308
+     ],
+     "t": [
+      22,
+      90,
+      76
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    140,
+    200,
+    700
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folhas 57 e 58."
+  },
+  {
+   "n": 7,
+   "rotulo": "FC2",
+   "nome": "Disjuntor C 63 A, carga externa",
+   "cat": "carga",
+   "origem": "projeto",
+   "tags": [
+    "FC2"
+   ],
+   "pecas": [
+    {
+     "c": [
+      261,
+      310,
+      308
+     ],
+     "t": [
+      22,
+      90,
+      76
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    330,
+    80,
+    720
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folhas 57 e 58."
+  },
+  {
+   "n": 8,
+   "rotulo": "FC6-FC14",
+   "nome": "Disjuntores de distribuição",
+   "cat": "protecao",
+   "origem": "projeto",
+   "tags": [],
+   "pecas": [
+    {
+     "c": [
+      490,
+      310,
+      308
+     ],
+     "t": [
+      330,
+      90,
+      76
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    650,
+    420,
+    620
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folhas 57 e 58."
+  },
+  {
+   "n": 9,
+   "rotulo": "QA7",
+   "nome": "Contator de carregamento",
+   "cat": "carga",
+   "origem": "cad",
+   "tags": [
+    "QA7"
+   ],
+   "pecas": [
+    {
+     "c": [
+      -121,
+      236,
+      231
+     ],
+     "t": [
+      37,
+      82,
+      33
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    -330,
+    420,
+    560
+   ],
+   "nota": "caixa envolvente da peça no modelo 3D SW60."
+  },
+  {
+   "n": 10,
+   "rotulo": "AA1/AA2",
+   "nome": "Contatos de carga automática",
+   "cat": "carga",
+   "origem": "cad",
+   "tags": [],
+   "pecas": [
+    {
+     "c": [
+      -46,
+      380,
+      437
+     ],
+     "t": [
+      72,
+      72,
+      5
+     ]
+    },
+    {
+     "c": [
+      47,
+      380,
+      437
+     ],
+     "t": [
+      72,
+      72,
+      5
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    -80,
+    560,
+    640
+   ],
+   "nota": "caixa envolvente da peça no modelo 3D CONTATO_CARREGAMENTO."
+  },
+  {
+   "n": 11,
+   "rotulo": "XG2",
+   "nome": "Tomada de carga manual",
+   "cat": "carga",
+   "origem": "projeto",
+   "tags": [],
+   "pecas": [
+    {
+     "c": [
+      -1040,
+      422,
+      -67
+     ],
+     "t": [
+      50,
+      80,
+      60
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    -1050,
+    620,
+    -260
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folha 54."
+  },
+  {
+   "n": 12,
+   "rotulo": "FC4",
+   "nome": "Disjuntor 10 A da fonte",
+   "cat": "protecao",
+   "origem": "projeto",
+   "tags": [
+    "FC4"
+   ],
+   "pecas": [
+    {
+     "c": [
+      0,
+      425,
+      212
+     ],
+     "t": [
+      60,
+      80,
+      22
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    300,
+    640,
+    300
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folhas 63 e 64."
+  },
+  {
+   "n": 13,
+   "rotulo": "TB1",
+   "nome": "Conversor 48 V para 24 V",
+   "cat": "fonte",
+   "origem": "projeto",
+   "tags": [
+    "TB1"
+   ],
+   "pecas": [
+    {
+     "c": [
+      0,
+      425,
+      165
+     ],
+     "t": [
+      100,
+      100,
+      62
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    330,
+    720,
+    120
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folhas 63 e 64."
+  },
+  {
+   "n": 14,
+   "rotulo": "FC5",
+   "nome": "Disjuntor eletrônico 24 V, 4 saídas",
+   "cat": "fonte",
+   "origem": "projeto",
+   "tags": [
+    "FC5"
+   ],
+   "pecas": [
+    {
+     "c": [
+      0,
+      425,
+      110
+     ],
+     "t": [
+      100,
+      95,
+      45
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    300,
+    790,
+    -80
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folhas 63 e 64."
+  },
+  {
+   "n": 15,
+   "rotulo": "QA4",
+   "nome": "Relé das saídas 24 V",
+   "cat": "fonte",
+   "origem": "projeto",
+   "tags": [
+    "QA4"
+   ],
+   "pecas": [
+    {
+     "c": [
+      0,
+      420,
+      60
+     ],
+     "t": [
+      60,
+      75,
+      45
+     ]
+    }
+   ],
+   "rotulo_pos": [
+    120,
+    860,
+    -230
+   ],
+   "nota": "posição aproximada, lida do projeto elétrico, folhas 63 e 64."
+  }
+ ]
+}
