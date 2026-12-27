@@ -16,6 +16,9 @@ var grade_pot: GridContainer
 var ficha_box: VBoxContainer
 var slider: HSlider
 var lbl_soc: Label
+var bv := BateriaVirtual.new()
+var lbl_bv: Label
+var lbl_bytes: Label
 var bt_resp: Button
 
 func _ready() -> void:
@@ -118,6 +121,27 @@ func _centro() -> Control:
 	grade_pot.columns = 2
 	grade_pot.add_theme_constant_override("h_separation", 24)
 	v.add_child(grade_pot)
+	v.add_child(_rot("Bateria virtual (BMS CAN, -KF001.72) · SIMULADA, NÃO VALIDADA", Tema.AMBAR, 12))
+	lbl_bv = _rot("", Tema.TXT, 13)
+	v.add_child(lbl_bv)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	hb.add_child(_rot("Falha simulada:", Tema.MUT, 12, false))
+	var ob := OptionButton.new()
+	ob.add_item("nenhuma")
+	for c in BateriaVirtual.CATEGORIAS:
+		ob.add_item(c)
+	ob.item_selected.connect(func(i: int) -> void:
+		for c in BateriaVirtual.CATEGORIAS:
+			bv.definir_falha(c, 0)
+		if i > 0:
+			bv.definir_falha(BateriaVirtual.CATEGORIAS[i - 1], 1)
+		atualizar())
+	hb.add_child(ob)
+	v.add_child(hb)
+	lbl_bytes = _rot("", Tema.MUT, 11)
+	v.add_child(lbl_bytes)
+	v.add_child(_rot("Bytes montados como o PLC leria (%IB3999..%IB4079, escala do docs/08). Tensão por célula, 16 células e curva de SOC são decisão do ESA: não validado. %QB4000..4007: função não identificada.", Tema.MUT, 10))
 	v.add_child(_rot("ESA · material didático. Aba SIMULADA: não está ligada ao PLC e não escreve nele. Não valida segurança. Valores da bateria (tensão, corrente) não validados: a escala do BMS ainda não foi lida.", Tema.MUT, 11))
 	return rol
 
@@ -173,6 +197,7 @@ func atualizar() -> void:
 	diag.sel = sel
 	diag.queue_redraw()
 	lbl_soc.text = "%d %%" % sim.soc
+	_bateria()
 	_arvore()
 	_io()
 	_ficha()
@@ -268,3 +293,15 @@ func _ficha() -> void:
 			hb.add_child(b3)
 		ficha_box.add_child(hb)
 	ficha_box.add_child(_rot("Origem do esquema: E250905.AGV.001 R1V3 (fora do git). Simulado; não valida segurança.", Tema.MUT, 10))
+
+func _bateria() -> void:
+	if lbl_bv == null:
+		return
+	bv.soc = float(sim.soc)
+	bv.carregador = sim.estado.get("QA7", "") == "ok"
+	bv.carga = sim.estado.get("QA4", "") == "ok" and sim.estado.get("QB1", "") == "ok"
+	bv.corrente = (-20.0 if bv.carregador else 0.0) + (15.0 if bv.carga else 0.0)
+	var e := bv.montar_entradas()
+	var d := BateriaVirtual.decodificar(e)
+	lbl_bv.text = "SOC %.1f %%   Tensão %.1f V   Corrente %.1f A (%s)   Temp %d °C   Falha: %s" % [d["soc_pct"], d["tensao_v"], d["corrente_a"], bv.estado_texto(), d["temp_c"], "SIM" if d["ha_falha"] else "não"]
+	lbl_bytes.text = "%IB4000..: " + " ".join(Array(e.slice(1, 17)).map(func(x: int) -> String: return "%02X" % x)) + " …"

@@ -585,3 +585,36 @@ func t_icones() -> void:
 	var db: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dados/energia.json"))
 	for c in db["componentes"]:
 		ok(Icones.da(c, 32) != null, "icone para " + c["tag"])
+
+# ---------- bateria virtual (BMS) ----------
+func t_bateria_virtual_bytes() -> void:
+	var bv := BateriaVirtual.new()
+	bv.soc = 73.4
+	bv.corrente = -12.3
+	bv.temp_c = 31.0
+	bv.carregador = true
+	var e := bv.montar_entradas()
+	eq(e.size(), 81)
+	eq(e[0], 0)
+	var d := BateriaVirtual.decodificar(e)
+	ok(absf(d["soc_pct"] - 73.4) < 0.11, "SOC ida e volta")
+	ok(absf(d["corrente_a"] - (-12.3)) < 0.11, "corrente com deslocamento 30000")
+	ok(absf(d["tensao_v"] - bv.tensao()) < 0.11, "tensao 0,1 V/bit")
+	eq(d["temp_c"], 31)
+	eq(d["estado"], 1)
+	ok(d["carregador"] and not d["carga"], "carregador detectado")
+	ok(absi(d["cap_restante_mah"] - roundi(105000.0 * 73.4 / 100.0)) <= 1, "capacidade em mAh")
+	ok(not d["ha_falha"], "sem falha")
+
+func t_bateria_virtual_falhas_e_saidas() -> void:
+	var bv := BateriaVirtual.new()
+	bv.corrente = 20.0
+	eq(bv.estado_texto(), "descarregando")
+	bv.definir_falha("tensao", 0x04)
+	ok(bv.falha_ativa(), "falha ativa")
+	var e := bv.montar_entradas()
+	eq(e[1 + BateriaVirtual.O_FALHAS], 0x04)
+	ok(BateriaVirtual.decodificar(e)["ha_falha"], "falha decodificada")
+	bv.interpretar_saidas(PackedByteArray([1, 2, 3, 4, 5, 6, 7, 8, 9]))
+	eq(bv.saida_bruta.size(), 8)
+	eq(bv.saida_bruta[7], 8)
