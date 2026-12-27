@@ -155,3 +155,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 27/12/2026 | Vista 3D aprovada como gabarito para o Godot | Usuário: "ficou bom, quero que o 3D fique identico". Gabarito em `godot/esa_prova/referencia/` | Validado (usuário: aparência do PNG) |
 | 27/12/2026 | Módulos de tração e direção detalhados e coloridos (só as rodas amarelas) | Pedido do usuário. Cores ilustrativas: o CAD tem um material só | Em revisão |
 | 27/12/2026 | Módulos com o acabamento das fotos enviadas pelo usuário (preto, prata, freio zincado, roda amarela com cubo) | Fotos e desenho enviados pelo usuário. Cubo da roda ilustrativo; cabos não estão no CAD | Em revisão |
+| 27/12/2026 | Correção do giro das rodas na vista Corpo transparente (Godot) | Commit d7a1efa; 50/50 testes; falta conferir ré e 90° em movimento | Em revisão |
