@@ -97,6 +97,12 @@ O aluno usa o **TIA Portal e o PLCSIM do próprio computador**, com licença pr�
 - **Fase 2:** com o AMR completo, **cenário de Fleet Manager** com outros dispositivos (esteiras, robôs etc.). Requisitos de cenário com outros dispositivos e de Fleet Manager/MC ficam **fora da v1**; só se detalham ao fim da Fase 1.
 - **Efeito:** a dúvida 1 abaixo está respondida (começa só com o AMR; outras máquinas entram na Fase 2). Para a dúvida 2, **leitura minha [P]:** cenas com outros dispositivos e o editor de cenários ficam na Fase 2; na v1 basta piso e AMR. Falta o usuário confirmar. RF-CEN-05 passa a ser Fase 2.
 
+**Decisão do usuário, 27/12/2026 (simuladores por sistema) [D]:** "vamos criar, mas vai ter um papel diferente: vai ter a mesma função do Drive virtual MOONS, a diferença é que vai abordar outros temas": **Energia** (bateria, disjuntores, fontes), **Segurança** (controlador, scanners, emergência) e **navegação, automação, IHM, elevação e comunicação** (este último grupo com pergunta de viabilidade, respondida na conversa do simulador no Godot, não aqui).
+
+- **Efeito:** além do drive virtual de tração e direção, cada sistema do AMR terá um **dispositivo virtual próprio**, com a mesma função do drive virtual (responder ao PLC como o equipamento real, com falhas e leitura no 3D). Isso confirma a ordem das fatias 2 a 5 (§8) e cobre RF-DEV para esses sistemas.
+- **Em aberto [A]:** se esses simuladores entram **na v1** ou numa versão seguinte da Fase 1. O usuário não disse. Até lá, a v1 segue **só tração e direção** (decisão de 25/12) e os demais são **FUT**.
+- **Viabilidade** de navegação, automação, IHM, elevação e comunicação: não avaliada neste SRS; depende de levantamento por sistema (ex.: IHM e navegação têm bloqueios de licença e de blocos Siemens, R-03).
+
 **Dúvidas que só o Nagabe pode resolver:**
 
 1. ~~**Referência**~~ **Respondida (27/12/2026):** começa só com o AMR do SL250905; outros dispositivos e Fleet Manager na Fase 2.
@@ -304,8 +310,8 @@ Cobrem o AMR completo desde o início **[D]** e seguem o princípio do RoadMap 7
 | Fatia | Conteúdo | Dependências | Estado do SRS |
 |---|---|---|---|
 | **1. Tração e direção** (v1) | STO, freio, TL1 a TL4, encoders, joystick, modo manual | CAN 1 | **Detalhada** (seção 4) |
-| 2. Energia e contatores | bateria, BMS (`sys - Selettra BMS`), disjuntores, carregamento | fatia 1 | A detalhar |
-| 3. Segurança didática | emergência, scanners, bypass, reset | fatias 1 e 2 | A detalhar |
+| 2. Energia e contatores | bateria, BMS (`sys - Selettra BMS`), disjuntores, fontes, carregamento; **dispositivo virtual próprio, como o drive virtual (decisão 27/12)** | fatia 1 | A detalhar |
+| 3. Segurança didática | controlador de segurança, emergência, scanners, bypass, reset; **dispositivo virtual próprio (decisão 27/12)** | fatias 1 e 2 | A detalhar |
 | 4. Elevação | 4 motores (TL5 a TL8), fins de curso, pesagem (4 células) | fatias 1 a 3; CAN 2 | A detalhar |
 | 5. Navegação | PGV, linha (Götting), ANS+, MC, modos | base completa; simulador do MC | A detalhar |
 | 6. Diagnóstico | transversal; começa na fatia 1 | — | Parcial (RF-DIA) |

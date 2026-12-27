@@ -134,6 +134,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 19:30 | **Decisão de escopo: ESA "parecido com o Factory I/O, com funcionalidades a mais para aprendizagem"**; SRS v0.3 com comparação com o v0.2, 6 requisitos de cena (RF-CEN) e 8 dúvidas para o usuário | `docs/04-SRS.md` §2.4.1; mensagem do usuário; PR 1 trazido para a `main` atual (merge) e estado do drive virtual e do PLCSIM Advanced V8.0 Upd1 atualizado | Validado (decisão); SRS Em revisão |
 | 26/12/2026 21:10 | **Decisão: motor 3D = Godot** (depois de comparar three.js, Godot e Unity na conversa do drive virtual) | mensagem do usuário; registrada em `docs/04-SRS.md` (PR-5, RA-06, RNF-08). Desktop ou web continua sem resposta expressa | Validado (decisão) |
 | 26/12/2026 21:38 | **Decisão: duas vertentes.** Fase 1 = o AMR e sua estrutura e programação (foco inicial); Fase 2 = com o AMR completo, cenário de Fleet Manager com esteiras, robôs e outros dispositivos | mensagem do usuário; `docs/04-SRS.md` §2.4.1 (dúvida 1 respondida; dúvida 2 com leitura a confirmar) | Validado (decisão) |
+| 27/12/2026 00:48 | **Decisão: simuladores virtuais por sistema, com a mesma função do Drive virtual MOONS:** energia (bateria, disjuntores, fontes), segurança (controlador, scanners, emergência) e, em consulta de viabilidade, navegação, automação, IHM, elevação e comunicação | mensagem do usuário; `docs/04-SRS.md` §2.4.1 e §8. Se entram na v1 ou depois: **em aberto** | Validado (decisão); prazo Em aberto |
 
 ## Estado em 24/12/2026
 
