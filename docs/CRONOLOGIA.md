@@ -179,3 +179,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 27/12/2026 | Checkpoint do dia gerado para retomada | `docs/checkpoints/2026-12-27.md` | Em revisão |
 | 27/12/2026 | Teste_CM_CAN: bateria ligada (tag BatteryData, Parameters, mc_bateria, FB - Battery_DB, FC_Bateria chamado na rede 2 do Main); compila 0 erros; nada baixado; opção Godot→PLC pendente | `docs/instrucoes/17-bateria-virtual.md` | Em revisão |
 | 27/12/2026 | Checkpoint para continuar no dia seguinte | Pedido do usuário; `CHECKPOINT.md` e `checkpoints/2026-12-27.md` | Em revisão |
+| 27/12/2026 | Aba Energia: opção "Ligar ao PLC de teste" (desligada por padrão) e rota /bateria na ponte; testado só com servidor falso; PLCSIM pendente | `docs/instrucoes/17-bateria-virtual.md` | Em revisão |

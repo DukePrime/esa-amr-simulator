@@ -49,3 +49,14 @@ Criado no PLC_2 (tudo aditivo; chamadas dos drives intactas):
 Limites: `DB - Main` segue substituto só de teste; o alarme do original (`sys - Alarms`) roda com ele. A opção de a bateria virtual do Godot escrever no PLC **não foi feita** (aguarda definição da ponte/OK).
 
 **Teste (quando o usuário baixar):** baixar só o PLC_2; escrever os 81 bytes da bateria virtual em `%IB4000..4079` (PLCSIM ou ponte) e ver em `"Battery".BMS.Status` SOC/tensão/corrente e `"FB - Battery_DB".HMI.ToHMI`.
+
+### Opção "Ligar ao PLC de teste" na aba Energia (27/12/2026) · Em revisão, **não testada ao vivo**
+
+Autorizado pelo usuário ("pode alterar a ponte"). Backup da ponte: `04_Automacao/Ponte_PLC_real/plcsim-ponte-parte3.ps1.bak_v8_antes_bateria`.
+
+- **Ponte** (`bridge/plcsim-ponte-parte3.ps1`, rota nova `POST /bateria`): escreve só `%IB3999..%IB4079` (81 bytes) e lê só `%QB4000..%QB4007`, na instância `AMR_Test`. Sem chamada por 3 s, zera os 81 bytes. A lógica dos drives (`/io4`, `/cmd`, `/painel`) não foi alterada. Sintaxe conferida (0 erros).
+- **Godot** (aba Energia): caixa "Ligar ao PLC de teste", **desligada por padrão**; ligada, envia a cada 0,2 s e mostra os `%QB4000..4007` lidos. Testada só contra um servidor falso local: 5 envios de 81 bytes, SOC 800 (80,0 %) e tensão 531 (53,1 V); 66/66 testes do Godot.
+- **Ainda não feito:** teste com o PLCSIM. A ponte não estava rodando e não a iniciei (ela escreve nos bytes dos drives). Se `%IB3999..` ficar fora da área de E/S configurada na instância do PLCSIM, a ponte devolve 500 com a mensagem do PLCSIM e a aba mostra o erro.
+- **Hipóteses a conferir no teste:** ordem dos bytes (big-endian) e escala do `docs/08`; se o `"Battery"` no PLC mostrar valor trocado ou fora de escala, relatar antes de mudar lógica original.
+
+**Como testar:** 1) fechar a ponte atual (Ctrl+C) e abrir `04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat` (precisa reiniciar para pegar a rota nova); 2) abrir o Godot, aba Energia, marcar "Ligar ao PLC de teste"; 3) com SOC 80, 40 e 20 % (barra), conferir `"Battery".BMS` e `"FB - Battery_DB".HMI.ToHMI` no TIA; 4) escolher uma falha e ver o bit mudar; 5) conferir que os drives continuam ligando.

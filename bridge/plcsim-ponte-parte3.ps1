@@ -20,6 +20,14 @@
     - Só trabalha com a instância AMR_Test, só lê %QB1..64 e só escreve %IB1..56 (48 dos drives + 8 dos encoders de direção simulados) e o contador de vida %IB63 (recurso só do simulador, fora dos bytes dos drives).
     - Nunca cria, liga, para, coloca em RUN nem remove instâncias.
 
+  BATERIA VIRTUAL (v8, 27/12/2026, autorizado pelo usuário: "pode alterar a ponte")
+    Rota extra POST /bateria, usada pela aba Energia do Godot (desligada por padrão no Godot).
+      Godot -> ponte : 81 bytes ({"i":[...]}): [0] = %IB3999, [1..80] = %IB4000..4079 (módulo CM CAN, bytes do BMS)
+      ponte -> PLC   : escreve SOMENTE %IB3999..%IB4079
+      PLC   -> ponte : lê SOMENTE %QB4000..%QB4007 (BMS_Outputs) e devolve em {"q":[8 bytes]}
+    Sem chamada por 3 s, zera %IB3999..4079 (BMS "sem resposta"). Ctrl+C também zera. Não toca nos bytes dos drives.
+    NÃO VALIDADO: nunca testado ao vivo antes de 27/12/2026.
+
   COMO PARAR: Ctrl+C na janela. A instância continua como estava.
 #>
 param(
@@ -48,6 +56,17 @@ function Write-Heartbeat() {
   # contador de vida da ponte em %IB63 (1..255): se parar de mudar, o CLP entende que a ponte morreu (Erro 5)
   $script:hb = ($script:hb % 255) + 1
   $inst.InputArea.WriteByte([uint32]63, [byte]$script:hb)
+}
+# ---- Bateria virtual (v8): só %IB3999..4079 (escreve) e %QB4000..4007 (lê) ----
+$BatInStart = 3999; $BatInCount = 81; $BatOutStart = 4000; $BatOutCount = 8
+$script:batLast = [DateTime]::MinValue; $script:batLinked = $false
+function Write-Bat($bytes) {
+  for ($k = 0; $k -lt $BatInCount; $k++) { $inst.InputArea.WriteByte([uint32]($BatInStart + $k), [byte]($bytes[$k] -band 0xFF)) }
+}
+function Read-BatOut() {
+  $q = New-Object 'int[]' $BatOutCount
+  for ($k = 0; $k -lt $BatOutCount; $k++) { $q[$k] = [int]$inst.OutputArea.ReadByte([uint32]($BatOutStart + $k)) }
+  return $q
 }
 function Read-Outputs() {
   $q = New-Object 'int[]' 64
@@ -271,6 +290,23 @@ try {
           try { $r = Painel-Cmd $cmsg; Write-Host ("  {0}  Painel: {1} -> {2}" -f (Get-Date -Format 'HH:mm:ss'), $cmsg.acao, $r.msg); Send-Json $ctx 200 $r $origin }
           catch { Send-Json $ctx 500 @{ ok = $false; error = $_.Exception.Message } $origin }
         }
+        elseif ($path -eq '/bateria' -and $ctx.Request.HttpMethod -eq 'POST') {
+          # Bateria virtual (Godot, aba Energia). Independe da página dos drives; não mexe nos bytes deles.
+          $bbody = (New-Object System.IO.StreamReader($ctx.Request.InputStream, [System.Text.Encoding]::UTF8)).ReadToEnd()
+          $bmsg = ConvertFrom-Json $bbody
+          $bi = @($bmsg.i)
+          if ($bi.Count -ne $BatInCount) { Send-Json $ctx 400 @{ error = "esperava $BatInCount bytes em i (%IB3999..4079)" } $origin; continue }
+          try {
+            Write-Bat $bi
+            $bq = @(Read-BatOut | ForEach-Object { [int]$_ })
+            $script:batLast = Get-Date
+            if (-not $script:batLinked) { $script:batLinked = $true; Write-Host "  Bateria virtual conectada (%IB3999..4079 / %QB4000..4007)." -ForegroundColor Green }
+            Send-Json $ctx 200 @{ q = $bq; plc = "$($inst.OperatingState)"; instance = $inst.Name } $origin
+          } catch {
+            Write-Host "  Bateria: erro ao escrever/ler a área de E/S: $($_.Exception.Message)" -ForegroundColor Yellow
+            Send-Json $ctx 500 @{ error = "erro na área de E/S do PLCSIM: $($_.Exception.Message)" } $origin
+          }
+        }
         elseif ($path -eq '/io4' -and $ctx.Request.HttpMethod -eq 'POST') {
           $body = (New-Object System.IO.StreamReader($ctx.Request.InputStream, [System.Text.Encoding]::UTF8)).ReadToEnd()
           $msg = ConvertFrom-Json $body
@@ -302,6 +338,11 @@ try {
       }
       catch { Write-Host "  Erro ao tratar chamada: $($_.Exception.Message)" -ForegroundColor Yellow; try { $ctx.Response.Abort() } catch {} }
     }
+    if ($script:batLinked -and ((Get-Date) - $script:batLast).TotalMilliseconds -gt $TimeoutMs) {
+      $script:batLinked = $false
+      try { Write-Bat (@(0) * $BatInCount) } catch { }
+      Write-Host ("  {0}  Bateria virtual parou de responder: %IB3999..4079 = 00 (BMS sem resposta)." -f (Get-Date -Format 'HH:mm:ss')) -ForegroundColor Yellow
+    }
     if ($linked -and ((Get-Date) - $lastPost).TotalMilliseconds -gt $TimeoutMs) {
       $linked = $false
       Write-Inputs $zeros
@@ -317,6 +358,7 @@ catch {
 }
 finally {
   try { if ($inst) { Write-Inputs $zeros; Write-Host "Saindo: %IB1..%IB56 = 00 (sem resposta)." } } catch {}
+  try { if ($inst -and $script:batLinked) { Write-Bat (@(0) * $BatInCount); Write-Host "Saindo: %IB3999..4079 = 00 (bateria sem resposta)." } } catch {}
   try { if ($listener) { $listener.Stop(); $listener.Close() } } catch {}
   try { Stop-Transcript | Out-Null } catch {}
 }

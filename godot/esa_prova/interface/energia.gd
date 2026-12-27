@@ -1,6 +1,6 @@
 class_name PaginaEnergia
 extends Control
-# Aba Energia (SIMULADA, sem PLC e sem escrita no PLC): arvore, diagrama unifilar, ficha, "o que o PLC le",
+# Aba Energia (SIMULADA por padrao; so escreve no PLC de teste AMR_Test se o usuario ligar a opcao): arvore, diagrama unifilar, ficha, "o que o PLC le",
 # alimentacao 24 V, nivel de bateria simulado, ligar/desligar/desarmar e exercicio com medicao.
 # Dados: dados/energia.json (mesmo formato de componentes.json). Referencia: referencia/demo-energia.html.
 
@@ -20,6 +20,14 @@ var bv := BateriaVirtual.new()
 var lbl_bv: Label
 var lbl_bytes: Label
 var bt_resp: Button
+# Ligacao opcional ao PLC de teste pela ponte (POST /bateria). DESLIGADA por padrao; so escreve %IB3999..4079 e le %QB4000..4007.
+const PONTE_HOST := "127.0.0.1"
+const PONTE_PORTA := 8402
+const PONTE_PERIODO := 0.2
+var ponte_ligada := false
+var rapido := HttpRapido.new()
+var t_envio := 0.0
+var lbl_ponte: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -142,7 +150,15 @@ func _centro() -> Control:
 	lbl_bytes = _rot("", Tema.MUT, 11)
 	v.add_child(lbl_bytes)
 	v.add_child(_rot("Bytes montados como o PLC leria (%IB3999..%IB4079, escala do docs/08). Tensão por célula, 16 células e curva de SOC são decisão do ESA: não validado. %QB4000..4007: função não identificada.", Tema.MUT, 10))
-	v.add_child(_rot("ESA · material didático. Aba SIMULADA: não está ligada ao PLC e não escreve nele. Não valida segurança. Valores da bateria (tensão, corrente) não validados: a escala do BMS ainda não foi lida.", Tema.MUT, 11))
+	var cb := CheckButton.new()
+	cb.text = "Ligar ao PLC de teste (ponte, instância AMR_Test)"
+	cb.button_pressed = false
+	cb.tooltip_text = "Desligada por padrão. Ligada, envia os 81 bytes da bateria virtual para %IB3999..4079 do PLC de teste e lê %QB4000..4007, pela ponte em 127.0.0.1:8402 (bridge\\EXECUTAR-parte3.bat). Só o PLC de teste; não valida segurança."
+	cb.toggled.connect(_ligar_ponte)
+	v.add_child(cb)
+	lbl_ponte = _rot("PLC de teste: desligado (a aba só simula).", Tema.MUT, 12)
+	v.add_child(lbl_ponte)
+	v.add_child(_rot("ESA · material didático. Por padrão a aba é SIMULADA e não escreve no PLC; só escreve no PLC de teste (AMR_Test) se você ligar a opção acima. Não valida segurança. Valores da bateria (tensão, corrente) não validados: a escala do BMS ainda não foi lida.", Tema.MUT, 11))
 	return rol
 
 func _bt(t: String, cb: Callable, tipo: String) -> Button:
@@ -293,6 +309,41 @@ func _ficha() -> void:
 			hb.add_child(b3)
 		ficha_box.add_child(hb)
 	ficha_box.add_child(_rot("Origem do esquema: E250905.AGV.001 R1V3 (fora do git). Simulado; não valida segurança.", Tema.MUT, 10))
+
+func _ligar_ponte(ligar: bool) -> void:
+	ponte_ligada = ligar
+	t_envio = PONTE_PERIODO
+	if lbl_ponte != null:
+		lbl_ponte.text = "PLC de teste: conectando à ponte…" if ligar else "PLC de teste: desligado (a ponte zera %IB3999..4079 em 3 s)."
+
+func _process(dt: float) -> void:
+	if not ponte_ligada:
+		return
+	var r: Variant = rapido.poll()
+	if r != null:
+		_resposta_ponte(r)
+	t_envio += dt
+	if not rapido.ocupado() and t_envio >= PONTE_PERIODO:
+		t_envio = 0.0
+		var corpo := JSON.stringify({"i": Array(bv.montar_entradas())})
+		if not rapido.enviar(PONTE_HOST, PONTE_PORTA, "/bateria", corpo):
+			lbl_ponte.text = "PLC de teste: não consegui abrir a conexão com a ponte."
+
+func _resposta_ponte(r: Dictionary) -> void:
+	var txt := (r["corpo"] as PackedByteArray).get_string_from_utf8()
+	if not r["ok"] or r["codigo"] == 0:
+		lbl_ponte.text = "PLC de teste: ponte não alcançada em %s:%d. Rode bridge\\EXECUTAR-parte3.bat." % [PONTE_HOST, PONTE_PORTA]
+		return
+	var j: Variant = JSON.parse_string(txt)
+	if r["codigo"] != 200 or typeof(j) != TYPE_DICTIONARY:
+		var e := str(j.get("error", txt)) if typeof(j) == TYPE_DICTIONARY else txt
+		lbl_ponte.text = "PLC de teste: a ponte respondeu %d: %s" % [r["codigo"], e.left(160)]
+		return
+	var q := PackedByteArray()
+	for x in j.get("q", []):
+		q.append(int(x) & 0xFF)
+	bv.interpretar_saidas(q)
+	lbl_ponte.text = "PLC de teste: CONECTADO (%s, CPU %s). Enviando %%IB3999..4079. %%QB4000..4007 lidos: %s (função não identificada)." % [j.get("instance", "?"), j.get("plc", "?"), " ".join(Array(q).map(func(x: int) -> String: return "%02X" % x))]
 
 func _bateria() -> void:
 	if lbl_bv == null:
