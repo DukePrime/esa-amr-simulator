@@ -30,3 +30,6 @@ O programa do PLC não manda o reset 0080 ao drive virtual: "Reconhecer falha" s
 
 ## Troca de I/O rápida
 O `HTTPRequest` do Godot levava ~90 ms por troca com a ponte e a direção passava de 90° (erro 6) no caranguejo. `nucleo/http_rapido.gd` usa TCP com TCP_NODELAY (~34 ms) só no `/io4`. Teste: `godot --path . -- --diag=lado --saida=<pasta>` (ou `--diag=falha`).
+
+## Aparência do CAD na Vista 3D (27/12/2026)
+O `amr-leve.glb` só traz POSITION (sem normais): o Godot sombreava por face e o módulo parecia um bloco chapado. `main.gd` agora recalcula normais suaves (como o three.js) no `ESA_Motor` e nos módulos do chassi, e converte as cores do glb para a mesma aparência da página (roda laranja, corpo prateado).

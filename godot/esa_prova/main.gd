@@ -417,18 +417,18 @@ func _ambiente(vp: SubViewport, extra_luz := false) -> void:
 	env.background_color = Color("#0e141b")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color.WHITE
-	env.ambient_light_energy = 0.5
+	env.ambient_light_energy = 1.0
 	var we := WorldEnvironment.new()
 	we.environment = env
 	vp.add_child(we)
 	var sol := DirectionalLight3D.new()
 	sol.transform = Transform3D(Basis.looking_at(-Vector3(2, 4, 3), Vector3.UP), Vector3.ZERO)
-	sol.light_energy = 0.55
+	sol.light_energy = 1.0
 	vp.add_child(sol)
 	if extra_luz:   # ilumina o lado dos fins de curso (como na página)
 		var l2 := DirectionalLight3D.new()
 		l2.transform = Transform3D(Basis.looking_at(-Vector3(-1, 2, -3), Vector3.UP), Vector3.ZERO)
-		l2.light_energy = 0.4
+		l2.light_energy = 0.5
 		vp.add_child(l2)
 
 func _mat(cor: Color, rug := 0.55, met := 0.4) -> StandardMaterial3D:
@@ -469,6 +469,10 @@ func _montar_chassi() -> void:
 			motor_no.get_parent().remove_child(motor_no)
 			motor_no.owner = null
 			motor_no.scale = Vector3.ONE * ESCALA_MODELO
+			var t_ini := Time.get_ticks_msec()
+			for mm in motor_no.find_children("*", "MeshInstance3D", true, false):
+				_suavizar(mm as MeshInstance3D)
+			print("normais suaves do motor: %d ms" % (Time.get_ticks_msec() - t_ini))
 			motor_roda = motor_no.find_child("ESA_Motor_Roda", true, false) as Node3D
 			if motor_roda != null:
 				motor_roda_base = motor_roda.basis
@@ -479,6 +483,10 @@ func _montar_chassi() -> void:
 				marca.material_override = _mat(Color("#1c2128"))
 				marca.position = Vector3(72, 0, 0)
 				motor_roda.add_child(marca)
+		var feitos := {}
+		_cores_como_web(raiz, feitos)
+		if motor_no != null:
+			_cores_como_web(motor_no, feitos)
 		raiz.scale = Vector3.ONE * ESCALA_MODELO
 		vp_chassi.add_child(raiz)
 		modelo_no = raiz
@@ -501,6 +509,8 @@ func _montar_chassi() -> void:
 		for i in 2:
 			if dir_nos[i]:
 				_coletar_dir(dir_nos[i], roda_nos[i])
+		for d in dir_meshes:
+			_suavizar(d["m"] as MeshInstance3D)
 		msg_modelo = "carregado (res://amr-leve.glb). Frente = lado da chapa frontal do CAD; marca amarela na roda é só para ver a rolagem."
 	else:
 		msg_modelo = "não encontrado (amr-leve.glb não está no projeto; veja o README). Vista com modelo simplificado de caixas."
@@ -514,6 +524,64 @@ func _montar_chassi() -> void:
 	pit_c = 0.35 if tem_modelo else 0.5
 	dist_c = 5.2 if tem_modelo else 3.0
 	_atualiza_cam(cam_c, yaw_c, pit_c, dist_c, Vector3(0, 0.3, 0))
+
+# O glb leve so traz POSITION; o Godot gera normais por face (aspecto chapado). A pagina (three.js) usa
+# normais suaves (computeVertexNormals); aqui soldamos os vertices por posicao e recalculamos.
+func _suavizar(mi: MeshInstance3D) -> void:
+	var am := mi.mesh as ArrayMesh
+	if am == null:
+		return
+	var novo := ArrayMesh.new()
+	for s in am.get_surface_count():
+		var arr := am.surface_get_arrays(s)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		if idx.is_empty():
+			idx.resize(v.size())
+			for i in v.size():
+				idx[i] = i
+		var chave := {}
+		var grupo := PackedInt32Array()
+		grupo.resize(v.size())
+		for i in v.size():
+			var k := Vector3i((v[i] * 100.0).round())
+			if not chave.has(k):
+				chave[k] = chave.size()
+			grupo[i] = chave[k]
+		var soma := PackedVector3Array()
+		soma.resize(chave.size())
+		var t := 0
+		while t + 2 < idx.size():
+			var a := idx[t]
+			var b := idx[t + 1]
+			var c := idx[t + 2]
+			var fn := (v[b] - v[a]).cross(v[c] - v[a])
+			soma[grupo[a]] += fn
+			soma[grupo[b]] += fn
+			soma[grupo[c]] += fn
+			t += 3
+		var nrm := PackedVector3Array()
+		nrm.resize(v.size())
+		for i in v.size():
+			nrm[i] = soma[grupo[i]].normalized()
+		arr[Mesh.ARRAY_NORMAL] = nrm
+		novo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		novo.surface_set_material(s, am.surface_get_material(s))
+	mi.mesh = novo
+
+# A pagina usa as cores do glb como estao na tela (three.js sem gestao de cor); o Godot trata o fator como linear
+# e clareia. Converte uma vez cada material para a mesma aparencia.
+func _cores_como_web(raiz: Node, feitos: Dictionary) -> void:
+	for mi in raiz.find_children("*", "MeshInstance3D", true, false):
+		var m := (mi as MeshInstance3D).mesh
+		if m == null:
+			continue
+		for s in m.get_surface_count():
+			var mat := m.surface_get_material(s) as StandardMaterial3D
+			if mat != null and not feitos.has(mat.get_instance_id()):
+				feitos[mat.get_instance_id()] = true
+				mat.albedo_color = mat.albedo_color.srgb_to_linear()
+				mat.metallic = minf(mat.metallic, 0.5)
 
 func _coletar_corpo(no: Node) -> void:
 	for f in no.get_children():
