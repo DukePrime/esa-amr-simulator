@@ -1,0 +1,259 @@
+class_name PaginaEnergia
+extends Control
+# Aba Energia (SIMULADA, sem PLC e sem escrita no PLC): arvore, diagrama unifilar, ficha, "o que o PLC le",
+# alimentacao 24 V, nivel de bateria simulado, ligar/desligar/desarmar e exercicio com medicao.
+# Dados: dados/energia.json (mesmo formato de componentes.json). Referencia: referencia/demo-energia.html.
+
+var sim := EnergiaSim.new()
+var db := {}
+var sel := "GB1"
+var diag: DiagramaEnergia
+var arvore: VBoxContainer
+var msg: Label
+var msg_box: PanelContainer
+var grade_io: GridContainer
+var grade_pot: GridContainer
+var ficha_box: VBoxContainer
+var slider: HSlider
+var lbl_soc: Label
+var bt_resp: Button
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	db = EnergiaSim.carregar()
+	var fundo := ColorRect.new()
+	fundo.color = Tema.BG
+	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(fundo)
+	var h := HBoxContainer.new()
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.add_theme_constant_override("separation", 10)
+	add_child(h)
+	h.add_child(_lateral(235, "Árvore de componentes", func(v: VBoxContainer) -> void: arvore = v))
+	h.add_child(_centro())
+	h.add_child(_lateral(340, "Ficha do componente", func(v: VBoxContainer) -> void: ficha_box = v))
+	atualizar()
+
+func _lateral(larg: float, titulo: String, guardar: Callable) -> Control:
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size.x = larg
+	pc.add_theme_stylebox_override("panel", Tema.caixa(Tema.CARD, Tema.LINHA, 0, 12))
+	var rol := ScrollContainer.new()
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pc.add_child(rol)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 5)
+	rol.add_child(v)
+	guardar.call(v)
+	return pc
+
+func _rot(t: String, cor := Tema.TXT, tam := 13, quebra := true) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_color_override("font_color", cor)
+	l.add_theme_font_size_override("font_size", tam)
+	if quebra:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 40
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+func _centro() -> Control:
+	var rol := ScrollContainer.new()
+	rol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var mg := MarginContainer.new()
+	mg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for lado in ["left", "right", "top", "bottom"]:
+		mg.add_theme_constant_override("margin_" + lado, 8)
+	rol.add_child(mg)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mg.add_child(v)
+	var barra := HBoxContainer.new()
+	barra.add_theme_constant_override("separation", 8)
+	barra.add_child(_bt("Iniciar exercício", _iniciar_aula, "primary"))
+	bt_resp = _bt("É a peça selecionada", _responder, "")
+	bt_resp.visible = false
+	barra.add_child(bt_resp)
+	barra.add_child(_bt("Restaurar tudo", _restaurar, "ghost"))
+	var esp := Control.new()
+	esp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	barra.add_child(esp)
+	barra.add_child(_rot("Bateria (simulada)", Tema.MUT, 13, false))
+	slider = HSlider.new()
+	slider.min_value = 0
+	slider.max_value = 100
+	slider.value = 80
+	slider.custom_minimum_size.x = 150
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.value_changed.connect(func(x: float) -> void:
+		sim.soc = int(x)
+		atualizar())
+	barra.add_child(slider)
+	lbl_soc = _rot("80 %", Tema.TXT, 14, false)
+	barra.add_child(lbl_soc)
+	v.add_child(barra)
+	msg_box = PanelContainer.new()
+	msg = _rot("Clique em uma peça do diagrama ou da árvore. Na ficha, ligue, desligue ou desarme.")
+	msg_box.add_child(msg)
+	v.add_child(msg_box)
+	_msg("Clique em uma peça do diagrama ou da árvore. Na ficha, ligue, desligue ou desarme.")
+	diag = DiagramaEnergia.new()
+	diag.sim = sim
+	diag.db = db
+	diag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	diag.custom_minimum_size = Vector2(700, 440)
+	diag.clicou.connect(_selecionar)
+	v.add_child(diag)
+	v.add_child(_rot("O que o PLC lê (simulado)", Tema.MUT, 12))
+	grade_io = GridContainer.new()
+	grade_io.columns = 3
+	grade_io.add_theme_constant_override("h_separation", 24)
+	v.add_child(grade_io)
+	v.add_child(_rot("Alimentação 24 V", Tema.MUT, 12))
+	grade_pot = GridContainer.new()
+	grade_pot.columns = 2
+	grade_pot.add_theme_constant_override("h_separation", 24)
+	v.add_child(grade_pot)
+	v.add_child(_rot("ESA · material didático. Aba SIMULADA: não está ligada ao PLC e não escreve nele. Não valida segurança. Valores da bateria (tensão, corrente) não validados: a escala do BMS ainda não foi lida.", Tema.MUT, 11))
+	return rol
+
+func _bt(t: String, cb: Callable, tipo: String) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.pressed.connect(cb)
+	if tipo != "":
+		Tema.aplicar_tipo(b, tipo)
+	return b
+
+func _msg(t: String, tipo := "") -> void:
+	msg.text = t
+	var cor := Color("#232a32")
+	if tipo == "bom": cor = Color("#1d4d33")
+	elif tipo == "ruim": cor = Color("#4d2327")
+	msg_box.add_theme_stylebox_override("panel", Tema.caixa(cor, cor, 6, 8))
+
+func _selecionar(tag: String) -> void:
+	sel = tag
+	atualizar()
+
+func _definir(novo: String) -> void:
+	sim.definir(sel, novo)
+	atualizar()
+
+func _iniciar_aula() -> void:
+	sim.iniciar_aula()
+	slider.set_value_no_signal(80)
+	bt_resp.visible = true
+	_msg("Há um defeito escondido. Veja o que o PLC lê, meça as peças clicando nelas e confirme a peça com defeito.")
+	atualizar()
+
+func _responder() -> void:
+	var alvo := sim.aula
+	if sim.responder(sel):
+		bt_resp.visible = false
+		_msg("Acertou: o defeito é em -%s." % alvo, "bom")
+	else:
+		_msg("Ainda não é -%s. Meça a entrada e a saída da peça." % sel, "ruim")
+	atualizar()
+
+func _restaurar() -> void:
+	sim.restaurar()
+	slider.set_value_no_signal(80)
+	bt_resp.visible = false
+	_msg("Tudo restaurado.")
+	atualizar()
+
+func atualizar() -> void:
+	if diag == null:
+		return
+	diag.sel = sel
+	diag.queue_redraw()
+	lbl_soc.text = "%d %%" % sim.soc
+	_arvore()
+	_io()
+	_ficha()
+
+func _arvore() -> void:
+	for f in arvore.get_children():
+		f.queue_free()
+	var grupo := ""
+	for c in db.get("componentes", []):
+		if c["grupo"] != grupo:
+			grupo = c["grupo"]
+			var g := _rot(grupo.to_upper(), Tema.MUT, 11)
+			g.add_theme_constant_override("line_spacing", 0)
+			arvore.add_child(g)
+		var b := Button.new()
+		b.text = "-%s  %s" % [c["tag"], String(c["nome"]).split(" (")[0]]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		b.flat = true
+		b.name = "arv_" + c["tag"]
+		if c["tag"] == sel:
+			b.flat = false
+			Tema.aplicar_tipo(b, "ativo")
+		var tag: String = c["tag"]
+		b.pressed.connect(func() -> void: _selecionar(tag))
+		arvore.add_child(b)
+	arvore.add_child(_rot("OUTROS SISTEMAS", Tema.MUT, 11))
+	for n in ["Direção e tração (aba Drive virtual)", "Segurança", "Navegação", "Automação", "IHM", "Elevação", "Comunicação"]:
+		arvore.add_child(_rot("▸ " + n, Color("#697480"), 12))
+
+func _io() -> void:
+	for g in [grade_io, grade_pot]:
+		for f in (g as Node).get_children():
+			f.queue_free()
+	for l in sim.entradas():
+		grade_io.add_child(_rot(l[0], Tema.TXT, 13, false))
+		grade_io.add_child(_rot(l[1], Tema.TXT, 13, false))
+		grade_io.add_child(_rot("1" if l[2] else "0", Tema.VERDE if l[2] else Tema.MUT, 13, false))
+	for l in sim.potenciais():
+		grade_pot.add_child(_rot(l[0], Tema.TXT, 13, false))
+		grade_pot.add_child(_rot("com 24 V" if l[1] else "sem 24 V", Tema.VERDE if l[1] else Tema.VERMELHO, 13, false))
+
+func _ficha() -> void:
+	for f in ficha_box.get_children():
+		f.queue_free()
+	var c := EnergiaSim.por_tag(db, sel)
+	if c.is_empty():
+		return
+	var t := _rot("-%s · %s" % [sel, c["nome"]], Tema.TXT, 15)
+	ficha_box.add_child(t)
+	ficha_box.add_child(_rot("ID: " + String(c["id"]) + "  ·  em revisão", Tema.MUT, 11))
+	for campo in c["campos"]:
+		var st: String = campo.get("status", "nao_identificado")
+		var l := VBoxContainer.new()
+		l.add_theme_constant_override("separation", 0)
+		l.add_child(_rot(campo["rotulo"], Tema.MUT, 11))
+		l.add_child(_rot(campo["valor"], Tema.TXT if st != "nao_identificado" else Tema.MUT, 13))
+		l.add_child(_rot("● %s  ·  %s" % [Ficha.NOMES.get(st, st), campo.get("origem", "")], Ficha.cor_status(st), 10))
+		ficha_box.add_child(l)
+	if sim.aula != "":
+		ficha_box.add_child(_rot("Medição com multímetro (simulada)", Tema.AMBAR, 12))
+		var m := sim.medir(sel)
+		if m.is_empty():
+			ficha_box.add_child(_rot("Fora deste exercício."))
+		for r in m:
+			ficha_box.add_child(_rot("%s: %s" % [r[0], "com tensão" if r[1] else "sem tensão"], Tema.VERDE if r[1] else Tema.VERMELHO, 13))
+	elif c.get("tipo", "") == "bat":
+		ficha_box.add_child(_rot("Use o controle de nível no topo.", Tema.MUT, 12))
+	else:
+		ficha_box.add_child(_rot("Comandos da aula (simulados)", Tema.AMBAR, 12))
+		var hb := HBoxContainer.new()
+		var ct: bool = c.get("tipo", "") == "ct"
+		var b1 := _bt("Fechar" if ct else "Ligar", func() -> void: _definir("ok"), "")
+		b1.name = "cmd_ok"
+		hb.add_child(b1)
+		var b2 := _bt("Abrir" if ct else "Desligar", func() -> void: _definir("open"), "")
+		b2.name = "cmd_open"
+		hb.add_child(b2)
+		if not ct:
+			var b3 := _bt("Desarmar", func() -> void: _definir("trip"), "")
+			b3.name = "cmd_trip"
+			hb.add_child(b3)
+		ficha_box.add_child(hb)
+	ficha_box.add_child(_rot("Origem do esquema: E250905.AGV.001 R1V3 (fora do git). Simulado; não valida segurança.", Tema.MUT, 10))

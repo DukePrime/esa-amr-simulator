@@ -1,0 +1,55 @@
+{
+ "versao": 1,
+ "estado": "Em revisão",
+ "fonte": "docs/08-matriz-energia.md (esquema E250905.AGV.001 R1V3) e docs/08-dados-energia-plc.md (cópia do PLC, só leitura)",
+ "aviso": "Aba Energia: comportamento SIMULADO, sem PLC e sem escrita no PLC. Valores de tensão, corrente e escala do BMS não foram lidos: não validado. ESA é didático: não valida segurança.",
+ "componentes": [
+  {"id": "ENE_GB1_BATERIA", "tag": "GB1", "nome": "Bateria LiFePO4 48 V 105 Ah", "tipo": "bat", "x": 30, "y": 230, "grupo": "Energia · armazenamento", "campos": [
+   {"rotulo": "Função", "valor": "armazena a energia do AMR (48 V nominal, 105 Ah)", "status": "confirmado", "origem": "matriz 08, pág. 77 e lista de peças"},
+   {"rotulo": "Fabricante / BMS", "valor": "Selenergy, BMS 100 A integrado", "status": "confirmado", "origem": "lista de peças"},
+   {"rotulo": "Comunicação", "valor": "CAN/RS485 pela lista de peças; no PLC via CAN transparente -KF001.72", "status": "confirmado", "origem": "matriz 08; tabela de tags da cópia"},
+   {"rotulo": "Endereços no PLC", "valor": "%I4000 a %I4079 (entradas) e %Q4000 a %Q4007 (saídas ao BMS)", "status": "confirmado", "origem": "08-dados-energia-plc.md"},
+   {"rotulo": "Escala e unidade dos bytes", "valor": "não identificado", "status": "nao_identificado", "origem": "falta ler sys - Selettra BMS - Conversion"},
+   {"rotulo": "Nível simulado", "valor": "controle da aba; faixas 100/75/50/30 % como no FB - Battery", "status": "nao_validado", "origem": "simulação do ESA"}]},
+  {"id": "ENE_QB1_SECCIONADORA", "tag": "QB1", "nome": "Seccionadora geral 125 A", "tipo": "disj", "x": 200, "y": 230, "grupo": "Energia · armazenamento", "campos": [
+   {"rotulo": "Função", "valor": "seccionadora geral da bateria", "status": "confirmado", "origem": "matriz 08, pág. 79"},
+   {"rotulo": "Corrente", "valor": "125 A", "status": "confirmado", "origem": "matriz 08, pág. 79"},
+   {"rotulo": "Retorno ao PLC", "valor": "sem retorno visto no esquema", "status": "confirmado", "origem": "matriz 08, pág. 79"}]},
+  {"id": "ENE_FC1_DISJ_CARGA_OPORT", "tag": "FC1", "nome": "Disjuntor C 63 A (carga por oportunidade)", "tipo": "disj", "x": 200, "y": 80, "grupo": "Carregamento", "campos": [
+   {"rotulo": "Função", "valor": "protege o circuito de carga por oportunidade", "status": "confirmado", "origem": "matriz 08, pág. 78"},
+   {"rotulo": "Retorno ao PLC", "valor": "%I1.4", "status": "confirmado", "origem": "matriz 08; tabela de tags"},
+   {"rotulo": "Alarme no PLC", "valor": "FAULT Feedback Automatic Charger - FC1 (FB - Breakers)", "status": "confirmado", "origem": "08-dados-energia-plc.md"}]},
+  {"id": "ENE_QA7_CONTATOR_CARGA", "tag": "QA7", "nome": "Contator de carga por oportunidade", "tipo": "ct", "x": 350, "y": 80, "grupo": "Carregamento", "campos": [
+   {"rotulo": "Função", "valor": "liga os contatos de carga -AA1/-AA2", "status": "confirmado", "origem": "matriz 08, pág. 78"},
+   {"rotulo": "Comando do PLC", "valor": "%Q1.1 (A1)", "status": "confirmado", "origem": "matriz 08; tabela de tags"},
+   {"rotulo": "Retorno ao PLC", "valor": "%I2.5", "status": "confirmado", "origem": "matriz 08, pág. 78"},
+   {"rotulo": "Falha", "valor": "sem retorno por 2 s gera alarme (FB - Charger)", "status": "confirmado", "origem": "08-dados-energia-plc.md"}]},
+  {"id": "ENE_FC2_DISJ_CARGA_MANUAL", "tag": "FC2", "nome": "Disjuntor C 63 A (carga manual)", "tipo": "disj", "x": 200, "y": 150, "grupo": "Carregamento", "campos": [
+   {"rotulo": "Função", "valor": "protege a carga manual (tomada -XG2)", "status": "confirmado", "origem": "matriz 08, pág. 78"},
+   {"rotulo": "Retorno ao PLC", "valor": "%I1.5", "status": "confirmado", "origem": "matriz 08; tabela de tags"}]},
+  {"id": "ENE_FC3_DISJ_POTENCIA", "tag": "FC3", "nome": "Disjuntor C 100 A (potência)", "tipo": "disj", "x": 350, "y": 230, "grupo": "Potência", "campos": [
+   {"rotulo": "Função", "valor": "alimenta os barramentos XD3 e XD4 (drives)", "status": "confirmado", "origem": "matriz 08, pág. 79"},
+   {"rotulo": "Retorno ao PLC", "valor": "sem retorno visto no esquema", "status": "confirmado", "origem": "matriz 08, pág. 79"}]},
+  {"id": "ENE_FC4_DISJ_FONTE", "tag": "FC4", "nome": "Disjuntor C 10 A (entrada da fonte)", "tipo": "disj", "x": 500, "y": 330, "grupo": "Comando 24 V", "campos": [
+   {"rotulo": "Função", "valor": "protege a entrada da fonte TB1", "status": "confirmado", "origem": "matriz 08, pág. 80"},
+   {"rotulo": "Retorno ao PLC", "valor": "sem retorno visto no esquema", "status": "confirmado", "origem": "matriz 08, pág. 80"}]},
+  {"id": "ENE_TB1_FONTE_24V", "tag": "TB1", "nome": "Fonte DC/DC para 24 V / 10 A", "tipo": "fonte", "x": 640, "y": 330, "grupo": "Comando 24 V", "campos": [
+   {"rotulo": "Função", "valor": "converte 60-72 V em 24 V / 10 A", "status": "confirmado", "origem": "matriz 08, pág. 80"},
+   {"rotulo": "Modelo", "valor": "Phoenix QUINT 60-72 V para 24 V", "status": "hipotese", "origem": "vem da demonstração de referência; conferir na lista de peças"},
+   {"rotulo": "Sinal no PLC", "valor": "nenhum visto (contato DC OK 13/14 sem ligação vista)", "status": "confirmado", "origem": "matriz 08, pág. 80"}]},
+  {"id": "ENE_FC5_DISJ_ELETRONICO", "tag": "FC5", "nome": "Disjuntor eletrônico 24 V / 40 A", "tipo": "disj", "x": 780, "y": 330, "grupo": "Comando 24 V", "campos": [
+   {"rotulo": "Função", "valor": "4 saídas de 10 A", "status": "confirmado", "origem": "matriz 08, pág. 81"},
+   {"rotulo": "Retorno ao PLC", "valor": "%I1.6", "status": "confirmado", "origem": "matriz 08, pág. 81 (resolve a dúvida de nome da cópia do PLC)"},
+   {"rotulo": "Alarme no PLC", "valor": "FAULT Eletronic Braker - FC5 (FB - Breakers)", "status": "confirmado", "origem": "08-dados-energia-plc.md"}]},
+  {"id": "ENE_QA4_CONTATOR_SAIDAS", "tag": "QA4", "nome": "Contator das saídas 1 a 3 do FC5", "tipo": "ct", "x": 780, "y": 430, "grupo": "Comando 24 V", "campos": [
+   {"rotulo": "Função", "valor": "liga entradas (2P1), controle (3P1) e acionamentos (4P1)", "status": "confirmado", "origem": "matriz 08, pág. 81"},
+   {"rotulo": "Hibernação", "valor": "a saída 4 (5P1) não passa por ele", "status": "confirmado", "origem": "matriz 08, pág. 81"},
+   {"rotulo": "Comando no PLC", "valor": "não identificado (folha #0500/01 a ler)", "status": "nao_identificado", "origem": "matriz 08, falta mapear"}]}
+ ],
+ "io": [
+  {"end": "I1.4", "nome": "Retorno disjuntor FC1", "comp": "FC1"},
+  {"end": "I1.5", "nome": "Retorno disjuntor FC2", "comp": "FC2"},
+  {"end": "I1.6", "nome": "Retorno disjuntor eletrônico FC5", "comp": "FC5"},
+  {"end": "I2.5", "nome": "Retorno contator QA7", "comp": "QA7"}
+ ]
+}

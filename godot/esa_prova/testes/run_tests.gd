@@ -421,3 +421,59 @@ func t_map_encoder() -> void:
 	ok(absf(AmrMap.encoder_angle(AmrMap.encoder_raw(37.5)) - 37.5) < 0.03, "ida e volta")
 	eq(AmrMap.encoder_raw(5000), 65535); eq(AmrMap.encoder_raw(-5000), 0)
 	eq(AmrMap.pack_encoders(90, -90), [0x00, 0x90, 0, 0, 0x00, 0x70, 0, 0])
+
+# ---------- aba Energia (simulada) ----------
+func t_energia_json_valido() -> void:
+	var db := EnergiaSim.carregar()
+	ok(not db.is_empty(), "dados/energia.json carrega")
+	var vistos := {}
+	for c in db.get("componentes", []):
+		ok(not vistos.has(c["id"]), "id unico: " + c["id"])
+		vistos[c["id"]] = true
+		ok(EnergiaSim.TAGS.has(c["tag"]), "tag conhecida: " + c["tag"])
+		for campo in c["campos"]:
+			ok(Componentes.STATUS.has(campo["status"]), "status valido em " + c["id"])
+			if campo["status"] == "nao_identificado":
+				ok(campo["valor"] == "não identificado" or String(campo["valor"]).begins_with("não identificado"), "ausente = não identificado em " + c["id"])
+			ok(String(campo.get("origem", "")) != "", "origem preenchida em " + c["id"])
+	ok(vistos.size() == EnergiaSim.TAGS.size(), "10 componentes de energia")
+
+func t_energia_cadeia() -> void:
+	var s := EnergiaSim.new()
+	var c := s.calc()
+	ok(c["qa"] and c["o"] and c["v"] and c["pw"], "tudo energizado por padrao")
+	ok(not c["ch"], "QA7 aberto: sem carga")
+	s.definir("FC4", "trip")
+	c = s.calc()
+	ok(c["pw"] and not c["a"] and not c["v"] and not c["qa"], "FC4 desarmado corta a fonte e o 24 V")
+	ok(not s.entradas()[0][2], "sem 24 V o PLC le 0")
+	s.restaurar()
+	s.soc = 0
+	ok(not s.calc()["bat"], "bateria 0 % sem tensao")
+
+func t_energia_carga_e_entradas() -> void:
+	var s := EnergiaSim.new()
+	s.definir("QA7", "ok")
+	ok(s.calc()["ch"], "FC1 e QA7 fechados carregam")
+	ok(s.entradas()[3][2] and s.entradas()[0][2], "retornos I2.5 e I1.4 em 1")
+	s.definir("FC1", "open")
+	ok(not s.calc()["ch"] and not s.entradas()[0][2], "FC1 aberto: sem carga e I1.4 = 0")
+
+func t_energia_faixas() -> void:
+	var s := EnergiaSim.new()
+	for p in [[100, "Cheio"], [75, "Cheio"], [74, "Normal"], [50, "Normal"], [49, "Baixo"], [30, "Baixo"], [29, "Crítico"]]:
+		s.soc = p[0]
+		eq(s.faixa(), p[1])
+
+func t_energia_exercicio() -> void:
+	var s := EnergiaSim.new()
+	for i in EnergiaSim.DEFEITOS.size():
+		var tag := s.iniciar_aula(i)
+		eq(tag, EnergiaSim.DEFEITOS[i])
+		ok(not s.calc()["qa"], "defeito em %s tira o 24 V de entradas" % tag)
+		ok(not s.responder("GB1"), "peca errada nao acerta")
+		var m := s.medir(tag)
+		ok(m.size() >= 1 and m[0][1] == (m.size() == 1) or m.size() == 2, "medicao devolve entrada/saida em " + tag)
+		if m.size() == 2:
+			ok(m[0][1] and not m[1][1], "defeito: entrada com tensao e saida sem em " + tag)
+		ok(s.responder(tag) and s.aula == "", "acertou " + tag)

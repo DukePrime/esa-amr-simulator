@@ -32,6 +32,8 @@ const COMANDOS := [
 var m: Control
 var w := {}                      # id -> widget
 var rolagem: ScrollContainer
+var energia: PaginaEnergia
+var _bt_abas := {}
 var _t := 0.0
 var _sync := false               # evita realimentar sliders alterados por codigo
 var _cfg_box: VBoxContainer
@@ -49,6 +51,7 @@ func _ready() -> void:
 	raiz.add_theme_constant_override("separation", 0)
 	add_child(raiz)
 	raiz.add_child(_cabecalho())
+	raiz.add_child(_abas())
 	rolagem = ScrollContainer.new()
 	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -60,6 +63,10 @@ func _ready() -> void:
 	mg.add_theme_constant_override("margin_top", 16)
 	mg.add_theme_constant_override("margin_bottom", 8)
 	rolagem.add_child(mg)
+	energia = PaginaEnergia.new()
+	energia.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	energia.visible = false
+	raiz.add_child(energia)
 	var pagina := VBoxContainer.new()
 	pagina.add_theme_constant_override("separation", 14)
 	pagina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -73,6 +80,35 @@ func _ready() -> void:
 	var rodape := _par("ESA · material didático. Valores de statusword são típicos do CiA 402 e ainda não foram conferidos com o manual da MOONS.")
 	pagina.add_child(rodape)
 	ao_selecionar()
+
+# Abas: Drive virtual (pagina original) e Energia (simulada, sem PLC).
+func _abas() -> Control:
+	var pc := PanelContainer.new()
+	var sb := Tema.caixa(Color("#0e141b"), Tema.LINHA, 0, 6)
+	sb.content_margin_left = 22
+	sb.border_width_left = 0
+	sb.border_width_right = 0
+	sb.border_width_top = 0
+	pc.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	pc.add_child(h)
+	for a in [["drive", "Drive virtual"], ["energia", "Energia"]]:
+		var id: String = a[0]
+		var b := _botao(a[1], func() -> void: mostrar_aba(id), "ghost")
+		_bt_abas[id] = b
+		h.add_child(b)
+	h.add_child(_par("Outros sistemas (segurança, navegação, automação, IHM, elevação, comunicação) virão depois.", Tema.MUT, 12))
+	mostrar_aba("drive")
+	return pc
+
+func mostrar_aba(id: String) -> void:
+	if rolagem != null:
+		rolagem.visible = id == "drive"
+	if energia != null:
+		energia.visible = id == "energia"
+	for k in _bt_abas:
+		Tema.aplicar_tipo(_bt_abas[k], "ativo" if k == id else "ghost")
 
 func rolar(y: int) -> void:
 	rolagem.scroll_vertical = y

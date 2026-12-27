@@ -1335,6 +1335,22 @@ func _rotina_captura(dt: float) -> void:
 		pagina.call("fechar_fichas")
 		_png_chassi()
 	elif cap_passo == 14:
+		cap_passo = 30
+		t_cap = 0.0
+		pagina.call("mostrar_aba", "energia")
+	elif cap_passo == 30 and t_cap > 1.0:
+		cap_passo = 31
+		pagina.energia.sim.definir("QA7", "ok")
+		pagina.energia._selecionar("QA7")
+		_salvar_tela("energia_1.png")
+	elif cap_passo == 31 and t_cap > 2.0:
+		cap_passo = 32
+		pagina.energia._iniciar_aula()
+		pagina.energia._selecionar("TB1")
+	elif cap_passo == 32 and t_cap > 3.0:
+		cap_passo = 33
+		_salvar_tela("energia_2.png")
+	elif cap_passo == 33 and t_cap > 4.0:
 		get_tree().quit()
 
 func _rotina_ponte(dt: float) -> void:
