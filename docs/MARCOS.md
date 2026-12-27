@@ -27,3 +27,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 - Aviso 70B1_0300: causa identificada no bloco original (só sinaliza; dispara com giro acima de cerca de 2,3 °/s). Por ora fica como no original (escolha da coordenação, pode ser revista pelo usuário). Em revisão.
 - Fim de curso com o programa novo: erro 6 nos 4 drives. Validado (teste no simulador).
 - Prints da lógica para o treinamento: 7 capturas no PC do usuário, citadas no tutorial. Validado (usuário).
+
+**Decisão de 26/12/2026:** plataforma do ESA é o **Godot**, com meta de experiência no estilo Factory IO focada em AMR e recursos de aprendizagem. O protótipo web (three.js) e a ponte continuam como referência.

@@ -135,6 +135,7 @@ Regra: toda etapa executada entra aqui, com data, o que foi feito, a evidência 
 | 26/12/2026 19:14 (Brasília) | Prints da lógica de movimento para o treinamento | 7 capturas do TIA em `Treinamento\logica_movimento\prints`, só no PC do usuário (fora do git), citadas na seção 8 do tutorial; nada salvo nem compilado | Validado (usuário: "perfeito") |
 | 26/12/2026 19:15 (Brasília) | Matriz de rastreabilidade semente de tração e direção (M5), primeiro rascunho | `docs/07-matriz-rastreabilidade.md`, montada com os dados já registrados | Em revisão |
 | 26/12/2026 19:22 (Brasília) | Matriz completada com encoders, fins de curso, cabos, bornes e peças 3D | Levantamento só de leitura (elétrico, cópia do TIA e GLB); 3 divergências do projeto do AMR registradas | Em revisão |
+| 26/12/2026 21:09 (Brasília) | Plataforma do ESA: **Godot** | Decisão do usuário: "vou escolher o Godot", depois de comparar com Unity e three.js. A versão web atual fica como protótipo e referência | Validado (decisão do usuário) |
 
 ## Estado em 24/12/2026
 
