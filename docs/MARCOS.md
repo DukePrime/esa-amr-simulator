@@ -33,3 +33,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **26/12/2026 (Godot):** painel no Godot comanda o PLC simulado (teste no simulador). Faltam vistas 2D, status completo, editor de piso e exercícios. Ver `instrucoes/13-simulador-no-godot.md`.
 
 **Escopo em duas fases (decisão do usuário, 26/12/2026):** 1) o AMR, com sua estrutura interna e programação (foco atual); 2) cenário de Fleetmanager com outros dispositivos. O editor de piso e as estações ficam para depois da estrutura do AMR.
+
+**27/12/2026 (Godot, interface):** a tela do Godot repete a página web (painéis, veículo 2D, Vista 3D com legendas, gráficos, parâmetros, registro). Em revisão. Pendências: mover de lado a 0,15 m/s levou a direção a 136°/191° e causou erro 6; falha injetada no drive virtual (erro 2) não saiu com "Reconhecer falha" no painel; falta comparação visual com o usuário.

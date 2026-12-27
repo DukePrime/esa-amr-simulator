@@ -388,6 +388,10 @@ func _card_ligacao() -> Control:
 	var b := _botao("Conectar ao PLC", func() -> void: m.conectar_plc(), "primary", "Liga ou desliga a troca de dados com a ponte (127.0.0.1:8402). A ponte precisa estar rodando: bridge\\EXECUTAR-parte3.bat. ATENÇÃO: ao conectar, esta tela assume a ponte e a página web, se estiver conectada, é desconectada.")
 	w["linkBtn"] = b
 	v.add_child(b)
+	var bu := _botao("Usar esta página", func() -> void: m.conectar_plc(true), "danger", "Outra página está conectada à ponte. Este botão assume a ponte e desconecta a outra.")
+	bu.visible = false
+	w["linkUse"] = bu
+	v.add_child(bu)
 	var g := _grade(2)
 	var k1 := _kv("PLC → drive · 16 B", "Os 16 bytes de saída do drive selecionado (ControlWord, velocidade em pulsos/s, modo, cópia do modo, aceleração e desaceleração), na ordem CANopen. Vêm do PLC e são aplicados ao drive.")
 	var k2 := _kv("drive → PLC · 12 B", "Os 12 bytes de entrada do drive selecionado (StatusWord, velocidade real em pulsos/s, erro, corrente, temperatura). Tudo 00 significa sem resposta.")
@@ -800,6 +804,11 @@ func _card_3d() -> Control:
 			vpc.add_child(hud)
 			f.add_child(_par("Chassi andando no piso. Para ver as rodas, marque “Corpo transparente” acima"))
 		else:
+			var et := Etiquetas3D.new()
+			et.main = m
+			et.vpc = vpc
+			vpc.add_child(et)
+			w["etiq"] = et
 			f.add_child(_par("Módulo do drive selecionado: a engrenagem gira com a direção e a roda rola com a tração"))
 		linha.add_child(f)
 	v.add_child(linha)
@@ -901,7 +910,7 @@ func _process(dt: float) -> void:
 		return
 	_t = 0.0
 	_atualizar()
-	for k in ["vTop", "vFloor", "graf_v", "graf_p"]:
+	for k in ["vTop", "vFloor", "graf_v", "graf_p", "etiq"]:
 		(w[k] as Control).queue_redraw()
 
 func _hex(n: int, largura := 4) -> String:
@@ -992,6 +1001,7 @@ func _atualizar_ligacao() -> void:
 			tipo = "bad"
 	(pill.get_node("t") as Label).text = txt
 	_pilula_tipo(pill, tipo)
+	(w["linkUse"] as Button).visible = m.outra and not on
 	(w["linkBtn"] as Button).text = "Desconectar do PLC" if on else "Conectar ao PLC"
 	var k := int(String(m.sel).substr(2)) - 1
 	var hx := func(a: Array) -> String: return _hex_bytes(a)

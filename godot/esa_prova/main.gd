@@ -33,7 +33,8 @@ var http_cmd: HTTPRequest
 var ligado := false                   # ponte alcancada (GET /painel)
 var assumido := false                 # esta tela conectada ao PLC (/io4)
 var soltando := false
-var take_pend := true
+var take_pend := false
+var outra := false                    # outra pagina esta usando a ponte
 var pid := ""
 var pedindo := false
 var io_busy := false
@@ -59,7 +60,7 @@ var cam_c: Camera3D
 var cam_m: Camera3D
 var yaw_c := 0.7
 var pit_c := 0.5
-var dist_c := 4.8
+var dist_c := 5.2
 var yaw_m := 0.6
 var pit_m := 0.35
 var dist_m := 1.5
@@ -73,8 +74,6 @@ var corpo_meshes: Array = []
 var chassi_simples: Node3D
 var mod_engrenagem: Node3D
 var mod_roda: Node3D
-var mod_rot_t: Label3D
-var mod_rot_d: Label3D
 var msg_modelo := "procurando…"
 
 var pagina: Control
@@ -82,6 +81,7 @@ var pagina: Control
 # --- testes ---
 var pasta_saida := ""
 var captura := false
+var com_raiox := false
 var auto_ponte := false
 var t_ap := 0.0
 var ap_passo := 0
@@ -99,6 +99,8 @@ func _ready() -> void:
 			url = a.substr(6)
 		elif a.begins_with("--captura"):
 			captura = true
+		elif a == "--raiox":
+			com_raiox = true
 		elif a == "--auto-ponte":
 			auto_ponte = true
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -123,6 +125,8 @@ func _ready() -> void:
 	pagina.set("m", self)
 	add_child(pagina)
 	selecionar(sel)
+	if com_raiox:
+		set_raiox(true)
 
 # ============================================================ selecao e simulacao
 func selecionar(chave: String) -> void:
@@ -245,7 +249,7 @@ func pn_mover(x: float, y: float, a: float) -> void:
 func _base_url() -> String:
 	return url.trim_suffix("/painel")
 
-func conectar_plc() -> void:
+func conectar_plc(tomar := false) -> void:
 	if assumido:
 		desconectar_plc()
 		return
@@ -255,7 +259,8 @@ func conectar_plc() -> void:
 	pid = "godot" + str(randi() % 1000000)
 	amr.reset()
 	trilha = []
-	take_pend = true
+	take_pend = tomar
+	outra = false
 	soltando = false
 	io_trocas = 0
 	assumido = true
@@ -349,7 +354,9 @@ func _on_io(resultado: int, codigo: int, _h: PackedStringArray, corpo: PackedByt
 		return
 	if codigo == 409:
 		assumido = false
-		msg_ponte = "Outra página assumiu a ponte e esta foi desconectada."
+		outra = true
+		ult_q = []
+		msg_ponte = "Outra página está usando a ponte. Clique em \"Usar esta página\" para assumir (a outra é desconectada)."
 		return
 	if codigo != 200:
 		msg_ponte = "Ponte respondeu %d em /io4." % codigo
@@ -374,7 +381,17 @@ func _on_io(resultado: int, codigo: int, _h: PackedStringArray, corpo: PackedByt
 		AmrMap.apply_outputs(amr.drives["TL%d" % (n + 1)], AmrMap.parse_outputs(q, n))
 	io_trocas += 1
 
-# ============================================================ 3D
+# ============================================================ 3D (mesmas regras de ui/view3d.js)
+const COR_AZUL := Color("#2f7dff")
+const COR_LARANJA := Color("#ff8a1f")
+const COR_AMARELO := Color("#f2c200")
+var motor_no: Node3D                  # nó ESA_Motor do glb (quadro do módulo)
+var motor_roda: Node3D
+var motor_roda_base := Basis.IDENTITY
+var dir_meshes: Array = []            # [{m, roda}] meshes que giram com a direção
+var trilha_mesh: ImmediateMesh
+var piso_chassi: MeshInstance3D
+
 func _novo_viewport(tam: Vector2i) -> SubViewport:
 	var vp := SubViewport.new()
 	vp.size = tam
@@ -383,69 +400,123 @@ func _novo_viewport(tam: Vector2i) -> SubViewport:
 	vp.transparent_bg = false
 	return vp
 
-func _ambiente(vp: SubViewport, fundo: Color) -> void:
+func _ambiente(vp: SubViewport, extra_luz := false) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = fundo
+	env.background_color = Color("#0e141b")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.6, 0.63, 0.67)
-	env.ambient_light_energy = 0.85
+	env.ambient_light_color = Color.WHITE
+	env.ambient_light_energy = 0.5
 	var we := WorldEnvironment.new()
 	we.environment = env
 	vp.add_child(we)
 	var sol := DirectionalLight3D.new()
-	sol.rotation_degrees = Vector3(-55, -35, 0)
-	sol.light_energy = 1.2
-	sol.shadow_enabled = true
+	sol.transform = Transform3D(Basis.looking_at(-Vector3(2, 4, 3), Vector3.UP), Vector3.ZERO)
+	sol.light_energy = 0.55
 	vp.add_child(sol)
+	if extra_luz:   # ilumina o lado dos fins de curso (como na página)
+		var l2 := DirectionalLight3D.new()
+		l2.transform = Transform3D(Basis.looking_at(-Vector3(-1, 2, -3), Vector3.UP), Vector3.ZERO)
+		l2.light_energy = 0.4
+		vp.add_child(l2)
+
+func _mat(cor: Color, rug := 0.55, met := 0.4) -> StandardMaterial3D:
+	var s := StandardMaterial3D.new()
+	s.albedo_color = cor
+	s.roughness = rug
+	s.metallic = met
+	return s
 
 func _montar_chassi() -> void:
 	vp_chassi = _novo_viewport(Vector2i(800, 420))
-	_ambiente(vp_chassi, Color("#0e141b"))
-	var piso := MeshInstance3D.new()
+	_ambiente(vp_chassi)
+	piso_chassi = MeshInstance3D.new()
 	var plano := PlaneMesh.new()
-	plano.size = Vector2(24, 24)
-	piso.mesh = plano
+	plano.size = Vector2(40, 40)
+	piso_chassi.mesh = plano
 	var sh := Shader.new()
-	sh.code = "shader_type spatial;\nvoid fragment(){ vec2 p = UV*24.0; vec2 g = abs(fract(p-0.5)-0.5)/fwidth(p); float l = min(g.x,g.y); ALBEDO = mix(vec3(0.42,0.48,0.56), vec3(0.10,0.13,0.17), clamp(l,0.0,1.0)); ROUGHNESS=0.9; }"
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	piso.material_override = mat
-	vp_chassi.add_child(piso)
+	sh.code = "shader_type spatial;\nrender_mode unshaded;\nvoid fragment(){ vec2 p = UV*40.0; vec2 g = abs(fract(p-0.5)-0.5)/fwidth(p); float l = 1.0-clamp(min(g.x,g.y),0.0,1.0); ALBEDO = mix(vec3(0.0044,0.0070,0.0110), vec3(0.0232,0.0370,0.0630), l); }"
+	var mt := ShaderMaterial.new()
+	mt.shader = sh
+	piso_chassi.material_override = mt
+	vp_chassi.add_child(piso_chassi)
+	var tr := MeshInstance3D.new()
+	trilha_mesh = ImmediateMesh.new()
+	tr.mesh = trilha_mesh
+	var mtr := StandardMaterial3D.new()
+	mtr.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mtr.albedo_color = Color("#3b8bff")
+	tr.material_override = mtr
+	tr.position.y = 0.005
+	vp_chassi.add_child(tr)
 	var caminho := "res://amr-leve.glb"
 	var cena: PackedScene = load(caminho) if ResourceLoader.exists(caminho) else null
 	if cena != null:
-		var modelo := cena.instantiate() as Node3D
-		modelo.scale = Vector3.ONE * ESCALA_MODELO
-		vp_chassi.add_child(modelo)
-		modelo_no = modelo
+		var raiz := cena.instantiate() as Node3D
+		motor_no = raiz.find_child("ESA_Motor", true, false) as Node3D
+		if motor_no != null:
+			motor_no.get_parent().remove_child(motor_no)
+			motor_no.owner = null
+			motor_no.scale = Vector3.ONE * ESCALA_MODELO
+			motor_roda = motor_no.find_child("ESA_Motor_Roda", true, false) as Node3D
+			if motor_roda != null:
+				motor_roda_base = motor_roda.basis
+				var marca := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = Vector3(45, 14, 64)
+				marca.mesh = bm
+				marca.material_override = _mat(Color("#1c2128"))
+				marca.position = Vector3(72, 0, 0)
+				motor_roda.add_child(marca)
+		raiz.scale = Vector3.ONE * ESCALA_MODELO
+		vp_chassi.add_child(raiz)
+		modelo_no = raiz
 		tem_modelo = true
 		var nomes_dir := ["ESA_Direcao_Frente", "ESA_Direcao_Tras"]
 		var nomes_roda := ["ESA_Roda_Frente", "ESA_Roda_Tras"]
 		for i in 2:
-			dir_nos[i] = modelo.find_child(nomes_dir[i], true, false)
-			roda_nos[i] = modelo.find_child(nomes_roda[i], true, false)
+			dir_nos[i] = raiz.find_child(nomes_dir[i], true, false)
+			roda_nos[i] = raiz.find_child(nomes_roda[i], true, false)
 			if roda_nos[i]:
 				roda_base[i] = (roda_nos[i] as Node3D).basis
-		_coletar_corpo(modelo)
+				var marca2 := MeshInstance3D.new()   # marca amarela (nao existe no CAD) para ver a rolagem
+				var bm2 := BoxMesh.new()
+				bm2.size = Vector3(45, 14, 64)
+				marca2.mesh = bm2
+				marca2.material_override = _mat(COR_AMARELO)
+				marca2.position = Vector3(80, 0, 5.7)
+				(roda_nos[i] as Node3D).add_child(marca2)
+		_coletar_corpo(raiz)
+		for i in 2:
+			if dir_nos[i]:
+				_coletar_dir(dir_nos[i], roda_nos[i])
 		msg_modelo = "carregado (res://amr-leve.glb). Frente = lado da chapa frontal do CAD; marca amarela na roda é só para ver a rolagem."
 	else:
 		msg_modelo = "não encontrado (amr-leve.glb não está no projeto; veja o README). Vista com modelo simplificado de caixas."
 		_montar_chassi_simples()
 	cam_c = Camera3D.new()
-	cam_c.fov = 50
+	cam_c.fov = 40
 	cam_c.near = 0.05
 	cam_c.far = 200
 	vp_chassi.add_child(cam_c)
-	_atualiza_cam(cam_c, yaw_c, pit_c, dist_c, Vector3(0, 0.4, 0))
+	yaw_c = 0.9
+	pit_c = 0.35 if tem_modelo else 0.5
+	dist_c = 5.2 if tem_modelo else 3.0
+	_atualiza_cam(cam_c, yaw_c, pit_c, dist_c, Vector3(0, 0.3, 0))
 
 func _coletar_corpo(no: Node) -> void:
 	for f in no.get_children():
-		if f.name.begins_with("ESA_Direcao") or f.name.begins_with("ESA_Roda"):
+		if f.name.begins_with("ESA_Direcao"):
 			continue
-		if f is MeshInstance3D:
+		if f is MeshInstance3D and not (f.name.begins_with("ESA_Roda")):
 			corpo_meshes.append(f)
 		_coletar_corpo(f)
+
+func _coletar_dir(no: Node, roda: Node) -> void:
+	if no is MeshInstance3D:
+		dir_meshes.append({"m": no, "roda": no == roda or (roda != null and roda.is_ancestor_of(no))})
+	for f in no.get_children():
+		_coletar_dir(f, roda)
 
 func _montar_chassi_simples() -> void:
 	chassi_simples = Node3D.new()
@@ -454,9 +525,7 @@ func _montar_chassi_simples() -> void:
 	bx.size = Vector3(1.4, 0.35, 0.8)
 	corpo.mesh = bx
 	corpo.position = Vector3(0, 0.3, 0)
-	var m1 := StandardMaterial3D.new()
-	m1.albedo_color = Color("#e6c619")
-	corpo.material_override = m1
+	corpo.material_override = _mat(Color("#e6c619"))
 	chassi_simples.add_child(corpo)
 	corpo_meshes.append(corpo)
 	for i in 2:
@@ -469,9 +538,7 @@ func _montar_chassi_simples() -> void:
 		cil.height = 0.075
 		roda.mesh = cil
 		roda.rotation_degrees = Vector3(90, 0, 0)
-		var m2 := StandardMaterial3D.new()
-		m2.albedo_color = Tema.AZUL if i == 0 else Tema.ROXO
-		roda.material_override = m2
+		roda.material_override = _mat(Tema.AZUL if i == 0 else Tema.ROXO)
 		pivo.add_child(roda)
 		chassi_simples.add_child(pivo)
 		dir_nos[i] = pivo
@@ -482,118 +549,91 @@ func _montar_chassi_simples() -> void:
 
 func _montar_modulo() -> void:
 	vp_modulo = _novo_viewport(Vector2i(800, 420))
-	_ambiente(vp_modulo, Color("#0e141b"))
-	var base := MeshInstance3D.new()
-	var bx := BoxMesh.new()
-	bx.size = Vector3(0.7, 0.04, 0.7)
-	base.mesh = bx
-	var mb := StandardMaterial3D.new()
-	mb.albedo_color = Color("#243146")
-	base.material_override = mb
-	base.position = Vector3(0, 0.45, 0)
-	vp_modulo.add_child(base)
+	_ambiente(vp_modulo, true)
+	var piso := MeshInstance3D.new()
+	var cil := CylinderMesh.new()
+	cil.top_radius = 0.75
+	cil.bottom_radius = 0.75
+	cil.height = 0.002
+	piso.mesh = cil
+	piso.material_override = _mat(Color("#232c38"), 1.0, 0.0)
+	piso.position.y = -0.003
+	vp_modulo.add_child(piso)
+	if motor_no != null:
+		vp_modulo.add_child(motor_no)
+		mod_engrenagem = motor_no
+		mod_roda = motor_roda
+		yaw_m = 3.0
+		pit_m = 0.14
+		dist_m = 0.7
+	else:
+		_montar_modulo_simples()
+	cam_m = Camera3D.new()
+	cam_m.fov = 40
+	cam_m.near = 0.02
+	vp_modulo.add_child(cam_m)
+	_atualiza_cam(cam_m, yaw_m, pit_m, dist_m, Vector3(0, 0.14 if motor_no else 0.2, 0))
+
+func _montar_modulo_simples() -> void:
+	# modelo simplificado (sem o glb): engrenagem que gira com a direcao e roda que rola
 	mod_engrenagem = Node3D.new()
-	mod_engrenagem.position = Vector3(0, 0.3, 0)
+	mod_engrenagem.position = Vector3(0, 0.1, 0)
 	var eng := MeshInstance3D.new()
 	var ce := CylinderMesh.new()
-	ce.top_radius = 0.22
-	ce.bottom_radius = 0.22
-	ce.height = 0.12
+	ce.top_radius = 0.15
+	ce.bottom_radius = 0.15
+	ce.height = 0.022
 	eng.mesh = ce
-	var me := StandardMaterial3D.new()
-	me.albedo_color = Color("#8fa1b5")
-	eng.material_override = me
+	eng.position.y = 0.235
+	eng.material_override = _mat(Color("#9aa7b5"))
 	mod_engrenagem.add_child(eng)
-	for k in 8:
-		var dente := MeshInstance3D.new()
-		var bd := BoxMesh.new()
-		bd.size = Vector3(0.06, 0.12, 0.06)
-		dente.mesh = bd
-		dente.position = Vector3(cos(k * TAU / 8.0) * 0.24, 0, sin(k * TAU / 8.0) * 0.24)
-		dente.material_override = me
-		mod_engrenagem.add_child(dente)
-	var seta := MeshInstance3D.new()
-	var bs := BoxMesh.new()
-	bs.size = Vector3(0.3, 0.02, 0.05)
-	seta.mesh = bs
-	seta.position = Vector3(0.2, 0.07, 0)
-	var ms := StandardMaterial3D.new()
-	ms.albedo_color = Tema.AMBAR
-	seta.material_override = ms
-	mod_engrenagem.add_child(seta)
-	vp_modulo.add_child(mod_engrenagem)
-	var garfo := MeshInstance3D.new()
-	var bg := BoxMesh.new()
-	bg.size = Vector3(0.05, 0.3, 0.3)
-	garfo.mesh = bg
-	garfo.position = Vector3(0, -0.18, 0)
-	garfo.material_override = mb
-	mod_engrenagem.add_child(garfo)
 	mod_roda = Node3D.new()
-	mod_roda.position = Vector3(0, -0.2, 0)
 	var roda := MeshInstance3D.new()
 	var cr := CylinderMesh.new()
-	cr.top_radius = 0.16
-	cr.bottom_radius = 0.16
-	cr.height = 0.1
+	cr.top_radius = 0.1
+	cr.bottom_radius = 0.1
+	cr.height = 0.07
 	roda.mesh = cr
 	roda.rotation_degrees = Vector3(90, 0, 0)
-	var mr := StandardMaterial3D.new()
-	mr.albedo_color = Color("#33455f")
-	roda.material_override = mr
+	roda.material_override = _mat(Color("#3b424b"), 0.9, 0.0)
 	mod_roda.add_child(roda)
-	var marca := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.05, 0.05, 0.11)
-	marca.mesh = bm
-	marca.position = Vector3(0.14, 0, 0)
-	var mm := StandardMaterial3D.new()
-	mm.albedo_color = Tema.AMBAR
-	marca.material_override = mm
-	mod_roda.add_child(marca)
+	var mk := MeshInstance3D.new()
+	var bk := BoxMesh.new()
+	bk.size = Vector3(0.05, 0.012, 0.078)
+	mk.mesh = bk
+	mk.position = Vector3(0.035, 0, 0)
+	mk.material_override = _mat(COR_AMARELO)
+	mod_roda.add_child(mk)
 	mod_engrenagem.add_child(mod_roda)
-	mod_rot_d = Label3D.new()
-	mod_rot_d.text = "TL2"
-	mod_rot_d.font_size = 64
-	mod_rot_d.pixel_size = 0.0014
-	mod_rot_d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	mod_rot_d.no_depth_test = true
-	mod_rot_d.position = Vector3(0, 0.62, 0)
-	vp_modulo.add_child(mod_rot_d)
-	mod_rot_t = Label3D.new()
-	mod_rot_t.text = "TL1"
-	mod_rot_t.font_size = 64
-	mod_rot_t.pixel_size = 0.0014
-	mod_rot_t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	mod_rot_t.no_depth_test = true
-	mod_rot_t.position = Vector3(0.45, -0.1, 0)
-	vp_modulo.add_child(mod_rot_t)
-	cam_m = Camera3D.new()
-	cam_m.fov = 45
-	vp_modulo.add_child(cam_m)
-	_atualiza_cam(cam_m, yaw_m, pit_m, dist_m, Vector3(0, 0.1, 0))
+	vp_modulo.add_child(mod_engrenagem)
+	yaw_m = 2.45
+	pit_m = 0.33
+	dist_m = 1.6
 
 func _atualiza_cam(cam: Camera3D, yaw: float, pit: float, dist: float, alvo: Vector3) -> void:
 	cam.look_at_from_position(alvo + Vector3(cos(pit) * sin(yaw), sin(pit), cos(pit) * cos(yaw)) * dist, alvo, Vector3.UP)
 
 func orbitar(qual: String, rel: Vector2) -> void:
 	if qual == "chassi":
-		yaw_c -= rel.x * 0.006
-		pit_c = clampf(pit_c + rel.y * 0.006, 0.05, 1.5)
+		yaw_c -= rel.x * 0.008
+		pit_c = clampf(pit_c + rel.y * 0.006, -1.4 if tem_modelo else 0.08, 1.5)
 	else:
-		yaw_m -= rel.x * 0.006
-		pit_m = clampf(pit_m + rel.y * 0.006, -0.3, 1.4)
+		yaw_m -= rel.x * 0.008
+		pit_m = clampf(pit_m + rel.y * 0.006, 0.08, 1.5)
 
 func zoom3d(qual: String, f: float) -> void:
+	var k := 1.0 + (0.1 if f > 1.0 else -0.1)
 	if qual == "chassi":
-		dist_c = clampf(dist_c * f, 1.5, 20.0)
+		dist_c = clampf(dist_c * k, 1.5 if tem_modelo else 1.2, 14.0 if tem_modelo else 9.0)
 	else:
-		dist_m = clampf(dist_m * f, 0.6, 5.0)
+		dist_m = clampf(dist_m * k, 0.45 if motor_no else 0.7, 3.0 if motor_no else 3.5)
 
 func set_raiox(v: bool) -> void:
 	raiox = v
 	for mi in corpo_meshes:
-		(mi as GeometryInstance3D).transparency = 0.82 if v else 0.0
+		(mi as GeometryInstance3D).transparency = 0.97 if v else 0.0
+	for d in dir_meshes:
+		(d["m"] as GeometryInstance3D).material_override = (_mat(COR_LARANJA) if d["roda"] else _mat(COR_AZUL)) if v else null
 
 func _atualizar_3d() -> void:
 	for i in 2:
@@ -602,19 +642,29 @@ func _atualizar_3d() -> void:
 			(dir_nos[i] as Node3D).rotation.y = deg_to_rad(ang)
 		if roda_nos[i]:
 			(roda_nos[i] as Node3D).basis = (roda_base[i] as Basis) * Basis(Vector3(0, 0, 1), -amr.modules[i].roll_angle)
+	var cx: float = amr.pose["x"]
+	var cy: float = amr.pose["y"]
 	if modelo_no:
-		modelo_no.position = Vector3(amr.pose["x"], 0.0, -amr.pose["y"])
+		modelo_no.position = Vector3(cx, 0.0, -cy)
 		modelo_no.rotation.y = amr.pose["theta"]
-	_atualiza_cam(cam_c, yaw_c, pit_c, dist_c, Vector3(0, 0.4, 0) + Vector3(modelo_no.position.x if modelo_no else 0.0, 0, modelo_no.position.z if modelo_no else 0.0))
+	piso_chassi.position = Vector3(roundf(cx), 0, roundf(-cy))
+	trilha_mesh.clear_surfaces()
+	if trilha.size() > 1:
+		trilha_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+		for p: Vector2 in trilha:
+			trilha_mesh.surface_add_vertex(Vector3(p.x, 0, -p.y))
+		trilha_mesh.surface_end()
+	_atualiza_cam(cam_c, yaw_c, pit_c, dist_c, Vector3(cx, 0.3, -cy))
 	var idx := maxi(0, _indice_modulo())
 	var md: Object = amr.modules[idx]
-	mod_engrenagem.rotation.y = deg_to_rad(amr.steer_angle_deg(idx))
-	mod_roda.basis = Basis(Vector3(0, 0, 1), -md.roll_angle) * Basis(Vector3(1, 0, 0), 0.0)
-	mod_rot_d.text = md.steering.drive_name
-	mod_rot_t.text = md.traction.drive_name
-	mod_rot_d.modulate = _cor_estado(md.steering.state)
-	mod_rot_t.modulate = _cor_estado(md.traction.state)
-	_atualiza_cam(cam_m, yaw_m, pit_m, dist_m, Vector3(0, 0.1, 0))
+	if motor_no != null:
+		motor_no.rotation.y = deg_to_rad(amr.steer_angle_deg(idx))
+		if motor_roda != null:
+			motor_roda.basis = motor_roda_base * Basis(Vector3(0, 0, 1), -md.roll_angle)
+	elif mod_engrenagem != null:
+		mod_engrenagem.rotation.y = deg_to_rad(amr.steer_angle_deg(idx))
+		mod_roda.basis = Basis(Vector3(0, 0, 1), -md.roll_angle)
+	_atualiza_cam(cam_m, yaw_m, pit_m, dist_m, Vector3(0, 0.14 if motor_no else 0.2, 0))
 
 func _cor_estado(s: String) -> Color:
 	if s == "OPERATION_ENABLED": return Tema.VERDE
@@ -720,39 +770,46 @@ func _rotina_captura(dt: float) -> void:
 		get_tree().quit()
 
 func _rotina_ponte(dt: float) -> void:
+	if not ligado and ap_passo == 0:
+		return
 	t_ap += dt
 	t_amostra += dt
 	if t_amostra >= 1.0:
 		t_amostra = 0.0
 		var est: Array = []
 		var rp: Array = []
-		var pps: Array = []
+		var er: Array = []
+		var ang: Array = []
 		for t in tls_plc:
 			est.append(t.get("estado", 0))
 			rp.append(t.get("rpm", 0))
-			pps.append(t.get("velRealPps", 0))
-		linha_tempo.append({"t": snappedf(t_ap, 0.1), "assumido": assumido, "estado": est, "rpm_db": rp, "velRealPps": pps, "pose": amr.pose.duplicate(), "trocas_io": io_trocas, "msg": msg_painel})
-	if ap_passo == 0 and t_ap > 1.0:
-		ap_passo = 1
-		conectar_plc()
-	elif ap_passo == 1 and t_ap > 3.0:
-		ap_passo = 2
-		pn_ligar()
-	elif ap_passo == 2 and t_ap > 7.0:
-		ap_passo = 3
-		pn_vel(300.0)
-	elif ap_passo == 3 and t_ap > 12.0:
-		ap_passo = 4
-		pn_ang(20.0, -20.0)
-	elif ap_passo == 4 and t_ap > 17.0:
-		ap_passo = 5
-		_salvar_tela("tela_ponte.png")
-		pn_parar()
-	elif ap_passo == 5 and t_ap > 22.0:
-		ap_passo = 6
-		desconectar_plc()
-	elif ap_passo == 6 and t_ap > 26.0:
-		ap_passo = 7
+			er.append(t.get("erro", 0))
+			ang.append(t.get("angulo", null))
+		linha_tempo.append({"t": snappedf(t_ap, 0.1), "assumido": assumido, "estado": est, "erro": er, "rpm_db": rp, "angulo": ang, "pose": amr.pose.duplicate(), "msg": msg_painel, "plc": plc_estado})
+	var rot := [
+		[1.0, "conectar", func() -> void: conectar_plc(true)],
+		[3.0, "reconhecer inicial", func() -> void: pn_reconhecer()],
+		[6.0, "ligar", func() -> void: pn_ligar()],
+		[10.0, "fim de curso", func() -> void: pn_fim_curso()],
+		[28.0, "tela_fimcurso", func() -> void: _salvar_tela("tela_fimcurso.png")],
+		[28.5, "reconhecer", func() -> void: pn_reconhecer()],
+		[32.0, "ligar2", func() -> void: pn_ligar()],
+		[36.0, "falha drive TL1", func() -> void: amr.drives["TL1"].inject_fault(VirtualDrive.FAULT_DRIVE_FAULT)],
+		[40.0, "tela_falha", func() -> void: _salvar_tela("tela_falha.png")],
+		[40.5, "reconhecer2", func() -> void: pn_reconhecer()],
+		[44.0, "ligar3", func() -> void: pn_ligar()],
+		[48.0, "sem resposta TL3", func() -> void: amr.drives["TL3"].inject_fault(VirtualDrive.FAULT_NO_RESPONSE)],
+		[53.0, "remover condicoes", func() -> void: amr.drives["TL3"].clear_conditions()],
+		[57.0, "nao habilita TL4", func() -> void: amr.drives["TL4"].inject_fault(VirtualDrive.FAULT_WONT_ENABLE)],
+		[62.0, "remover condicoes 2", func() -> void: amr.drives["TL4"].clear_conditions()],
+		[66.0, "parar_final", func() -> void: pn_parar()],
+		[70.0, "soltar", func() -> void: desconectar_plc()],
+	]
+	while ap_passo < rot.size() and t_ap >= rot[ap_passo][0]:
+		cmd_log.append({"t": snappedf(t_ap, 0.1), "passo": rot[ap_passo][1]})
+		(rot[ap_passo][2] as Callable).call()
+		ap_passo += 1
+	if ap_passo >= rot.size() and t_ap > 75.0:
 		var txt := JSON.stringify({"linha_tempo": linha_tempo, "comandos": cmd_log, "assumido_no_fim": assumido, "trocas_io": io_trocas}, "  ")
 		if pasta_saida != "":
 			var f := FileAccess.open(pasta_saida + "/resultado_ponte.json", FileAccess.WRITE)

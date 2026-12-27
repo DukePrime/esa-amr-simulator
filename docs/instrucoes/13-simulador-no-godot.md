@@ -17,3 +17,10 @@ No PC do usuário: `D:\! Selettra IA\ESA\Godot\esa_prova\ABRIR-godot.bat` (Godot
 
 ## Testes
 `Godot_v4.8-stable_win64_console.exe --headless --path . --script res://testes/run_tests.gd` (50 testes).
+
+## Interface completa e teste na ponte (27/12/2026)
+- Abra com `ABRIR-godot.bat`. A janela repete a página `http://127.0.0.1:8402/`.
+- **Conectar ao PLC** liga o Godot à ponte sem tomar a vez de outra página. Se outra página estiver conectada, aparece **Usar esta página**, que assume a ponte (a outra desconecta).
+- Teste automático contra o AMR_Test: `godot --path . -- --auto-ponte --saida=<pasta>` (gera `resultado_ponte.json` e capturas; usar só com a ponte do AMR_Test e o programa v5 baixado). No fim ele faz Parar e solta a ponte.
+- Capturas da interface sem a ponte: `godot --path . -- --captura --saida=<pasta>` (`--raiox` liga o corpo transparente).
+- Vista 3D: o nó `ESA_Motor` do `amr-leve.glb` é o quadro do módulo (legendas BG, BS, MA); sem o glb, usa desenho simplificado.
