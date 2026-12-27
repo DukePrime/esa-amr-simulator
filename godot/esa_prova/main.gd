@@ -546,6 +546,34 @@ func _suavizar(mi: MeshInstance3D) -> void:
 	var am := mi.mesh as ArrayMesh
 	if am == null:
 		return
+	var plano := ArrayMesh.new()   # sombreamento por face (flatShading do gabarito)
+	for s0 in am.get_surface_count():
+		var a0 := am.surface_get_arrays(s0)
+		var v0: PackedVector3Array = a0[Mesh.ARRAY_VERTEX]
+		var i0: PackedInt32Array = a0[Mesh.ARRAY_INDEX] if a0[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		if i0.is_empty():
+			i0.resize(v0.size())
+			for q in v0.size():
+				i0[q] = q
+		var pv := PackedVector3Array()
+		var pn := PackedVector3Array()
+		var t0 := 0
+		while t0 + 2 < i0.size():
+			var p1 := v0[i0[t0]]
+			var p2 := v0[i0[t0 + 1]]
+			var p3 := v0[i0[t0 + 2]]
+			var fnn := (p2 - p1).cross(p3 - p1).normalized()
+			pv.append_array([p1, p2, p3])
+			pn.append_array([fnn, fnn, fnn])
+			t0 += 3
+		var ar := []
+		ar.resize(Mesh.ARRAY_MAX)
+		ar[Mesh.ARRAY_VERTEX] = pv
+		ar[Mesh.ARRAY_NORMAL] = pn
+		plano.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar)
+		plano.surface_set_material(s0, am.surface_get_material(s0))
+	if not mi.has_meta("mesh_flat"):
+		mi.set_meta("mesh_flat", plano)
 	var novo := ArrayMesh.new()
 	for s in am.get_surface_count():
 		var arr := am.surface_get_arrays(s)
@@ -600,8 +628,8 @@ func _cores_como_web(raiz: Node, feitos: Dictionary) -> void:
 
 # Contorno do chassi no estilo "vidro com arestas" (gerado por ferramentas/arestas_glb.js a partir do glb; fora do git).
 func _montar_arestas(raiz: Node3D) -> void:
-	arestas_no = _malha_arestas(raiz, "res://chassi_arestas.bin", Color(0.3, 0.9, 0.85))
-	casca_no = _malha_arestas(raiz, "res://chassi_arestas_casca.bin", Color(1.5, 2.2, 2.2))
+	arestas_no = _malha_arestas(raiz, "res://chassi_arestas.bin", Color(0.184, 0.902, 0.902, 0.4))
+	casca_no = _malha_arestas(raiz, "res://chassi_arestas_casca.bin", Color(0.184, 0.902, 0.902, 0.8))
 
 func _malha_arestas(raiz: Node3D, caminho: String, cor: Color) -> MeshInstance3D:
 	if not FileAccess.file_exists(caminho):
@@ -626,6 +654,10 @@ func _malha_arestas(raiz: Node3D, caminho: String, cor: Color) -> MeshInstance3D
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mt.albedo_color = cor
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mt.no_depth_test = false
+	mt.disable_receive_shadows = true
 	no.material_override = mt
 	no.visible = false
 	raiz.add_child(no)
@@ -798,37 +830,95 @@ func zoom3d(qual: String, f: float) -> void:
 	else:
 		dist_m = clampf(dist_m * k, 0.45 if motor_no else 0.7, 3.0 if motor_no else 3.5)
 
+# Vista "Corpo transparente" identica ao gabarito referencia/vista-aprovada.png (render-referencia.cjs):
+# so arestas (casca 45 graus a 80%, pecas grandes 75 graus a 40%, aditivas), modulos TZ08 solidos, piso escuro com juntas,
+# fundo/neblina #15181c, FOV 28 e camera em (0,85R; 1,05R; 1,25R) relativa a caixa do AMR olhando c.y-90 mm.
+const RAIOX_R := 2.57646        # max(x,z) da caixa do AMR no glb (m)
+const RAIOX_ALVO_Y := 0.20307   # centro y da caixa - 90 mm (m)
+const RAIOX_ASPECTO := 1600.0 / 950.0
+var cam_salva := Vector3.ZERO
+var piso_juntas: MeshInstance3D
+var mat_mod: StandardMaterial3D
+var mat_roda: StandardMaterial3D
+
+func _montar_piso_juntas() -> void:
+	piso_juntas = MeshInstance3D.new()
+	var plano := PlaneMesh.new()
+	plano.size = Vector2(40, 40)
+	piso_juntas.mesh = plano
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;\nrender_mode unshaded;\nvarying vec3 wp;\nvoid vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }\nvoid fragment(){ float p = wp.z/0.52; float d = abs(fract(p+0.5)-0.5)*0.52; float l = 1.0-smoothstep(0.0035, 0.0035+fwidth(wp.z)*1.2, d); float f = clamp(length(wp.xz-CAMERA_POSITION_WORLD.xz)/9.0, 0.0, 1.0); vec3 c = mix(vec3(0.030,0.036,0.045), vec3(0.0040,0.0048,0.0060), l); ALBEDO = mix(c, vec3(0.0075,0.0090,0.0120), f*f); }"
+	var mt := ShaderMaterial.new()
+	mt.shader = sh
+	piso_juntas.material_override = mt
+	piso_juntas.position.y = -0.004
+	piso_juntas.visible = false
+	vp_chassi.add_child(piso_juntas)
+
 func set_raiox(v: bool) -> void:
+	var mudou := v != raiox
 	raiox = v
 	if arestas_no != null:
 		arestas_no.visible = v
 	if casca_no != null:
 		casca_no.visible = v
-	if elo_no != null:
-		elo_no.visible = v
+	if piso_juntas == null:
+		_montar_piso_juntas()
+	piso_juntas.visible = v
+	piso_chassi.visible = not v
 	if env_chassi != null:
+		env_chassi.background_color = Color("#15181c") if v else Color("#0e141b")
+		env_chassi.ambient_light_energy = 0.8 if v else 1.0
+		env_chassi.fog_enabled = v
+		env_chassi.fog_mode = Environment.FOG_MODE_DEPTH
+		env_chassi.fog_depth_begin = 3.8
+		env_chassi.fog_depth_end = 9.0
+		env_chassi.fog_light_color = Color("#15181c")
 		env_chassi.glow_enabled = v
-		env_chassi.glow_intensity = 1.2
-		env_chassi.glow_bloom = 0.15
-		env_chassi.glow_hdr_threshold = 0.8
-	mot_mat.albedo_color = Color(0.8, 0.82, 0.86)
-	mot_mat.metallic = 0.6
-	mot_mat.roughness = 0.35
-	bat_mat.albedo_color = Color(0.3, 0.85, 0.45)
-	bat_mat.metallic = 0.3
-	bat_mat.roughness = 0.5
-	if vidro_mat == null:
-		vidro_mat = StandardMaterial3D.new()
-		vidro_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		vidro_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		vidro_mat.albedo_color = Color(0.1, 0.75, 0.8, 0.016)
-		vidro_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		env_chassi.glow_intensity = 0.35
+		env_chassi.glow_strength = 1.0
+		env_chassi.glow_bloom = 0.0
+		env_chassi.glow_hdr_threshold = 0.9
+		env_chassi.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	if mat_mod == null:
+		mat_mod = StandardMaterial3D.new()
+		mat_mod.albedo_color = Color(0.85, 0.88, 0.93)
+		mat_mod.metallic = 0.35
+		mat_mod.roughness = 0.38
+		mat_mod.emission_enabled = true
+		mat_mod.emission = Color("#2a3038")
+		mat_roda = StandardMaterial3D.new()
+		mat_roda.albedo_color = Color("#ff8a1f")
+		mat_roda.metallic = 0.2
+		mat_roda.roughness = 0.55
+		mat_roda.emission_enabled = true
+		mat_roda.emission = Color("#2a1200")
 	for mi in corpo_meshes:
-		var tipo := _tipo_peca(mi)
-		(mi as Node3D).visible = not v   # transparente: tudo oculto; so contorno + modulos de tracao/direcao (dir_meshes)
-		(mi as GeometryInstance3D).material_override = ((bat_mat if tipo == "bat" else mot_mat) if tipo != "" else null) if v else null
+		(mi as Node3D).visible = not v   # transparente: corpo todo oculto (so arestas + modulos)
+		(mi as GeometryInstance3D).material_override = null
 	for d in dir_meshes:
-		(d["m"] as GeometryInstance3D).material_override = (_mat(COR_LARANJA) if d["roda"] else _mat(Color(0.8, 0.82, 0.86), 0.35, 0.6)) if v else null
+		var dm := d["m"] as MeshInstance3D
+		dm.material_override = (mat_roda if d["roda"] else mat_mod) if v else null
+		if false and dm.has_meta("mesh_flat"):   # flatShading do gabarito: desligado (ficava chapado no Godot)
+			if not dm.has_meta("mesh_suave"):
+				dm.set_meta("mesh_suave", dm.mesh)
+			dm.mesh = dm.get_meta("mesh_flat") if v else dm.get_meta("mesh_suave")
+	if mudou and cam_c != null:
+		if v:
+			cam_salva = Vector3(yaw_c, pit_c, dist_c)
+			var off := Vector3(0.85 * RAIOX_R, 1.05 * RAIOX_R + 0.09, 1.25 * RAIOX_R)
+			yaw_c = atan2(off.x, off.z)
+			pit_c = atan2(off.y, Vector2(off.x, off.z).length())
+			dist_c = off.length()
+			cam_c.fov = 28
+		else:
+			yaw_c = cam_salva.x
+			pit_c = cam_salva.y
+			dist_c = cam_salva.z
+			cam_c.fov = 40
+			var vc0 := vp_chassi.get_parent() as Control
+			if vc0 != null:
+				vc0.custom_minimum_size.y = 0
 
 func _atualizar_3d() -> void:
 	for i in 2:
@@ -844,12 +934,12 @@ func _atualizar_3d() -> void:
 		modelo_no.rotation.y = amr.pose["theta"]
 	piso_chassi.position = Vector3(roundf(cx), 0, roundf(-cy))
 	trilha_mesh.clear_surfaces()
-	if trilha.size() > 1:
+	if trilha.size() > 1 and not raiox:
 		trilha_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
 		for p: Vector2 in trilha:
 			trilha_mesh.surface_add_vertex(Vector3(p.x, 0, -p.y))
 		trilha_mesh.surface_end()
-	_atualiza_cam(cam_c, yaw_c, pit_c, dist_c, Vector3(cx, 0.3, -cy))
+	_atualiza_cam(cam_c, yaw_c, pit_c, dist_c, Vector3(cx, RAIOX_ALVO_Y if raiox else 0.3, -cy))
 	var idx := maxi(0, _indice_modulo())
 	var md: Object = amr.modules[idx]
 	if motor_no != null:
@@ -885,6 +975,12 @@ func status_geral() -> Dictionary:
 
 # ============================================================ laco
 func _process(dt: float) -> void:
+	if raiox:
+		var vc := vp_chassi.get_parent() as Control
+		if vc != null and vc.size.x > 50.0:
+			var h := roundf(vc.size.x / RAIOX_ASPECTO)
+			if absf(vc.custom_minimum_size.y - h) > 1.0:
+				vc.custom_minimum_size.y = h
 	t_poll += dt
 	if t_poll >= (0.5 if assumido else 1.0):
 		t_poll = 0.0
@@ -930,7 +1026,7 @@ func _png_chassi() -> void:
 	var cont := vp_chassi.get_parent() as SubViewportContainer
 	if cont != null:
 		cont.stretch = false
-	vp_chassi.size = Vector2i(1920, 1080)
+	vp_chassi.size = Vector2i(1600, 950)
 	for i in 4:
 		await RenderingServer.frame_post_draw
 	if pasta_saida != "":
