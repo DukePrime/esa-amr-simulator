@@ -816,7 +816,7 @@ func set_raiox(v: bool) -> void:
 		vidro_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for mi in corpo_meshes:
 		var tipo := _tipo_peca(mi)
-		(mi as Node3D).visible = (not v) or tipo != ""   # transparente: so bateria e motores ficam (o resto vira so o contorno)
+		(mi as Node3D).visible = not v   # transparente: tudo oculto; so contorno + modulos de tracao/direcao (dir_meshes)
 		(mi as GeometryInstance3D).material_override = ((bat_mat if tipo == "bat" else mot_mat) if tipo != "" else null) if v else null
 	for d in dir_meshes:
 		(d["m"] as GeometryInstance3D).material_override = (_mat(COR_LARANJA) if d["roda"] else _mat(Color(0.8, 0.82, 0.86), 0.35, 0.6)) if v else null
