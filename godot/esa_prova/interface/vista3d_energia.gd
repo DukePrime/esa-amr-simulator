@@ -21,6 +21,7 @@ var caminho_json := "res://dados/energia_prancha.json"
 var dados := {}
 var itens: Array = []                       # {def, caixas: [{no, aabb}], mat}
 var msg_falta := ""
+var fluxo: FluxoEnergia
 var vp: SubViewport
 var cam: Camera3D
 var raiz: Node3D
@@ -109,7 +110,16 @@ func _carregar() -> void:
 		rot.modulate = cor
 		rot.position = lp
 		raiz.add_child(rot)
-		itens.append({"def": d, "caixas": caixas, "mat": mt, "cor": cor})
+		itens.append({"def": d, "caixas": caixas, "mat": mt, "cor": cor, "centro": centro})
+	if dados.has("fluxos"):
+		var centros := {}
+		for it in itens:
+			centros[int(it["def"]["n"])] = it["centro"]
+		fluxo = FluxoEnergia.new()
+		raiz.add_child(fluxo)
+		fluxo.montar(dados["fluxos"], centros)
+		if not _calc.is_empty():
+			fluxo.atualizar(_calc, _ocultar)
 	_realcar()
 
 # Le o arquivo direto: a aba monta a legenda antes de esta vista entrar na arvore.
@@ -191,6 +201,16 @@ func _arestas(caminho: String, cor: Color) -> bool:
 	no.material_override = mt
 	raiz.add_child(no)
 	return true
+
+var _calc := {}
+var _ocultar := false
+
+# Guarda o estado mesmo antes de a vista entrar na arvore.
+func energizar(calc: Dictionary, ocultar: bool) -> void:
+	_calc = calc
+	_ocultar = ocultar
+	if fluxo != null:
+		fluxo.atualizar(calc, ocultar)
 
 func selecionar(tag: String) -> void:
 	sel = tag

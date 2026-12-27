@@ -138,7 +138,7 @@ func _centro() -> Control:
 	v.add_child(leg)
 	for item in Vista3DEnergia.legenda():
 		leg.add_child(_rot(item["texto"], item["cor"], 12, false))
-	v.add_child(_rot("Sem * : posição tirada do modelo 3D. Com * : posição aproximada, lida do projeto elétrico (a caixa não é o formato da peça). Amarelo = bateria, laranja = proteção, verde = carregamento, azul = 24 V. Em revisão: não é planta oficial.", Tema.MUT, 10))
+	v.add_child(_rot("Sem * : posição tirada do modelo 3D. Com * : posição aproximada, lida do projeto elétrico (a caixa não é o formato da peça). Amarelo = bateria, laranja = proteção, verde = carregamento, azul = 24 V. Pontos correndo = há tensão no trecho (simulado); o trajeto é ilustrativo, não é a rota dos cabos. Em revisão: não é planta oficial.", Tema.MUT, 10))
 	v.add_child(_rot("O que o PLC lê (simulado)", Tema.MUT, 12))
 	grade_io = GridContainer.new()
 	grade_io.columns = 3
@@ -234,6 +234,7 @@ func atualizar() -> void:
 	diag.queue_redraw()
 	if vista3d != null:
 		vista3d.selecionar(sel)
+		vista3d.energizar(sim.calc(), sim.aula != "")
 		lbl_pos3d.text = (vista3d.msg_falta + " " if vista3d.msg_falta != "" else "") + vista3d.info(sel)
 	lbl_soc.text = "%d %%" % sim.soc
 	_bateria()

@@ -458,5 +458,105 @@
    ],
    "nota": "posição aproximada, lida do projeto elétrico, folhas 63 e 64."
   }
+ ],
+ "fluxos": [
+  {
+   "de": 1,
+   "para": 2,
+   "cond": "bat",
+   "tipo": "48",
+   "altura": 330
+  },
+  {
+   "de": 2,
+   "para": 3,
+   "cond": "bat",
+   "tipo": "48",
+   "altura": 130
+  },
+  {
+   "de": 3,
+   "para": 4,
+   "cond": "bat",
+   "tipo": "48",
+   "altura": 120
+  },
+  {
+   "de": 4,
+   "para": 5,
+   "cond": "bus",
+   "tipo": "48",
+   "altura": 250
+  },
+  {
+   "de": 5,
+   "para": 8,
+   "cond": "pw",
+   "tipo": "48",
+   "altura": 310
+  },
+  {
+   "de": 5,
+   "para": 12,
+   "cond": "pw",
+   "tipo": "48",
+   "altura": 460
+  },
+  {
+   "de": 12,
+   "para": 13,
+   "cond": "a",
+   "tipo": "48",
+   "altura": 500
+  },
+  {
+   "de": 13,
+   "para": 14,
+   "cond": "v",
+   "tipo": "24",
+   "altura": 520
+  },
+  {
+   "de": 14,
+   "para": 15,
+   "cond": "o",
+   "tipo": "24",
+   "altura": 500
+  },
+  {
+   "de": 3,
+   "para": 6,
+   "cond": "bat",
+   "tipo": "carga",
+   "altura": 90
+  },
+  {
+   "de": 6,
+   "para": 9,
+   "cond": "c1",
+   "tipo": "carga",
+   "altura": 190
+  },
+  {
+   "de": 9,
+   "para": 10,
+   "cond": "ch",
+   "tipo": "carga",
+   "altura": 380
+  },
+  {
+   "de": 3,
+   "para": 7,
+   "cond": "bat",
+   "tipo": "carga",
+   "altura": 60
+  },
+  {
+   "de": 7,
+   "para": 11,
+   "cond": "c2",
+   "tipo": "carga",
+   "altura": 370
+  }
  ]
 }

@@ -52,3 +52,11 @@ O usuário pediu o mesmo para Segurança e outras abas. Reaproveitar o que já e
 3. Gravar `dados/<sistema>_posicoes.json` (fora do git) no mesmo formato de `energia_posicoes.json`.
 4. Reusar `Vista3DEnergia` (hoje com o caminho do JSON fixo; ao usar em outra aba, parametrizar o caminho) e ligá-la à seleção da aba.
 Nota: antes de depender do nome da peça, conferir o manual de operação e as folhas de layout do projeto elétrico.
+
+## Fluxo de energia (27/12/2026, em revisão)
+Na aba Energia, ao ligar ou desligar peças pela ficha, a vista 3D mostra pontos correndo nos trechos com tensão (amarelo 48 V, azul 24 V, verde carregamento) e linha cinza nos trechos sem tensão. A energia avança trecho a trecho, a partir da bateria. A lógica é a mesma do diagrama (`EnergiaSim.calc()`), os trechos estão em `fluxos` no `energia_prancha.json` e o efeito em `interface/fluxo_energia.gd`.
+
+- Simulado: indica presença de tensão, não mede corrente nem consumo.
+- O trajeto é ilustrativo, não é a rota real dos cabos.
+- Nos trechos de carregamento os pontos saem da bateria para mostrar onde há tensão; numa carga real a corrente vai no sentido contrário.
+- Durante o exercício de defeito o fluxo fica apagado, para não entregar a resposta.
