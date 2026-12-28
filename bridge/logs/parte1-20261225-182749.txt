@@ -1,0 +1,60 @@
+﻿**********************
+Início da transcrição do Windows PowerShell
+Hora de início: 20261225182749
+Nome de Usuário: SELETTRA\Eduardo Nagabe
+Executar como Usuário: SELETTRA\Eduardo Nagabe
+Nome da Configuração: 
+Computador: NAGABE-PC1 (Microsoft Windows NT 10.0.26300.0)
+Aplicativo Host: powershell -NoProfile -ExecutionPolicy Bypass -File D:\! Selettra IA\ESA\bridge\plcsim-ponte-parte1.ps1
+ID do Processo: 18544
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+[1] Procurando a API do PLCSIM Advanced
+  DLL: C:\Program Files (x86)\Common Files\Siemens\PLCSIMADV\API\8.0\Siemens.Simatic.Simulation.Runtime.Api.x64.dll
+
+[2] InstÃ¢ncias registradas no PLCSIM Advanced
+  - AMR_Test  (ID 0)
+
+[3] Conectando Ã  instÃ¢ncia existente 'AMR_Test' (sem criar nem alterar nada)
+  Nome: AMR_Test   Estado: Run
+
+[4] Ãreas de E/S disponÃ­veis (para diagnÃ³stico)
+  MÃ©todos de OutputArea (tipo Siemens.Simatic.Simulation.Runtime.CIOArea):
+    Byte[] ReadBytes(UInt32 in_Offset, UInt32 in_BytesToRead)
+    Byte ReadByte(UInt32 in_Offset)
+    Boolean ReadBit(UInt32 in_Offset, Byte in_Bit)
+    Void ReadSignals(SDataValueByAddressWithCheck[]& inout_Signals, Boolean& out_SignalsHaveChanged, Boolean in_ValidateAddressTag)
+    Void ReadSignals(SDataValueByAddress[]& inout_Signals, Boolean in_ValidateAddressTag)
+    UInt32 WriteBytes(UInt32 in_Offset, UInt32 in_BytesToWrite, Byte[] in_Values)
+    UInt32 WriteBytes(UInt32 in_Offset, Byte[] in_Values)
+    Void WriteByte(UInt32 in_Offset, Byte in_Value)
+    Void WriteBit(UInt32 in_Offset, Byte in_Bit, Boolean in_Value)
+    Void WriteSignals(SDataValueByAddress[]& inout_Signals, Boolean in_ValidateAddressTag)
+  MÃ©todos de InputArea (tipo Siemens.Simatic.Simulation.Runtime.CIOArea):
+    Byte[] ReadBytes(UInt32 in_Offset, UInt32 in_BytesToRead)
+    Byte ReadByte(UInt32 in_Offset)
+    Boolean ReadBit(UInt32 in_Offset, Byte in_Bit)
+    Void ReadSignals(SDataValueByAddressWithCheck[]& inout_Signals, Boolean& out_SignalsHaveChanged, Boolean in_ValidateAddressTag)
+    Void ReadSignals(SDataValueByAddress[]& inout_Signals, Boolean in_ValidateAddressTag)
+    UInt32 WriteBytes(UInt32 in_Offset, UInt32 in_BytesToWrite, Byte[] in_Values)
+    UInt32 WriteBytes(UInt32 in_Offset, Byte[] in_Values)
+    Void WriteByte(UInt32 in_Offset, Byte in_Value)
+    Void WriteBit(UInt32 in_Offset, Byte in_Bit, Boolean in_Value)
+    Void WriteSignals(SDataValueByAddress[]& inout_Signals, Boolean in_ValidateAddressTag)
+
+[5] Autoteste: escrever em %IB1/%IB2 e ler de volta
+  Escrevi A5 5A, li A5 5A -> OK
+
+[6] Eco contÃ­nuo: %QB1/%QB2 (PLC -> mÃ³dulo) copiados para %IB1/%IB2. Ctrl+C para parar.
+  Para ver mudar, altere %QB1/%QB2 no PLC (tabela de observaÃ§Ã£o no TIA).
+  18:27:50  QB1=00 QB2=00  ->  IB1=00 IB2=00  eco OK
+  18:31:13  QB1=01 QB2=00  ->  IB1=01 IB2=00  eco OK
+  18:31:44  QB1=00 QB2=00  ->  IB1=00 IB2=00  eco OK

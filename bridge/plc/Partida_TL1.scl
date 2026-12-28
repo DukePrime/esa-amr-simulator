@@ -1,0 +1,100 @@
+DATA_BLOCK "DB_Partida_TL1"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+NON_RETAIN
+   STRUCT
+      Iniciar : Bool;            // COMANDO: true inicia a sequência de partida (0006, 0007, 000F)
+      Parar : Bool;              // COMANDO: true desliga a operação (controlword 0000)
+      ReconhecerFalha : Bool;    // COMANDO: true envia o reset de falha (0080) e limpa o erro
+      Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
+      Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000)
+      ControlWord : Word;        // enviado ao drive: %QB1 (byte baixo) e %QB2 (byte alto)
+      StatusWord : Word;         // lido do drive: %IB1 (byte baixo) e %IB2 (byte alto)
+      EstadoAnt : Int;           // uso interno: detecta mudança de passo
+      Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
+   END_STRUCT;
+
+BEGIN
+
+END_DATA_BLOCK
+
+FUNCTION "FC_Partida_TL1" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+   // Partida CiA 402 do drive TL1 (didático, ESA). Chame a cada ciclo no OB Main.
+   // Cada passo só avança quando o drive responde o estado esperado. A comparação usa máscara 16#006F
+   // porque o bit 10 (alvo atingido) muda e não faz parte do estado.
+   // Ordem dos bytes (CANopen, byte menos significativo primeiro): %QB1/%IB1 = byte baixo, %QB2/%IB2 = byte alto.
+
+   // 1) Ler o statusword do drive
+   "DB_Partida_TL1".StatusWord := SHL(IN := BYTE_TO_WORD(%IB2), N := 8) OR BYTE_TO_WORD(%IB1);
+
+   // 2) Tempo limite: reinicia quando o passo muda e só conta nos passos de espera (10, 20, 30)
+   IF "DB_Partida_TL1".Estado <> "DB_Partida_TL1".EstadoAnt THEN
+      "DB_Partida_TL1".EstadoAnt := "DB_Partida_TL1".Estado;
+      "DB_Partida_TL1".Tempo(IN := FALSE, PT := T#3s);
+   ELSE
+      "DB_Partida_TL1".Tempo(IN := ("DB_Partida_TL1".Estado = 10) OR ("DB_Partida_TL1".Estado = 20) OR ("DB_Partida_TL1".Estado = 30),
+                             PT := T#3s);
+   END_IF;
+
+   // 3) Falhas durante a operação
+   IF ("DB_Partida_TL1".Estado >= 10) AND ("DB_Partida_TL1".Estado < 90) THEN
+      IF "DB_Partida_TL1".StatusWord = 16#0000 THEN
+         "DB_Partida_TL1".Erro := 3;                 // sem resposta: o drive virtual/ponte não está respondendo
+         "DB_Partida_TL1".Estado := 90;
+      ELSIF ("DB_Partida_TL1".StatusWord AND 16#004F) = 16#0008 THEN
+         "DB_Partida_TL1".Erro := 2;                 // drive em falha (bit 3 do statusword)
+         "DB_Partida_TL1".Estado := 90;
+      ELSIF "DB_Partida_TL1".Tempo.Q THEN
+         "DB_Partida_TL1".Erro := 1;                 // o drive não chegou ao estado esperado a tempo
+         "DB_Partida_TL1".Estado := 90;
+      END_IF;
+   END_IF;
+
+   // 4) Máquina de passos
+   CASE "DB_Partida_TL1".Estado OF
+      0:  // Parado: controlword 0000 (cortar tensão)
+         "DB_Partida_TL1".ControlWord := 16#0000;
+         IF "DB_Partida_TL1".Iniciar AND (NOT "DB_Partida_TL1".Parar) AND ("DB_Partida_TL1".Erro = 0) THEN
+            "DB_Partida_TL1".Estado := 10;
+         END_IF;
+      10: // Pronto para ligar: envia 0006, espera 0231
+         "DB_Partida_TL1".ControlWord := 16#0006;
+         IF ("DB_Partida_TL1".StatusWord AND 16#006F) = 16#0021 THEN
+            "DB_Partida_TL1".Estado := 20;
+         END_IF;
+      20: // Ligar: envia 0007, espera 0233
+         "DB_Partida_TL1".ControlWord := 16#0007;
+         IF ("DB_Partida_TL1".StatusWord AND 16#006F) = 16#0023 THEN
+            "DB_Partida_TL1".Estado := 30;
+         END_IF;
+      30: // Habilitar operação: envia 000F, espera 0237 (ou 0637 com alvo atingido)
+         "DB_Partida_TL1".ControlWord := 16#000F;
+         IF ("DB_Partida_TL1".StatusWord AND 16#006F) = 16#0027 THEN
+            "DB_Partida_TL1".Estado := 40;
+         END_IF;
+      40: // Operando: mantém 000F até pedir parada
+         "DB_Partida_TL1".ControlWord := 16#000F;
+         IF "DB_Partida_TL1".Parar THEN
+            "DB_Partida_TL1".Estado := 0;
+         END_IF;
+      90: // Erro: manda 0000, ou o reset de falha (0080) enquanto ReconhecerFalha estiver ligado
+         IF "DB_Partida_TL1".ReconhecerFalha THEN
+            "DB_Partida_TL1".ControlWord := 16#0080;
+         ELSE
+            "DB_Partida_TL1".ControlWord := 16#0000;
+            IF ("DB_Partida_TL1".StatusWord <> 16#0000) AND (("DB_Partida_TL1".StatusWord AND 16#004F) <> 16#0008) THEN
+               "DB_Partida_TL1".Erro := 0;
+               "DB_Partida_TL1".Estado := 0;
+            END_IF;
+         END_IF;
+   ELSE
+      "DB_Partida_TL1".Estado := 0;
+   END_CASE;
+
+   // 5) Escrever o controlword no drive: %QB1 = byte baixo, %QB2 = byte alto
+   %QB1 := WORD_TO_BYTE("DB_Partida_TL1".ControlWord);
+   %QB2 := WORD_TO_BYTE(SHR(IN := "DB_Partida_TL1".ControlWord, N := 8));
+END_FUNCTION

@@ -1,0 +1,401 @@
+DATA_BLOCK "DB_Drives_Real"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+NON_RETAIN
+   STRUCT
+      TL1_Iniciar : Bool;            // COMANDO: inicia a partida (0006, 0007, 000F)
+      TL1_IniciarAnt : Bool;         // uso interno: detecta nova borda de Iniciar
+      TL1_Parar : Bool;              // COMANDO: desliga a operação (controlword 0000)
+      TL1_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
+      TL1_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
+      TL1_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
+      TL1_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
+      TL1_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
+      TL1_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
+      TL1_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação
+      TL1_ControlWord : Word;        // enviado ao drive
+      TL1_StatusWord : Word;         // lido do drive
+      TL1_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
+      TL1_VelocidadeRealPps : DInt;  // lida do drive (pulsos/s)
+      TL1_CodigoErro : Word;         // ErrorCode do drive (603F)
+      TL1_EstadoAnt : Int;           // uso interno
+      TL1_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
+      TL2_Iniciar : Bool;            // COMANDO: inicia a partida (0006, 0007, 000F)
+      TL2_IniciarAnt : Bool;         // uso interno: detecta nova borda de Iniciar
+      TL2_Parar : Bool;              // COMANDO: desliga a operação (controlword 0000)
+      TL2_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
+      TL2_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
+      TL2_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
+      TL2_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
+      TL2_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
+      TL2_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
+      TL2_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação
+      TL2_ControlWord : Word;        // enviado ao drive
+      TL2_StatusWord : Word;         // lido do drive
+      TL2_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
+      TL2_VelocidadeRealPps : DInt;  // lida do drive (pulsos/s)
+      TL2_CodigoErro : Word;         // ErrorCode do drive (603F)
+      TL2_EstadoAnt : Int;           // uso interno
+      TL2_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
+      TL3_Iniciar : Bool;            // COMANDO: inicia a partida (0006, 0007, 000F)
+      TL3_IniciarAnt : Bool;         // uso interno: detecta nova borda de Iniciar
+      TL3_Parar : Bool;              // COMANDO: desliga a operação (controlword 0000)
+      TL3_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
+      TL3_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
+      TL3_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
+      TL3_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
+      TL3_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
+      TL3_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
+      TL3_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação
+      TL3_ControlWord : Word;        // enviado ao drive
+      TL3_StatusWord : Word;         // lido do drive
+      TL3_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
+      TL3_VelocidadeRealPps : DInt;  // lida do drive (pulsos/s)
+      TL3_CodigoErro : Word;         // ErrorCode do drive (603F)
+      TL3_EstadoAnt : Int;           // uso interno
+      TL3_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
+      TL4_Iniciar : Bool;            // COMANDO: inicia a partida (0006, 0007, 000F)
+      TL4_IniciarAnt : Bool;         // uso interno: detecta nova borda de Iniciar
+      TL4_Parar : Bool;              // COMANDO: desliga a operação (controlword 0000)
+      TL4_ReconhecerFalha : Bool;    // COMANDO: reset de falha (0080)
+      TL4_VelocidadeRpm : Int;       // COMANDO: velocidade desejada em rpm (só vale em operação)
+      TL4_PulsosPorVolta : DInt := 10000;  // ESTIMADO (PulsesPerRevolution do AMR real NÃO lido)
+      TL4_AceleracaoPps : UDInt := 50000;  // ESTIMADO, pulsos/s2 (ProfileAcceleration 6083)
+      TL4_DesaceleracaoPps : UDInt := 50000; // ESTIMADO, pulsos/s2 (ProfileDeceleration 6084)
+      TL4_Estado : Int;              // 0 parado, 10 pronto, 20 ligar, 30 habilitar, 40 operando, 90 erro
+      TL4_Erro : Int;                // 0 sem erro, 1 tempo esgotado, 2 drive em falha, 3 sem resposta (statusword 0000), 4 drive saiu de operação
+      TL4_ControlWord : Word;        // enviado ao drive
+      TL4_StatusWord : Word;         // lido do drive
+      TL4_VelocidadePps : DInt;      // enviada ao drive (pulsos/s)
+      TL4_VelocidadeRealPps : DInt;  // lida do drive (pulsos/s)
+      TL4_CodigoErro : Word;         // ErrorCode do drive (603F)
+      TL4_EstadoAnt : Int;           // uso interno
+      TL4_Tempo : TON_TIME;          // uso interno: tempo limite de cada passo
+   END_STRUCT;
+BEGIN
+END_DATA_BLOCK
+
+FUNCTION "FC_Drives_Real" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+   // Partida CiA 402 e velocidade dos 4 drives no MAPA REAL do AMR (didático, ESA). Chame a cada ciclo no OB Main.
+   // Módulo de teste: byte 0 = Manager; drive n: saída %QB(1+16*(n-1)).. (16 B), entrada %IB(1+12*(n-1)).. (12 B).
+   // Inteiros em ordem CANopen (byte menos significativo primeiro). Modo 3 = Profile Velocity, copiado também no byte Reserved.
+
+   // ===== TL1 (M1, Node ID 2): saída %QB1..%QB16, entrada %IB1..%IB12 =====
+   "DB_Drives_Real".TL1_StatusWord := SHL(IN := BYTE_TO_WORD(%IB2), N := 8) OR BYTE_TO_WORD(%IB1);
+   "DB_Drives_Real".TL1_VelocidadeRealPps := DWORD_TO_DINT(SHL(IN := BYTE_TO_DWORD(%IB6), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB5), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB4), N := 8) OR BYTE_TO_DWORD(%IB3));
+   "DB_Drives_Real".TL1_CodigoErro := SHL(IN := BYTE_TO_WORD(%IB8), N := 8) OR BYTE_TO_WORD(%IB7);
+
+   IF "DB_Drives_Real".TL1_Estado <> "DB_Drives_Real".TL1_EstadoAnt THEN
+      "DB_Drives_Real".TL1_EstadoAnt := "DB_Drives_Real".TL1_Estado;
+      "DB_Drives_Real".TL1_Tempo(IN := FALSE, PT := T#3s);
+   ELSE
+      "DB_Drives_Real".TL1_Tempo(IN := ("DB_Drives_Real".TL1_Estado = 10) OR ("DB_Drives_Real".TL1_Estado = 20) OR ("DB_Drives_Real".TL1_Estado = 30), PT := T#3s);
+   END_IF;
+
+   IF ("DB_Drives_Real".TL1_Estado >= 10) AND ("DB_Drives_Real".TL1_Estado < 90) THEN
+      IF "DB_Drives_Real".TL1_StatusWord = 16#0000 THEN
+         "DB_Drives_Real".TL1_Erro := 3; "DB_Drives_Real".TL1_Estado := 90;           // sem resposta
+      ELSIF ("DB_Drives_Real".TL1_StatusWord AND 16#004F) = 16#0008 THEN
+         "DB_Drives_Real".TL1_Erro := 2; "DB_Drives_Real".TL1_Estado := 90;           // drive em falha
+      ELSIF "DB_Drives_Real".TL1_Tempo.Q THEN
+         "DB_Drives_Real".TL1_Erro := 1; "DB_Drives_Real".TL1_Estado := 90;           // tempo esgotado
+      END_IF;
+   END_IF;
+
+   CASE "DB_Drives_Real".TL1_Estado OF
+      0:
+         "DB_Drives_Real".TL1_ControlWord := 16#0000;
+         IF "DB_Drives_Real".TL1_Iniciar AND (NOT "DB_Drives_Real".TL1_IniciarAnt) AND (NOT "DB_Drives_Real".TL1_Parar) AND ("DB_Drives_Real".TL1_Erro = 0) THEN "DB_Drives_Real".TL1_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
+      10:
+         "DB_Drives_Real".TL1_ControlWord := 16#0006;
+         IF ("DB_Drives_Real".TL1_StatusWord AND 16#006F) = 16#0021 THEN "DB_Drives_Real".TL1_Estado := 20; END_IF;
+      20:
+         "DB_Drives_Real".TL1_ControlWord := 16#0007;
+         IF ("DB_Drives_Real".TL1_StatusWord AND 16#006F) = 16#0023 THEN "DB_Drives_Real".TL1_Estado := 30; END_IF;
+      30:
+         "DB_Drives_Real".TL1_ControlWord := 16#000F;
+         IF ("DB_Drives_Real".TL1_StatusWord AND 16#006F) = 16#0027 THEN "DB_Drives_Real".TL1_Estado := 40; END_IF;
+      40:
+         "DB_Drives_Real".TL1_ControlWord := 16#000F;
+         IF "DB_Drives_Real".TL1_Parar THEN
+            "DB_Drives_Real".TL1_Estado := 0;
+         ELSIF ("DB_Drives_Real".TL1_StatusWord AND 16#006F) <> 16#0027 THEN
+            "DB_Drives_Real".TL1_Erro := 4; "DB_Drives_Real".TL1_Estado := 90;   // drive saiu de operação habilitada: falha, comando e velocidade a zero; NÃO religa sozinho
+         END_IF;
+      90:
+         IF "DB_Drives_Real".TL1_ReconhecerFalha THEN
+            "DB_Drives_Real".TL1_ControlWord := 16#0080;   // reset de falha do drive
+            IF ("DB_Drives_Real".TL1_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL1_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL1_Erro := 0; "DB_Drives_Real".TL1_Estado := 0; END_IF;   // só limpa depois do reconhecimento
+         ELSE
+            "DB_Drives_Real".TL1_ControlWord := 16#0000;
+         END_IF;
+   ELSE
+      "DB_Drives_Real".TL1_Estado := 0;
+   END_CASE;
+
+   "DB_Drives_Real".TL1_IniciarAnt := "DB_Drives_Real".TL1_Iniciar;
+   // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação
+   IF "DB_Drives_Real".TL1_Estado = 40 THEN
+      "DB_Drives_Real".TL1_VelocidadePps := LREAL_TO_DINT(INT_TO_LREAL("DB_Drives_Real".TL1_VelocidadeRpm) * DINT_TO_LREAL("DB_Drives_Real".TL1_PulsosPorVolta) / 60.0);
+   ELSE
+      "DB_Drives_Real".TL1_VelocidadePps := 0;
+   END_IF;
+
+   // Saída para o drive (16 B, ordem CANopen)
+   %QB1 := WORD_TO_BYTE("DB_Drives_Real".TL1_ControlWord);
+   %QB2 := WORD_TO_BYTE(SHR(IN := "DB_Drives_Real".TL1_ControlWord, N := 8));
+   %QB3 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL1_VelocidadePps), N := 0));
+   %QB4 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL1_VelocidadePps), N := 8));
+   %QB5 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL1_VelocidadePps), N := 16));
+   %QB6 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL1_VelocidadePps), N := 24));
+   %QB7 := 16#03;   // ModesOfOperation = 3 (Profile Velocity)
+   %QB8 := 16#03;   // Reserved = cópia do modo (como no PLC do AMR)
+   %QB9 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL1_AceleracaoPps), N := 0));
+   %QB10 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL1_AceleracaoPps), N := 8));
+   %QB11 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL1_AceleracaoPps), N := 16));
+   %QB12 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL1_AceleracaoPps), N := 24));
+   %QB13 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL1_DesaceleracaoPps), N := 0));
+   %QB14 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL1_DesaceleracaoPps), N := 8));
+   %QB15 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL1_DesaceleracaoPps), N := 16));
+   %QB16 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL1_DesaceleracaoPps), N := 24));
+
+   // ===== TL2 (M2, Node ID 3): saída %QB17..%QB32, entrada %IB13..%IB24 =====
+   "DB_Drives_Real".TL2_StatusWord := SHL(IN := BYTE_TO_WORD(%IB14), N := 8) OR BYTE_TO_WORD(%IB13);
+   "DB_Drives_Real".TL2_VelocidadeRealPps := DWORD_TO_DINT(SHL(IN := BYTE_TO_DWORD(%IB18), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB17), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB16), N := 8) OR BYTE_TO_DWORD(%IB15));
+   "DB_Drives_Real".TL2_CodigoErro := SHL(IN := BYTE_TO_WORD(%IB20), N := 8) OR BYTE_TO_WORD(%IB19);
+
+   IF "DB_Drives_Real".TL2_Estado <> "DB_Drives_Real".TL2_EstadoAnt THEN
+      "DB_Drives_Real".TL2_EstadoAnt := "DB_Drives_Real".TL2_Estado;
+      "DB_Drives_Real".TL2_Tempo(IN := FALSE, PT := T#3s);
+   ELSE
+      "DB_Drives_Real".TL2_Tempo(IN := ("DB_Drives_Real".TL2_Estado = 10) OR ("DB_Drives_Real".TL2_Estado = 20) OR ("DB_Drives_Real".TL2_Estado = 30), PT := T#3s);
+   END_IF;
+
+   IF ("DB_Drives_Real".TL2_Estado >= 10) AND ("DB_Drives_Real".TL2_Estado < 90) THEN
+      IF "DB_Drives_Real".TL2_StatusWord = 16#0000 THEN
+         "DB_Drives_Real".TL2_Erro := 3; "DB_Drives_Real".TL2_Estado := 90;           // sem resposta
+      ELSIF ("DB_Drives_Real".TL2_StatusWord AND 16#004F) = 16#0008 THEN
+         "DB_Drives_Real".TL2_Erro := 2; "DB_Drives_Real".TL2_Estado := 90;           // drive em falha
+      ELSIF "DB_Drives_Real".TL2_Tempo.Q THEN
+         "DB_Drives_Real".TL2_Erro := 1; "DB_Drives_Real".TL2_Estado := 90;           // tempo esgotado
+      END_IF;
+   END_IF;
+
+   CASE "DB_Drives_Real".TL2_Estado OF
+      0:
+         "DB_Drives_Real".TL2_ControlWord := 16#0000;
+         IF "DB_Drives_Real".TL2_Iniciar AND (NOT "DB_Drives_Real".TL2_IniciarAnt) AND (NOT "DB_Drives_Real".TL2_Parar) AND ("DB_Drives_Real".TL2_Erro = 0) THEN "DB_Drives_Real".TL2_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
+      10:
+         "DB_Drives_Real".TL2_ControlWord := 16#0006;
+         IF ("DB_Drives_Real".TL2_StatusWord AND 16#006F) = 16#0021 THEN "DB_Drives_Real".TL2_Estado := 20; END_IF;
+      20:
+         "DB_Drives_Real".TL2_ControlWord := 16#0007;
+         IF ("DB_Drives_Real".TL2_StatusWord AND 16#006F) = 16#0023 THEN "DB_Drives_Real".TL2_Estado := 30; END_IF;
+      30:
+         "DB_Drives_Real".TL2_ControlWord := 16#000F;
+         IF ("DB_Drives_Real".TL2_StatusWord AND 16#006F) = 16#0027 THEN "DB_Drives_Real".TL2_Estado := 40; END_IF;
+      40:
+         "DB_Drives_Real".TL2_ControlWord := 16#000F;
+         IF "DB_Drives_Real".TL2_Parar THEN
+            "DB_Drives_Real".TL2_Estado := 0;
+         ELSIF ("DB_Drives_Real".TL2_StatusWord AND 16#006F) <> 16#0027 THEN
+            "DB_Drives_Real".TL2_Erro := 4; "DB_Drives_Real".TL2_Estado := 90;   // drive saiu de operação habilitada: falha, comando e velocidade a zero; NÃO religa sozinho
+         END_IF;
+      90:
+         IF "DB_Drives_Real".TL2_ReconhecerFalha THEN
+            "DB_Drives_Real".TL2_ControlWord := 16#0080;   // reset de falha do drive
+            IF ("DB_Drives_Real".TL2_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL2_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL2_Erro := 0; "DB_Drives_Real".TL2_Estado := 0; END_IF;   // só limpa depois do reconhecimento
+         ELSE
+            "DB_Drives_Real".TL2_ControlWord := 16#0000;
+         END_IF;
+   ELSE
+      "DB_Drives_Real".TL2_Estado := 0;
+   END_CASE;
+
+   "DB_Drives_Real".TL2_IniciarAnt := "DB_Drives_Real".TL2_Iniciar;
+   // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação
+   IF "DB_Drives_Real".TL2_Estado = 40 THEN
+      "DB_Drives_Real".TL2_VelocidadePps := LREAL_TO_DINT(INT_TO_LREAL("DB_Drives_Real".TL2_VelocidadeRpm) * DINT_TO_LREAL("DB_Drives_Real".TL2_PulsosPorVolta) / 60.0);
+   ELSE
+      "DB_Drives_Real".TL2_VelocidadePps := 0;
+   END_IF;
+
+   // Saída para o drive (16 B, ordem CANopen)
+   %QB17 := WORD_TO_BYTE("DB_Drives_Real".TL2_ControlWord);
+   %QB18 := WORD_TO_BYTE(SHR(IN := "DB_Drives_Real".TL2_ControlWord, N := 8));
+   %QB19 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL2_VelocidadePps), N := 0));
+   %QB20 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL2_VelocidadePps), N := 8));
+   %QB21 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL2_VelocidadePps), N := 16));
+   %QB22 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL2_VelocidadePps), N := 24));
+   %QB23 := 16#03;   // ModesOfOperation = 3 (Profile Velocity)
+   %QB24 := 16#03;   // Reserved = cópia do modo (como no PLC do AMR)
+   %QB25 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL2_AceleracaoPps), N := 0));
+   %QB26 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL2_AceleracaoPps), N := 8));
+   %QB27 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL2_AceleracaoPps), N := 16));
+   %QB28 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL2_AceleracaoPps), N := 24));
+   %QB29 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL2_DesaceleracaoPps), N := 0));
+   %QB30 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL2_DesaceleracaoPps), N := 8));
+   %QB31 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL2_DesaceleracaoPps), N := 16));
+   %QB32 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL2_DesaceleracaoPps), N := 24));
+
+   // ===== TL3 (M3, Node ID 4): saída %QB33..%QB48, entrada %IB25..%IB36 =====
+   "DB_Drives_Real".TL3_StatusWord := SHL(IN := BYTE_TO_WORD(%IB26), N := 8) OR BYTE_TO_WORD(%IB25);
+   "DB_Drives_Real".TL3_VelocidadeRealPps := DWORD_TO_DINT(SHL(IN := BYTE_TO_DWORD(%IB30), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB29), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB28), N := 8) OR BYTE_TO_DWORD(%IB27));
+   "DB_Drives_Real".TL3_CodigoErro := SHL(IN := BYTE_TO_WORD(%IB32), N := 8) OR BYTE_TO_WORD(%IB31);
+
+   IF "DB_Drives_Real".TL3_Estado <> "DB_Drives_Real".TL3_EstadoAnt THEN
+      "DB_Drives_Real".TL3_EstadoAnt := "DB_Drives_Real".TL3_Estado;
+      "DB_Drives_Real".TL3_Tempo(IN := FALSE, PT := T#3s);
+   ELSE
+      "DB_Drives_Real".TL3_Tempo(IN := ("DB_Drives_Real".TL3_Estado = 10) OR ("DB_Drives_Real".TL3_Estado = 20) OR ("DB_Drives_Real".TL3_Estado = 30), PT := T#3s);
+   END_IF;
+
+   IF ("DB_Drives_Real".TL3_Estado >= 10) AND ("DB_Drives_Real".TL3_Estado < 90) THEN
+      IF "DB_Drives_Real".TL3_StatusWord = 16#0000 THEN
+         "DB_Drives_Real".TL3_Erro := 3; "DB_Drives_Real".TL3_Estado := 90;           // sem resposta
+      ELSIF ("DB_Drives_Real".TL3_StatusWord AND 16#004F) = 16#0008 THEN
+         "DB_Drives_Real".TL3_Erro := 2; "DB_Drives_Real".TL3_Estado := 90;           // drive em falha
+      ELSIF "DB_Drives_Real".TL3_Tempo.Q THEN
+         "DB_Drives_Real".TL3_Erro := 1; "DB_Drives_Real".TL3_Estado := 90;           // tempo esgotado
+      END_IF;
+   END_IF;
+
+   CASE "DB_Drives_Real".TL3_Estado OF
+      0:
+         "DB_Drives_Real".TL3_ControlWord := 16#0000;
+         IF "DB_Drives_Real".TL3_Iniciar AND (NOT "DB_Drives_Real".TL3_IniciarAnt) AND (NOT "DB_Drives_Real".TL3_Parar) AND ("DB_Drives_Real".TL3_Erro = 0) THEN "DB_Drives_Real".TL3_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
+      10:
+         "DB_Drives_Real".TL3_ControlWord := 16#0006;
+         IF ("DB_Drives_Real".TL3_StatusWord AND 16#006F) = 16#0021 THEN "DB_Drives_Real".TL3_Estado := 20; END_IF;
+      20:
+         "DB_Drives_Real".TL3_ControlWord := 16#0007;
+         IF ("DB_Drives_Real".TL3_StatusWord AND 16#006F) = 16#0023 THEN "DB_Drives_Real".TL3_Estado := 30; END_IF;
+      30:
+         "DB_Drives_Real".TL3_ControlWord := 16#000F;
+         IF ("DB_Drives_Real".TL3_StatusWord AND 16#006F) = 16#0027 THEN "DB_Drives_Real".TL3_Estado := 40; END_IF;
+      40:
+         "DB_Drives_Real".TL3_ControlWord := 16#000F;
+         IF "DB_Drives_Real".TL3_Parar THEN
+            "DB_Drives_Real".TL3_Estado := 0;
+         ELSIF ("DB_Drives_Real".TL3_StatusWord AND 16#006F) <> 16#0027 THEN
+            "DB_Drives_Real".TL3_Erro := 4; "DB_Drives_Real".TL3_Estado := 90;   // drive saiu de operação habilitada: falha, comando e velocidade a zero; NÃO religa sozinho
+         END_IF;
+      90:
+         IF "DB_Drives_Real".TL3_ReconhecerFalha THEN
+            "DB_Drives_Real".TL3_ControlWord := 16#0080;   // reset de falha do drive
+            IF ("DB_Drives_Real".TL3_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL3_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL3_Erro := 0; "DB_Drives_Real".TL3_Estado := 0; END_IF;   // só limpa depois do reconhecimento
+         ELSE
+            "DB_Drives_Real".TL3_ControlWord := 16#0000;
+         END_IF;
+   ELSE
+      "DB_Drives_Real".TL3_Estado := 0;
+   END_CASE;
+
+   "DB_Drives_Real".TL3_IniciarAnt := "DB_Drives_Real".TL3_Iniciar;
+   // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação
+   IF "DB_Drives_Real".TL3_Estado = 40 THEN
+      "DB_Drives_Real".TL3_VelocidadePps := LREAL_TO_DINT(INT_TO_LREAL("DB_Drives_Real".TL3_VelocidadeRpm) * DINT_TO_LREAL("DB_Drives_Real".TL3_PulsosPorVolta) / 60.0);
+   ELSE
+      "DB_Drives_Real".TL3_VelocidadePps := 0;
+   END_IF;
+
+   // Saída para o drive (16 B, ordem CANopen)
+   %QB33 := WORD_TO_BYTE("DB_Drives_Real".TL3_ControlWord);
+   %QB34 := WORD_TO_BYTE(SHR(IN := "DB_Drives_Real".TL3_ControlWord, N := 8));
+   %QB35 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL3_VelocidadePps), N := 0));
+   %QB36 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL3_VelocidadePps), N := 8));
+   %QB37 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL3_VelocidadePps), N := 16));
+   %QB38 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL3_VelocidadePps), N := 24));
+   %QB39 := 16#03;   // ModesOfOperation = 3 (Profile Velocity)
+   %QB40 := 16#03;   // Reserved = cópia do modo (como no PLC do AMR)
+   %QB41 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL3_AceleracaoPps), N := 0));
+   %QB42 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL3_AceleracaoPps), N := 8));
+   %QB43 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL3_AceleracaoPps), N := 16));
+   %QB44 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL3_AceleracaoPps), N := 24));
+   %QB45 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL3_DesaceleracaoPps), N := 0));
+   %QB46 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL3_DesaceleracaoPps), N := 8));
+   %QB47 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL3_DesaceleracaoPps), N := 16));
+   %QB48 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL3_DesaceleracaoPps), N := 24));
+
+   // ===== TL4 (M4, Node ID 5): saída %QB49..%QB64, entrada %IB37..%IB48 =====
+   "DB_Drives_Real".TL4_StatusWord := SHL(IN := BYTE_TO_WORD(%IB38), N := 8) OR BYTE_TO_WORD(%IB37);
+   "DB_Drives_Real".TL4_VelocidadeRealPps := DWORD_TO_DINT(SHL(IN := BYTE_TO_DWORD(%IB42), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB41), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB40), N := 8) OR BYTE_TO_DWORD(%IB39));
+   "DB_Drives_Real".TL4_CodigoErro := SHL(IN := BYTE_TO_WORD(%IB44), N := 8) OR BYTE_TO_WORD(%IB43);
+
+   IF "DB_Drives_Real".TL4_Estado <> "DB_Drives_Real".TL4_EstadoAnt THEN
+      "DB_Drives_Real".TL4_EstadoAnt := "DB_Drives_Real".TL4_Estado;
+      "DB_Drives_Real".TL4_Tempo(IN := FALSE, PT := T#3s);
+   ELSE
+      "DB_Drives_Real".TL4_Tempo(IN := ("DB_Drives_Real".TL4_Estado = 10) OR ("DB_Drives_Real".TL4_Estado = 20) OR ("DB_Drives_Real".TL4_Estado = 30), PT := T#3s);
+   END_IF;
+
+   IF ("DB_Drives_Real".TL4_Estado >= 10) AND ("DB_Drives_Real".TL4_Estado < 90) THEN
+      IF "DB_Drives_Real".TL4_StatusWord = 16#0000 THEN
+         "DB_Drives_Real".TL4_Erro := 3; "DB_Drives_Real".TL4_Estado := 90;           // sem resposta
+      ELSIF ("DB_Drives_Real".TL4_StatusWord AND 16#004F) = 16#0008 THEN
+         "DB_Drives_Real".TL4_Erro := 2; "DB_Drives_Real".TL4_Estado := 90;           // drive em falha
+      ELSIF "DB_Drives_Real".TL4_Tempo.Q THEN
+         "DB_Drives_Real".TL4_Erro := 1; "DB_Drives_Real".TL4_Estado := 90;           // tempo esgotado
+      END_IF;
+   END_IF;
+
+   CASE "DB_Drives_Real".TL4_Estado OF
+      0:
+         "DB_Drives_Real".TL4_ControlWord := 16#0000;
+         IF "DB_Drives_Real".TL4_Iniciar AND (NOT "DB_Drives_Real".TL4_IniciarAnt) AND (NOT "DB_Drives_Real".TL4_Parar) AND ("DB_Drives_Real".TL4_Erro = 0) THEN "DB_Drives_Real".TL4_Estado := 10; END_IF;   // só parte em nova borda de Iniciar
+      10:
+         "DB_Drives_Real".TL4_ControlWord := 16#0006;
+         IF ("DB_Drives_Real".TL4_StatusWord AND 16#006F) = 16#0021 THEN "DB_Drives_Real".TL4_Estado := 20; END_IF;
+      20:
+         "DB_Drives_Real".TL4_ControlWord := 16#0007;
+         IF ("DB_Drives_Real".TL4_StatusWord AND 16#006F) = 16#0023 THEN "DB_Drives_Real".TL4_Estado := 30; END_IF;
+      30:
+         "DB_Drives_Real".TL4_ControlWord := 16#000F;
+         IF ("DB_Drives_Real".TL4_StatusWord AND 16#006F) = 16#0027 THEN "DB_Drives_Real".TL4_Estado := 40; END_IF;
+      40:
+         "DB_Drives_Real".TL4_ControlWord := 16#000F;
+         IF "DB_Drives_Real".TL4_Parar THEN
+            "DB_Drives_Real".TL4_Estado := 0;
+         ELSIF ("DB_Drives_Real".TL4_StatusWord AND 16#006F) <> 16#0027 THEN
+            "DB_Drives_Real".TL4_Erro := 4; "DB_Drives_Real".TL4_Estado := 90;   // drive saiu de operação habilitada: falha, comando e velocidade a zero; NÃO religa sozinho
+         END_IF;
+      90:
+         IF "DB_Drives_Real".TL4_ReconhecerFalha THEN
+            "DB_Drives_Real".TL4_ControlWord := 16#0080;   // reset de falha do drive
+            IF ("DB_Drives_Real".TL4_StatusWord <> 16#0000) AND (("DB_Drives_Real".TL4_StatusWord AND 16#004F) <> 16#0008) THEN "DB_Drives_Real".TL4_Erro := 0; "DB_Drives_Real".TL4_Estado := 0; END_IF;   // só limpa depois do reconhecimento
+         ELSE
+            "DB_Drives_Real".TL4_ControlWord := 16#0000;
+         END_IF;
+   ELSE
+      "DB_Drives_Real".TL4_Estado := 0;
+   END_CASE;
+
+   "DB_Drives_Real".TL4_IniciarAnt := "DB_Drives_Real".TL4_Iniciar;
+   // Velocidade: rpm -> pulsos/s (rpm x PulsosPorVolta / 60), só em operação
+   IF "DB_Drives_Real".TL4_Estado = 40 THEN
+      "DB_Drives_Real".TL4_VelocidadePps := LREAL_TO_DINT(INT_TO_LREAL("DB_Drives_Real".TL4_VelocidadeRpm) * DINT_TO_LREAL("DB_Drives_Real".TL4_PulsosPorVolta) / 60.0);
+   ELSE
+      "DB_Drives_Real".TL4_VelocidadePps := 0;
+   END_IF;
+
+   // Saída para o drive (16 B, ordem CANopen)
+   %QB49 := WORD_TO_BYTE("DB_Drives_Real".TL4_ControlWord);
+   %QB50 := WORD_TO_BYTE(SHR(IN := "DB_Drives_Real".TL4_ControlWord, N := 8));
+   %QB51 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL4_VelocidadePps), N := 0));
+   %QB52 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL4_VelocidadePps), N := 8));
+   %QB53 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL4_VelocidadePps), N := 16));
+   %QB54 := DWORD_TO_BYTE(SHR(IN := DINT_TO_DWORD("DB_Drives_Real".TL4_VelocidadePps), N := 24));
+   %QB55 := 16#03;   // ModesOfOperation = 3 (Profile Velocity)
+   %QB56 := 16#03;   // Reserved = cópia do modo (como no PLC do AMR)
+   %QB57 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL4_AceleracaoPps), N := 0));
+   %QB58 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL4_AceleracaoPps), N := 8));
+   %QB59 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL4_AceleracaoPps), N := 16));
+   %QB60 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL4_AceleracaoPps), N := 24));
+   %QB61 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL4_DesaceleracaoPps), N := 0));
+   %QB62 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL4_DesaceleracaoPps), N := 8));
+   %QB63 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL4_DesaceleracaoPps), N := 16));
+   %QB64 := DWORD_TO_BYTE(SHR(IN := UDINT_TO_DWORD("DB_Drives_Real".TL4_DesaceleracaoPps), N := 24));
+END_FUNCTION

@@ -6,9 +6,10 @@ ESA (Engineering Simulator for AMRs): simulador 3D e plataforma de ensino de AMR
 ## Regras de engenharia (do documento mestre)
 - Nenhum componente, parâmetro, frequência, tolerância ou endereço é atribuído ao AMR de referência sem evidência nos arquivos reais (projeto TIA, elétrica, 3D, BOM).
 - Separar sempre: informação confirmada, hipótese e decisão de projeto. Citar a origem.
+- **Padrão obrigatório (decisão do usuário, 26/12/2026):** a programação do projeto TIA original do AMR é a referência do ESA. Reaproveitar os blocos dele (inclusive LSimoveC) no projeto de teste, no PC do usuário. Blocos Siemens e do integrador **não** vão para o GitHub. Erro na lógica original: mostrar ao usuário antes de mudar. Nunca alterar o projeto AMR original.
 - O componente é uma entidade única (ID) ligada a 3D, circuito, I/O, tag, bloco PLC, comportamento simulado, alarme e exercício.
 - O ESA é didático: não certifica PL/SIL, não valida funções de segurança. Identificar visualmente dado real, simulado e não validado.
-- Unity/C#, OPC UA e SQLite são tecnologias candidatas, ainda não decididas.
+- **Motor 3D: Godot (decisão do usuário, 26/12/2026).** Linguagem dentro do Godot, OPC UA e SQLite ainda não decididos.
 - PGV: fabricante e modelo ainda a confirmar; não presumir.
 
 ## Fase atual
