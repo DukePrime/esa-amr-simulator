@@ -64,3 +64,24 @@ FB - SFT - Lift, FB - SFT - Spindle, SFT - Lift (segurança; o ESA não valida s
 **Como repetir:** `bridge/teste/traza.ps1` (reset + GoTo 100 com amostragem), `amostra.ps1 -Cmd goto -Alvo 87.5 -Seg 9`, `reset_alarmes.ps1`. No TIA (Elevacao_Teste) monitore `Request.Enable.Status.REQ`, `FL.Notify.Started.IsTrue`, `Status.PositionControl.Enabled`, `FL.Request.Values.RPM`, `FL.Inputs.HomeSensor`.
 
 **Ainda não validado:** movimento disparado pelo Modify no TIA pelo usuário; sentido/sinal, mm por volta (7/24) e ordem dos bytes continuam hipóteses. Os alarmes iniciais travados (FL=6, demais=4) vêm do estado antigo do PLC e são limpos pelo reset.
+
+## Comando pelo TIA (Elevacao_Teste) — sequência testada (28/12/2026, Em revisão)
+
+Testado no `AMR_Test` (RUN), com Modify na tabela `Elevacao_Teste` do `Teste_CM_CAN` (sem tags/blocos novos). O Godot do usuário estava ligado à ponte; a posição foi confirmada pelo PLC (`"Lift".Status.PositionControl.CurrentPosition`), não houve captura da tela do Godot.
+
+Linhas a adicionar (nomes aceitos pelo TIA):
+
+| Linha | Nome | Valor de Modify |
+|---|---|---|
+| Reset geral | `"Generals".Request.Reset.Status.REQ` | TRUE, depois FALSE |
+| Alvo (mm) | `"FB - Lift_DB".instLift.HMI.GoTo.Data.TargetPosition` | ex.: 40.0 ou 160.0 |
+| Disparo | `"FB - Lift_DB".instLift.HMI.GoTo.Position.On` | TRUE |
+
+Sequência:
+1. Marque só essas 3 linhas (desmarque as de `"Lift".Request.*`, que não comandam: o `Setpoint` é reescrito pelo FB).
+2. Reset: valor TRUE, selecione a linha, botão direito → Modify → **Modify selection now** (Shift+F5); espere ~2,5 s; valor FALSE e Shift+F5 de novo.
+3. Alvo e disparo: digite o alvo e TRUE e use **Modify now** (Shift+F9).
+4. Resultado medido: 150,1 → 40 mm (parou em 39,9) e 40 → 160 mm (parou em 160,15), sem alarme; `FL.Request.Values.RPM` ≈ ±1260–1370 rpm durante o movimento.
+5. Ao terminar, desmarque as 3 linhas para não reaplicar o Modify.
+
+Observações: sem o Reset de alarmes as primeiras tentativas não moveram (causa não lida: membros do DB `Lift` são opacos); `Request.GoTo."!On"` e `Request.Data.Setpoint` da tabela não funcionam como comando (o FB reescreve o Setpoint a partir do MC). O comando original do MC é `Global.interface.mc.fromMc.basic.targetElevation` (modo AutoStart).
