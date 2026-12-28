@@ -37,3 +37,11 @@ FB - SFT - Lift, FB - SFT - Spindle, SFT - Lift (segurança; o ESA não valida s
 3. Inicie a ponte (`bridge\EXECUTAR-parte3.bat`) e o Godot; na aba CAN 2 ligue "Ligar ao PLC de teste".
 4. Na tabela de monitoramento do Teste (`Elevacao_Teste`, vazia: adicione as linhas no TIA), modifique os bits `"Lift".Request.Enable."!On"`, depois `Request.Home."!On"` ou `Request.GoTo."!On"` com `Request.Data.Setpoint` entre 7 e 168 (os nomes exatos estão no DB Lift).
 5. Observe: os 4 cantos sobem/descem no 3D, `"Lift".Status.PositionControl.CurrentPosition` acompanha, e o home acende no topo.
+
+## Resultado do teste ao vivo (28/12/2026, Em revisão)
+
+- Ponte com `/elevacao` e Godot (`godot --path . -- --auto-elev --saida=<arquivo.jsonl>` liga a aba CAN 2 ao PLC e grava o estado a cada 0,25 s).
+- Godot → TIA confirmado: com a mesa em 80,5 mm no Godot, `HMI.ToHmi.CurrentPosition` do FB - Lift = 87,5 mm (7 mm de mínimo + 80,5), ou seja, o encoder chegou e a escala bate.
+- TIA → Godot confirmado no nível do drive: após comando GoTo pela interface HMI do FB (`bridge/teste/lift_hmi.ps1 -Acao goto -Alvo 100`), as saídas dos 4 drives passam por 0x0080 → 0x0006 → 0x0007 → 0x000F e o Godot decodifica o mesmo.
+- Ainda sem movimento: velocidade 0 e o drive volta a 0x0000 após ~2 s. Falta o `"Lift".Request.Enable."!On"` (o DB `Lift` é otimizado e o PLCSIM Advanced não expõe esses membros; só o Modify da tabela no TIA escreve). Home e GoTo completos ficam para o próximo teste, com o usuário aplicando o Modify.
+- Nada na lógica original foi alterado; requisições zeradas ao final.

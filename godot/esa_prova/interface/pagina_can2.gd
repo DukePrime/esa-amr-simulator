@@ -317,6 +317,7 @@ var t_envio := 0.0
 var lbl_ponte: Label
 
 func _ready() -> void:
+	call_deferred("_auto_elev")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var fundo := ColorRect.new()
 	fundo.color = Tema.BG
@@ -515,6 +516,41 @@ func _ponte_ui() -> Control:
 	b.add_child(lbl_ponte)
 	b.add_child(_nota("Modo PLC: a lógica é a do TIA original (FB - Lift copiado do AMR). O ESA só faz o papel dos drives, encoders e sensores. Ordem dos bytes (S7), bytes digitais %IB3064..3067 e polaridade do home são HIPÓTESE; a confirmar no PLCSIM."))
 	return b
+
+# Teste automatico: godot --path . -- --auto-elev --saida=<arquivo.jsonl>  (liga ao PLC de teste e grava o estado a cada 0,25 s)
+var _auto_arq: FileAccess
+var _auto_t := 0.0
+func _auto_elev() -> void:
+	var saida := ""
+	var auto := false
+	for a in OS.get_cmdline_user_args():
+		if a == "--auto-elev":
+			auto = true
+		elif a.begins_with("--saida="):
+			saida = a.substr(8)
+	if not auto:
+		return
+	var n: Node = self
+	while n != null and not n.has_method("mostrar_aba"):
+		n = n.get_parent()
+	if n != null:
+		n.call("mostrar_aba", "can2")
+	else:
+		visible = true
+	_ligar_ponte(true)
+	if saida != "":
+		_auto_arq = FileAccess.open(saida, FileAccess.WRITE)
+	var t := Timer.new()
+	t.wait_time = 0.25
+	t.timeout.connect(_auto_log)
+	add_child(t)
+	t.start()
+
+func _auto_log() -> void:
+	if _auto_arq == null:
+		return
+	_auto_arq.store_line(JSON.stringify({"t": Time.get_ticks_msec(), "alt": sim.altura, "cw": sim.plc_cw, "pps": sim.plc_pps, "rx": sim.plc_recebido, "lbl": lbl_ponte.text if lbl_ponte != null else ""}))
+	_auto_arq.flush()
 
 func _ligar_ponte(ligar: bool) -> void:
 	ponte_ligada = ligar
