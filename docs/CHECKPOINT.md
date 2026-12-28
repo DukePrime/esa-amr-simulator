@@ -1,10 +1,16 @@
-# Checkpoint atual: 27/12/2026 21:20 (Brasília)
+# Checkpoint atual: 28/12/2026 00:20 (Brasília)
 
-Detalhes em [checkpoints/2026-12-27-2120.md](checkpoints/2026-12-27-2120.md).
+Detalhes em [checkpoints/2026-12-28.md](checkpoints/2026-12-28.md).
 
-- Elevação com os blocos originais pronta no `Teste_CM_CAN` (compila); falta recriar a instância `AMR_Test` como Software/Open controller, baixar o `PLC_2` e testar.
+- Branch `claude/project-thread-0ej6t5` (sem merge, sem PR): elevação com a lógica original do AMR. Último commit de código: `a0a7b36`.
+- `Teste_CM_CAN`: blocos da elevação copiados do AMR (FB - Lift e dependências) e módulo `-KF001.71` no `-KF002` (colado pelo usuário). PLC_2 compila com 0 erros; hardware com 0 erros. Projeto salvo. Nada baixado por mim.
+- Ponte (`bridge/plcsim-ponte-parte3.ps1`): rota nova `/elevacao`. Godot, aba CAN 2: opção "Ligar ao PLC de teste". 71/71 testes.
+- **Bloqueio:** o download do usuário falhou (print de 28/12): o destino era um PLCSIM genérico `SIM-01500-APLC` R41.24, e a instância `AMR_Test` não aparecia mais registrada no PLCSIM Advanced.
+- **Para retomar:** (1) recriar/ligar `AMR_Test` como Software/Open controller (como em 25/12), em RUN; (2) baixar `Software PLC_2` com hardware e software (ação do usuário); (3) rodar `EXECUTAR-parte3.bat`; (4) ligar a aba CAN 2 ao PLC; (5) adicionar linhas na tabela `Elevacao_Teste` e testar. Detalhes em `docs/instrucoes/22-…`.
 
 ---
+
+# Checkpoints anteriores
 
 # Checkpoints anteriores
 
