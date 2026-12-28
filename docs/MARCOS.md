@@ -49,3 +49,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **27/12/2026 (Godot, aba Elevação):** 4 cantos (TL5 a TL8, MA3 a MA6) com disjuntor, STO, drive, freio e sensores, exercício com 16 defeitos. Em revisão; lacunas em `docs/10-matriz-elevacao.md`.
 
 **27/12/2026 (elevação com a lógica original):** FB - Lift e dependências copiados do AMR para o Teste_CM_CAN (compila; sem download) e aba CAN 2 ligável ao PLC pela ponte, nos dois sentidos. Regra permanente do usuário registrada em CLAUDE.md. Em revisão; pendentes o módulo CM CAN da elevação no Teste e o teste no PLCSIM (`docs/instrucoes/22-elevacao-blocos-originais-e-ligacao-plc.md`).
+
+**27/12/2026 (elevação nos dois sentidos):** a mesa sobe e desce no PLCSIM `AMR_Test` pelo FB - Lift original, comandada pelo TIA, depois de corrigir a polaridade do home no ESA. Em revisão até o usuário confirmar no Godot.
