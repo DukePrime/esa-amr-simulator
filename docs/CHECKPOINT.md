@@ -1,11 +1,8 @@
-# Checkpoint atual: 27/12/2026 02:15 (Brasília)
+# Checkpoint atual: 27/12/2026 21:20 (Brasília)
 
-Detalhes em [checkpoints/2026-12-27.md](checkpoints/2026-12-27.md).
+Detalhes em [checkpoints/2026-12-27-2120.md](checkpoints/2026-12-27-2120.md).
 
-- Na `main`: vista 3D aprovada e ficha da peça (PR 11 e PR 12). No branch `claude/project-thread-0ej6t5`, sem merge: abas Energia, Segurança e Elevação, miniaturas e bateria virtual.
-- `Teste_CM_CAN` (PLC_2) compila com 0 erros; nada baixado.
-- **Para retomar:** responder "pode ligar a bateria" (editar o `Main` do teste e a bateria virtual escrever no PLC de teste). A coordenação havia mandado seguir, mas o trabalho parou antes por causa deste checkpoint.
-- Abas Navegação, IHM e Automação/comunicação: pausadas até a estratégia ser aprovada.
+- Elevação com os blocos originais pronta no `Teste_CM_CAN` (compila); falta recriar a instância `AMR_Test` como Software/Open controller, baixar o `PLC_2` e testar.
 
 ---
 
