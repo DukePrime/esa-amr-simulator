@@ -45,3 +45,22 @@ FB - SFT - Lift, FB - SFT - Spindle, SFT - Lift (segurança; o ESA não valida s
 - TIA → Godot confirmado no nível do drive: após comando GoTo pela interface HMI do FB (`bridge/teste/lift_hmi.ps1 -Acao goto -Alvo 100`), as saídas dos 4 drives passam por 0x0080 → 0x0006 → 0x0007 → 0x000F e o Godot decodifica o mesmo.
 - Ainda sem movimento: velocidade 0 e o drive volta a 0x0000 após ~2 s. Falta o `"Lift".Request.Enable."!On"` (o DB `Lift` é otimizado e o PLCSIM Advanced não expõe esses membros; só o Modify da tabela no TIA escreve). Home e GoTo completos ficam para o próximo teste, com o usuário aplicando o Modify.
 - Nada na lógica original foi alterado; requisições zeradas ao final.
+
+## Resultado final do teste (28/12/2026, Em revisão): a elevação se move
+
+**Causa do "não vi nada acontecer"** (CONFIRMADO no código original exportado, `sys - Spindle` net 14): `RPM > 0` ∧ **NÃO** `Inputs.HomeSensor` ∧ **NÃO** `HomingMode` → `RPM := 0` e `AllWayUp := TRUE`. O sensor de home é um contato **normalmente fechado**: o bit fica 1 com a mesa livre e cai para 0 no limite superior. O ESA enviava o inverso (HIPÓTESE antiga `home_ativo_alto := true`); sem o bit, o controle de posição rodava (`ControlSpeed` ≈ 2,5), mas `Request.Values.RPM` ficava em 0, a posição não mudava e o alarme de erro de posição travava o habilitador.
+
+**Correção (lado ESA, sem tocar na lógica original):** `nucleo/elevacao_sim.gd` → `home_ativo_alto := false`. O bit %IB3065.4..7 passa a ser 1 enquanto a mesa não está no topo.
+
+**Evidências (PLCSIM `AMR_Test` em RUN, bridge + Godot `--auto-elev`):**
+
+| Passo | Resultado |
+|---|---|
+| Reset de alarmes (`Generals.Request.Reset`) | alarmes dos 4 fusos = 0 |
+| GoTo 100 mm (interface HMI do FB - Lift) | CW 0x0080 → 0x0006 → 0x0007 → 0x000F; velocidade alvo ≠ 0; posição 87,5 → 100,3 mm em ~4 s; sem alarme |
+| Godot | alturas 80,5 → 93,1 mm (4 cantos iguais) |
+| GoTo 87,5 mm | Godot volta a 80,4 mm |
+
+**Como repetir:** `bridge/teste/traza.ps1` (reset + GoTo 100 com amostragem), `amostra.ps1 -Cmd goto -Alvo 87.5 -Seg 9`, `reset_alarmes.ps1`. No TIA (Elevacao_Teste) monitore `Request.Enable.Status.REQ`, `FL.Notify.Started.IsTrue`, `Status.PositionControl.Enabled`, `FL.Request.Values.RPM`, `FL.Inputs.HomeSensor`.
+
+**Ainda não validado:** movimento disparado pelo Modify no TIA pelo usuário; sentido/sinal, mm por volta (7/24) e ordem dos bytes continuam hipóteses. Os alarmes iniciais travados (FL=6, demais=4) vêm do estado antigo do PLC e são limpos pelo reset.

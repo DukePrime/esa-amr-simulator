@@ -46,7 +46,7 @@ var referenciado := false
 var corrente: Array = [0.0, 0.0, 0.0, 0.0]   # A, SIMULADA e ESTIMADA (a corrente real nao e simulada pelo ESA)
 var aviso := ""
 var modo_plc := false           # true: segue o PLC (ponte); os comandos locais sao ignorados
-var home_ativo_alto := true     # HIPOTESE de polaridade do home; a confirmar no PLCSIM
+var home_ativo_alto := false    # CONFIRMADO no codigo original (sys - Spindle net 14: contato NF em HomeSensor zera RPM>0 fora do homing): bit TRUE = livre, FALSE = no limite superior (NC)
 var plc_cw: Array = [0, 0, 0, 0]
 var plc_pps: Array = [0, 0, 0, 0]
 var plc_modo: Array = [3, 3, 3, 3]
