@@ -1,6 +1,6 @@
 # ESA Academy · Regras de criação dos insumos
 
-**Versão 0.1 · 30/12/2026 · Status: Em revisão**
+**Versão 0.2 · 30/12/2026 · Status: Em revisão**
 
 ## 1. Fontes de dados, em ordem de confiança
 | Fonte | Onde está | Serve para | Cuidado |
@@ -52,3 +52,14 @@
 - Toda etapa nova gera uma linha na cronologia.
 - O código do aluno fica separado e marcado como do aluno.
 - A Academy não certifica PL/SIL nem valida segurança.
+
+## 6. Recursos que podem ser acionados na criação (autorizado pelo usuário em 30/12/2026, quando necessário)
+| Recurso | Uso | Limite |
+|---|---|---|
+| FreeCAD | Modelar e converter peças 3D | Trabalhar em cópia |
+| CADCraft | Desenho 2D, DXF e PDF | |
+| SolidCraft | Modelar, recriar e adaptar os objetos 3D | Peça didática marcada como tal |
+| Siemens (TIA Portal, PLCSIM, documentação) | Programar, testar e consultar | Original só leitura; download de CPU F é do usuário |
+| AutoTIA | Ler blocos (decodificador de LAD para SCL) e apoiar o TIA | Ativar quando for preciso; leitor online só em leitura |
+| REA | Análise quando não houver outro caminho | Não usar para contornar proteção de blocos Siemens ou do integrador; conferir a licença antes |
+

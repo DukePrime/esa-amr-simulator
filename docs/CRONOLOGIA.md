@@ -209,3 +209,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 30/12/2026 | Usuário respondeu o plano do ESA Academy (nome, público com estagiários e trainees, SCL e LAD, reaproveitar o ESA, licenças); plano na versão 0.2; lição piloto em aberto | Mensagem do usuário; `docs/academy/Plano_ESA_Academy.md` | Em revisão |
 | 30/12/2026 | Lição piloto do ESA Academy definida pelo usuário: tração e direção; plano na versão 0.3 | Mensagem do usuário; `docs/academy/Plano_ESA_Academy.md` | Em revisão |
 | 30/12/2026 | Regras de criação dos insumos do ESA Academy (fontes, classificação, como criar e validar) | `docs/academy/Regras_ESA_Academy.md` | Em revisão |
+| 30/12/2026 | Usuário autorizou acionar FreeCAD, CADCraft, SolidCraft, Siemens, AutoTIA e REA na criação, quando necessário; regras na versão 0.2 | Mensagem do usuário; `docs/academy/Regras_ESA_Academy.md` | Em revisão |
