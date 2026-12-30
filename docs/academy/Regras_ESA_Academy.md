@@ -39,6 +39,8 @@
 ## 4. Modelo de pasta de uma lição
 ```
 02_Licoes\LNN_Nome
+├── tutorial.html       o que o aluno abre: passos, prints, vídeos e exercícios
+├── midia\              prints e vídeos usados no tutorial
 ├── roteiro.md          objetivo, níveis, passos
 ├── fontes.md           cada dado com fonte e classificação
 ├── especificacao.md    exercício do nível 3
@@ -63,13 +65,15 @@
 | AutoTIA | Ler blocos (decodificador de LAD para SCL) e apoiar o TIA | Ativar quando for preciso; leitor online só em leitura |
 | REA | Análise quando não houver outro caminho | Não usar para contornar proteção de blocos Siemens ou do integrador; conferir a licença antes |
 
+## 7. Tutorial de uso (regra do usuário, 30/12/2026)
+Cada lição e o uso geral da Academy têm um tutorial **em HTML** (no lugar de PDF), didático e com os recursos da página.
 
-## 7. Tutorial de uso ideal (regra incluída em 30/12/2026)
-Cada lição e cada ferramenta da Academy tem um **tutorial didático em HTML**, não em PDF, para aproveitar melhor os recursos.
-- **Formato:** uma página HTML autocontida por tutorial (abre no navegador, sem servidor), com passos numerados, índice, blocos de código com botão de copiar, avisos "Confirmado / Hipótese / Decisão de projeto" e etiqueta visual de dado real, simulado ou não validado.
-- **Recursos:** prints das telas, vídeos curtos por passo (um assunto por vídeo), animações, diagramas (SVG) e, quando útil, elementos interativos (caixas de verificação, "o que acontece se...", quiz curto). Todo recurso visual tem legenda e texto alternativo.
-- **Estrutura de cada tutorial:** objetivo, pré-requisitos, passo a passo, resultado esperado, erros comuns e como diagnosticar, exercício, critérios de aceite, fontes.
-- **Ideal de uso:** o aluno segue sozinho, no ritmo dele, do ambiente pronto até o resultado verificado no simulador.
-- **Onde ficam os arquivos:** tutoriais em `ESA Academy\02_Licoes\<lição>\tutorial\`; prints e vídeos em `05_Evidencias` e referenciados pelo HTML. **Prints e vídeos do TIA ou de material Siemens/integrador não vão para o GitHub**; no repositório entra só o HTML com os recursos próprios (SVG, capturas do simulador sem material protegido). O tutorial completo, com mídia, é distribuído fora do git.
-- **Qualidade:** testar o tutorial com uma pessoa da equipe; vídeos sem dados pessoais; arquivos de mídia com tamanho razoável; o HTML funciona offline.
-- **Status:** "Em revisão" até o Nagabe aprovar.
+- **Um passo por tela ou bloco:** o que fazer, onde clicar, o que deve aparecer e o que fazer se não aparecer.
+- **Prints** com marcação do ponto a clicar, do TIA, do PLCSIM e do simulador.
+- **Vídeos curtos**, um por tarefa, com legenda em português.
+- **Recursos da página:** índice, busca, imagem ampliável, lista de verificação, dicas escondidas e perguntas ao final.
+- **Abre sem internet**, pelo arquivo no PC: `tutorial.html` com a pasta `midia\`.
+- **Testado:** uma pessoa que não participou segue o tutorial sozinha antes de ele ser dado como Validado.
+- Prints e vídeos com TIA, elétrico ou manual ficam no PC: não vão para o GitHub nem são publicados na internet.
+- Não mostrar senhas, licenças, contatos pessoais ou outros projetos abertos nas capturas.
+
