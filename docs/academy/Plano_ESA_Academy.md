@@ -1,0 +1,96 @@
+# ESA Academy · Plano para validação
+
+**Versão 0.1 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
+
+## 1. Objetivo
+O aluno aprende a **ler** o programa padrão de um AMR no TIA Portal, a **modificar** e, quando precisar, a **construir o bloco do zero** dentro do mesmo padrão, vendo o efeito no simulador.
+
+## 2. Para quem (hipótese, a confirmar)
+Técnicos e engenheiros da equipe que já conhecem o básico do TIA Portal (tags, blocos, download no PLCSIM).
+
+## 3. Relação com o ESA
+O ESA Academy é um projeto com pasta própria que **usa a base técnica do ESA**: ponte com o PLCSIM, drives virtuais, 3D do CAD, matrizes de rastreabilidade e topologia. O ESA continua sendo o simulador. A Academy cuida de lições, exercícios e correção.
+
+## 4. Três níveis em cada lição
+| Nível | O aluno faz | Aprova quando |
+|---|---|---|
+| 1. Ler | Segue o sinal no bloco original, no elétrico e no 3D | Explica o caminho e acha onde ele trava |
+| 2. Modificar | Muda uma rampa ou limite, ou corrige uma falha plantada | O comportamento pedido aparece no simulador |
+| 3. Construir | Escreve o bloco a partir da especificação | Passa nos testes de comportamento e de padrão |
+
+## 5. Guia do padrão (primeira entrega)
+Escrito a partir do projeto original, com exemplos próprios (sem copiar blocos):
+- organização das pastas e nomes;
+- um subsistema = `FB - Nome` (lógica) + `Nome` (DB de dados) + blocos `sys - Nome` (apoio);
+- `UDT` para os dados de cada dispositivo;
+- E/S separada da lógica;
+- habilitação, partida, parada, falhas e reset;
+- simulação, comentários e o que um bloco precisa ter para ser aceito.
+
+## 6. Ferramentas do aluno
+| Ferramenta | Situação |
+|---|---|
+| Guia do padrão | A criar |
+| Projeto TIA do aluno, com E/S prontas e blocos vazios | A criar (parte do `Teste_CM_CAN`, sem alterar o AMR original) |
+| Simulador com ponte PLCSIM | Existe (elevação com o bloco original; tração e direção ainda com programa de teste do ESA) |
+| Cenários de teste e injeção de falhas | A criar |
+| Conferência automática do padrão (nomes e estrutura) | A criar; viabilidade a provar |
+| Dicas em etapas e solução de referência | A criar por lição |
+
+**Lição aprendida:** o PLCSIM não lê por fora os membros de um DB otimizado. Os exercícios precisam de uma interface de teste definida (E/S e um DB de teste não otimizado) para a correção funcionar.
+
+## 7. Trilha
+| Módulo | Tema | Base que já existe |
+|---|---|---|
+| M0 | Ambiente: TIA, PLCSIM, ponte, simulador | Tutoriais do ESA |
+| M1 | Sensor: fim de curso da direção (**lição piloto**) | BG1 a BG4 mapeados |
+| M2 | Drive: partida CiA 402 e velocidade | Drives virtuais |
+| M3 | Direção: ângulo com encoder | Leitura do `sys - Steer` |
+| M4 | Roda completa e cinemática (uso do SIMOVE, sem reescrever) | Topologia e diagrama |
+| M5 | Elevação: quatro fusos | Bloco original já move a mesa no PLCSIM |
+| M6 | Energia e comunicação (bateria CAN) | Matriz de energia |
+| M7 | Segurança, **somente didática** | Matriz de segurança |
+| Depois | Navegação, IHM, Fleet Manager | Fase 2 do roadmap |
+
+## 8. Lição piloto: fim de curso da direção
+- **Ler:** onde estão os sensores, em que entrada chegam (BG1 `%I3.6`, BG2 `%I3.7`, BG3 `%I4.0`, BG4 `%I4.1`; associação sensor e borne é hipótese) e como o programa original bloqueia a rotação no fim de curso.
+- **Modificar:** corrigir uma falha plantada (sensor trocado ou invertido).
+- **Construir:** um bloco que recebe o pedido de rotação e os dois sensores, zera só o sentido bloqueado, permite voltar e gera alarme, com reset.
+- **Testes do ESA:** chegar ao fim de curso dos dois lados; tentar continuar; voltar; cabo do sensor rompido; reset com a falha presente.
+- **A confirmar antes:** contato normalmente aberto ou fechado. O sensor home da elevação é fechado e o simulador errou nisso.
+
+## 9. Pasta no PC
+```
+D:\! Selettra IA\ESA Academy
+├── 00_Plano
+├── 01_Padrao_de_programacao
+├── 02_Licoes\L01_Fim_de_curso
+├── 03_Projeto_TIA_aluno
+├── 04_Simulador        (cena da Academy no Godot, usando a base do ESA)
+└── 05_Evidencias
+```
+
+## 10. Regras
+- O projeto AMR original nunca é alterado.
+- Blocos Siemens e do integrador não vão para o GitHub.
+- O código do aluno é uma exceção à regra "toda lógica vem do TIA original": fica separado e marcado como **do aluno**.
+- Dado real, simulado e não validado aparecem identificados.
+- A Academy não certifica PL/SIL nem valida função de segurança.
+- Antes de ensinar terceiros: conferir os direitos de uso do programa e do CAD.
+
+## 11. Fases e critério de aceite
+| Fase | Entrega | Aceite |
+|---|---|---|
+| 1 | Guia do padrão | Você aprova o texto |
+| 2 | Lição piloto completa (os três níveis) | Uma pessoa da equipe faz sozinha |
+| 3 | Correção automática da lição piloto | Detecta um bloco errado de propósito |
+| 4 | M2 a M5 | Mesmo critério da piloto |
+| 5 | M6, M7 e o restante | A definir depois |
+
+## 12. Para você validar
+1. O nome é **ESA Academy** (substitui "ESA Lab")?
+2. O público do item 2 está certo?
+3. A linguagem dos exercícios: SCL, LAD ou as duas? (o programa original define o exemplo)
+4. A lição piloto é o fim de curso, ou prefere "andar para frente"?
+5. A Academy reaproveita o ESA como descrito no item 3?
+6. Cada aluno terá TIA Portal V20 e PLCSIM Advanced? Isso depende de licença.
