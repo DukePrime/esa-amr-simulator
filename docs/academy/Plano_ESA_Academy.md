@@ -1,6 +1,6 @@
 # ESA Academy · Plano para validação
 
-**Versão 0.2 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
+**Versão 0.3 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
 
 ## 1. Objetivo
 O aluno aprende a **ler** o programa padrão de um AMR no TIA Portal, a **modificar** e, quando precisar, a **construir o bloco do zero** dentro do mesmo padrão, vendo o efeito no simulador.
@@ -43,9 +43,9 @@ Escrito a partir do projeto original, com exemplos próprios (sem copiar blocos)
 | Módulo | Tema | Base que já existe |
 |---|---|---|
 | M0 | Nivelamento (tags, tipos de dados, FC, FB, DB, UDT, LAD e SCL, download no PLCSIM) e ambiente (ponte e simulador) | Tutoriais do ESA |
-| M1 | Sensor: fim de curso da direção (**lição piloto**) | BG1 a BG4 mapeados |
-| M2 | Drive: partida CiA 402 e velocidade | Drives virtuais |
-| M3 | Direção: ângulo com encoder | Leitura do `sys - Steer` |
+| M1 | Tração: partida CiA 402 e velocidade (**lição piloto, parte A**) | Drives virtuais |
+| M2 | Direção: ângulo, encoder e fim de curso (**lição piloto, parte B**) | Leitura do `sys - Steer`; BG1 a BG4 mapeados |
+| M3 | Sensores e E/S: exercícios complementares | Matriz de tração e direção |
 | M4 | Roda completa e cinemática (uso do SIMOVE, sem reescrever) | Topologia e diagrama |
 | M5 | Elevação: quatro fusos | Bloco original já move a mesa no PLCSIM |
 | M6 | Energia e comunicação (bateria CAN) | Matriz de energia |
@@ -55,19 +55,26 @@ Escrito a partir do projeto original, com exemplos próprios (sem copiar blocos)
 ## 6b. Linguagens
 SCL **e** LAD. Cada exercício parte do bloco original correspondente e usa a mesma linguagem dele. Quando o trecho original usar as duas, a lição mostra as duas.
 
-## 8. Lição piloto: fim de curso da direção
-- **Ler:** onde estão os sensores, em que entrada chegam (BG1 `%I3.6`, BG2 `%I3.7`, BG3 `%I4.0`, BG4 `%I4.1`; associação sensor e borne é hipótese) e como o programa original bloqueia a rotação no fim de curso.
-- **Modificar:** corrigir uma falha plantada (sensor trocado ou invertido).
-- **Construir:** um bloco que recebe o pedido de rotação e os dois sensores, zera só o sentido bloqueado, permite voltar e gera alarme, com reset.
-- **Testes do ESA:** chegar ao fim de curso dos dois lados; tentar continuar; voltar; cabo do sensor rompido; reset com a falha presente.
-- **A confirmar antes:** contato normalmente aberto ou fechado. O sensor home da elevação é fechado e o simulador errou nisso.
+## 8. Lição piloto: tração e direção (roda dianteira)
+Um módulo de roda completo: TL1 (tração), TL2 (direção), encoder BS1 e fins de curso BG1 e BG2. É feita em duas partes, na ordem.
+
+| | Parte A: tração (TL1) | Parte B: direção (TL2) |
+|---|---|---|
+| Ler | Caminho do comando até o drive: `sys - Wheel`, `sys - MoonsBLDV`, `sys - CIA402`, `%Q2000` e `%I2000` | `sys - Steer`, encoder `%ID2048`, fins de curso e a malha de ângulo (uso do SIMOVE) |
+| Modificar | Mudar a velocidade e a rampa; achar uma falha de habilitação | Mudar o limite de velocidade; corrigir um fim de curso trocado |
+| Construir | Bloco que parte o drive (CiA 402), envia a velocidade em RPM, para e reseta falha | Bloco que leva a roda ao ângulo pedido pelo encoder (controle proporcional) e bloqueia só o sentido do fim de curso |
+| Testes do ESA | Partida, velocidade nos dois sentidos, parada, falha do drive e reset | Ir a um ângulo, chegar ao fim de curso, voltar, cabo do sensor rompido, encoder parado |
+
+**Antes da lição (trabalho nosso):** hoje o `Teste_CM_CAN` move tração e direção com um programa de teste do ESA. É preciso trazer os blocos originais para ele, como foi feito na elevação, sem alterar o AMR original.
+
+**A confirmar:** contato dos fins de curso (aberto ou fechado) e associação sensor e borne. O sensor home da elevação é fechado e o simulador errou nisso.
 
 ## 9. Pasta no PC
 ```
 D:\! Selettra IA\ESA Academy
 ├── 00_Plano
 ├── 01_Padrao_de_programacao
-├── 02_Licoes\L01_Fim_de_curso
+├── 02_Licoes\L01_Tracao_e_direcao
 ├── 03_Projeto_TIA_aluno
 ├── 04_Simulador        (cena da Academy no Godot, usando a base do ESA)
 └── 05_Evidencias
@@ -87,7 +94,7 @@ D:\! Selettra IA\ESA Academy
 | 1 | Guia do padrão | Você aprova o texto |
 | 2 | Lição piloto completa (os três níveis) | Uma pessoa da equipe faz sozinha |
 | 3 | Correção automática da lição piloto | Detecta um bloco errado de propósito |
-| 4 | M2 a M5 | Mesmo critério da piloto |
+| 4 | M3 a M5 | Mesmo critério da piloto |
 | 5 | M6, M7 e o restante | A definir depois |
 
 ## 12. Decisões (30/12/2026)
@@ -98,4 +105,4 @@ D:\! Selettra IA\ESA Academy
 | Linguagem | SCL e LAD, com os exercícios baseados no original |
 | Reaproveitar o ESA | Sim |
 | TIA V20 e PLCSIM Advanced por aluno | Sim |
-| Lição piloto | **Em aberto.** Proposta: fim de curso da direção |
+| Lição piloto | Tração e direção |
