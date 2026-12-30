@@ -1,0 +1,15 @@
+FUNCTION "FC_Tracao_Direcao_Original" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   // ESA: chamada do bloco ORIGINAL "FB - Wheels" (tracao e direcao), igual a chamada do FB - Main do AMR.
+   // Nao altera a logica original. Argumentos conforme o original.
+   // ATENCAO: ainda NAO e chamada pelo Main (ver relatorio A3).
+BEGIN
+   "FB - Wheels_DB"(this := "Wheels",
+                    mode := "Generals".Status.Mode,
+                    system := "System".Status.SystemMode,
+                    navigation := "Navigation",
+                    SFT := "STANDARD <> SFT".Wheels,
+                    siemensPRM := "Parameters".Siemens.undercarriage,
+                    wheelsPRM := "Parameters".Wheels);
+END_FUNCTION
