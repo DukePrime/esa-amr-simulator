@@ -204,3 +204,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 28/12/2026 00:42 | Checkpoint pedido pelo usuário; horários das três linhas do teste da elevação corrigidos para Brasília | `docs/checkpoints/2026-12-28.md` | Em revisão |
 | 30/12/2026 | Desenhos da topologia (rede CAN 1, drives, motores, encoders, fins de curso, STO) e do diagrama de blocos do programa TIA para direção e tração (`docs/topologia-direcao-tracao.md`, dois SVG em `docs/img/`), só a partir de dados já registrados; hipóteses marcadas | Arquivos reais do AMR (docs/03, 06, 07); sem abrir TIA | Em revisão |
 | 30/12/2026 | Desenho da topologia e diagrama de blocos do TIA da tração e direção | `docs/instrucoes/23-topologia-e-diagrama-tracao-direcao.md` | Em revisão |
+| 30/12/2026 | Requisito do ESA Lab definido pelo usuário: além de interpretar o código padrão, o aluno deve aprender a construí-lo do zero, dentro do padrão do projeto TIA | Mensagem do usuário | Em revisão |
