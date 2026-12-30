@@ -206,3 +206,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 30/12/2026 | Desenho da topologia e diagrama de blocos do TIA da tração e direção | `docs/instrucoes/23-topologia-e-diagrama-tracao-direcao.md` | Em revisão |
 | 30/12/2026 | Requisito do ESA Lab definido pelo usuário: além de interpretar o código padrão, o aluno deve aprender a construí-lo do zero, dentro do padrão do projeto TIA | Mensagem do usuário | Em revisão |
 | 30/12/2026 | Plano do ESA Academy escrito para validação (pasta própria, três níveis, lição piloto) | `docs/academy/Plano_ESA_Academy.md` | Em revisão |
+| 30/12/2026 | Usuário respondeu o plano do ESA Academy (nome, público com estagiários e trainees, SCL e LAD, reaproveitar o ESA, licenças); plano na versão 0.2; lição piloto em aberto | Mensagem do usuário; `docs/academy/Plano_ESA_Academy.md` | Em revisão |

@@ -1,12 +1,12 @@
 # ESA Academy · Plano para validação
 
-**Versão 0.1 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
+**Versão 0.2 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
 
 ## 1. Objetivo
 O aluno aprende a **ler** o programa padrão de um AMR no TIA Portal, a **modificar** e, quando precisar, a **construir o bloco do zero** dentro do mesmo padrão, vendo o efeito no simulador.
 
-## 2. Para quem (hipótese, a confirmar)
-Técnicos e engenheiros da equipe que já conhecem o básico do TIA Portal (tags, blocos, download no PLCSIM).
+## 2. Para quem (confirmado)
+Técnicos e engenheiros da equipe, **estagiários e trainees**. Técnicos e engenheiros já conhecem o básico do TIA Portal (tags, blocos, download no PLCSIM). Estagiários e trainees podem não conhecer, então começam por um nivelamento (M0). Quem já conhece pula o M0 depois de um teste curto (proposta).
 
 ## 3. Relação com o ESA
 O ESA Academy é um projeto com pasta própria que **usa a base técnica do ESA**: ponte com o PLCSIM, drives virtuais, 3D do CAD, matrizes de rastreabilidade e topologia. O ESA continua sendo o simulador. A Academy cuida de lições, exercícios e correção.
@@ -42,7 +42,7 @@ Escrito a partir do projeto original, com exemplos próprios (sem copiar blocos)
 ## 7. Trilha
 | Módulo | Tema | Base que já existe |
 |---|---|---|
-| M0 | Ambiente: TIA, PLCSIM, ponte, simulador | Tutoriais do ESA |
+| M0 | Nivelamento (tags, tipos de dados, FC, FB, DB, UDT, LAD e SCL, download no PLCSIM) e ambiente (ponte e simulador) | Tutoriais do ESA |
 | M1 | Sensor: fim de curso da direção (**lição piloto**) | BG1 a BG4 mapeados |
 | M2 | Drive: partida CiA 402 e velocidade | Drives virtuais |
 | M3 | Direção: ângulo com encoder | Leitura do `sys - Steer` |
@@ -51,6 +51,9 @@ Escrito a partir do projeto original, com exemplos próprios (sem copiar blocos)
 | M6 | Energia e comunicação (bateria CAN) | Matriz de energia |
 | M7 | Segurança, **somente didática** | Matriz de segurança |
 | Depois | Navegação, IHM, Fleet Manager | Fase 2 do roadmap |
+
+## 6b. Linguagens
+SCL **e** LAD. Cada exercício parte do bloco original correspondente e usa a mesma linguagem dele. Quando o trecho original usar as duas, a lição mostra as duas.
 
 ## 8. Lição piloto: fim de curso da direção
 - **Ler:** onde estão os sensores, em que entrada chegam (BG1 `%I3.6`, BG2 `%I3.7`, BG3 `%I4.0`, BG4 `%I4.1`; associação sensor e borne é hipótese) e como o programa original bloqueia a rotação no fim de curso.
@@ -87,10 +90,12 @@ D:\! Selettra IA\ESA Academy
 | 4 | M2 a M5 | Mesmo critério da piloto |
 | 5 | M6, M7 e o restante | A definir depois |
 
-## 12. Para você validar
-1. O nome é **ESA Academy** (substitui "ESA Lab")?
-2. O público do item 2 está certo?
-3. A linguagem dos exercícios: SCL, LAD ou as duas? (o programa original define o exemplo)
-4. A lição piloto é o fim de curso, ou prefere "andar para frente"?
-5. A Academy reaproveita o ESA como descrito no item 3?
-6. Cada aluno terá TIA Portal V20 e PLCSIM Advanced? Isso depende de licença.
+## 12. Decisões (30/12/2026)
+| Pergunta | Resposta |
+|---|---|
+| Nome | ESA Academy (substitui "ESA Lab") |
+| Público | Técnicos, engenheiros, estagiários e trainees |
+| Linguagem | SCL e LAD, com os exercícios baseados no original |
+| Reaproveitar o ESA | Sim |
+| TIA V20 e PLCSIM Advanced por aluno | Sim |
+| Lição piloto | **Em aberto.** Proposta: fim de curso da direção |
