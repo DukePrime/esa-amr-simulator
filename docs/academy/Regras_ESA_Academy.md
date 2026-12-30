@@ -1,6 +1,6 @@
 # ESA Academy · Regras de criação dos insumos
 
-**Versão 0.3 · 30/12/2026 · Status: Em revisão**
+**Versão 0.4 · 30/12/2026 · Status: Em revisão**
 
 ## 1. Fontes de dados, em ordem de confiança
 | Fonte | Onde está | Serve para | Cuidado |
@@ -76,4 +76,30 @@ Cada lição e o uso geral da Academy têm um tutorial **em HTML** (no lugar de 
 - **Testado:** uma pessoa que não participou segue o tutorial sozinha antes de ele ser dado como Validado.
 - Prints e vídeos com TIA, elétrico ou manual ficam no PC: não vão para o GitHub nem são publicados na internet.
 - Não mostrar senhas, licenças, contatos pessoais ou outros projetos abertos nas capturas.
+
+## 8. GitHub (versionamento)
+- Repositório: o mesmo do ESA (`DukePrime/esa-amr-simulator`), com a Academy em `docs/academy/` (proposta; um repositório próprio é possível depois).
+- A versão que vale dos textos é a do GitHub. A pasta `ESA Academy` no PC é a cópia de trabalho e guarda o que não pode ser publicado (`midia`, prints, vídeos, projeto TIA).
+- Trabalho em branch separado. Entrar na `main` (pull request e merge) só com o pedido do usuário.
+- Commit pequeno, com mensagem que diga o que mudou, e a linha da cronologia no mesmo commit.
+- Se alguém editar um arquivo no PC, a edição é levada ao GitHub antes de uma nova cópia por cima.
+- Não vão para o GitHub: itens da seção 5, senhas e licenças.
+
+## 9. Checkpoint (para continuar depois)
+- **Quando:** quando o usuário pedir, antes de uma pausa e ao fechar um marco.
+- **Onde:** `docs/checkpoints/AAAA-MM-DD.md`, com o mais recente apontado em `docs/CHECKPOINT.md`. Horário de Brasília.
+- **Conteúdo:** o que está pronto e com que evidência; o que falta; estado do PC (programas abertos, projeto salvo ou não, o que foi baixado no PLC); próximo passo, na ordem.
+- **Para retomar:** ler `docs/CHECKPOINT.md` primeiro.
+
+## 10. Marcos do projeto
+Um marco só fecha com o critério de aceite cumprido e a confirmação do usuário. Registrar em `docs/MARCOS.md`.
+
+| Marco | Entrega | Critério |
+|---|---|---|
+| A1 | Plano e regras | Usuário aprova |
+| A2 | Guia do padrão | Usuário aprova o texto |
+| A3 | Blocos originais de tração e direção no projeto de teste | Comando do TIA move o simulador e o retorno volta |
+| A4 | Lição piloto com tutorial em HTML | Uma pessoa da equipe faz sozinha |
+| A5 | Correção automática da piloto | Reprova um bloco errado de propósito |
+| A6 | Módulos M3 a M5 | Mesmo critério da piloto |
 

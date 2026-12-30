@@ -1,6 +1,6 @@
 # ESA Academy · Plano para validação
 
-**Versão 0.5 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
+**Versão 0.6 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
 
 ## 1. Objetivo
 O aluno aprende a **ler** o programa padrão de um AMR no TIA Portal, a **modificar** e, quando precisar, a **construir o bloco do zero** dentro do mesmo padrão, vendo o efeito no simulador.
@@ -101,6 +101,9 @@ O material do aluno é um tutorial em HTML, didático, com prints e vídeos, que
 | 3 | Correção automática da lição piloto | Detecta um bloco errado de propósito |
 | 4 | M3 a M5 | Mesmo critério da piloto |
 | 5 | M6, M7 e o restante | A definir depois |
+
+## 11b. Controle do projeto
+Versões no GitHub, checkpoints para continuar de onde parou e marcos A1 a A6: ver as regras 8, 9 e 10 de `Regras_ESA_Academy.md`. O marco atual é o A1 (aprovar plano e regras).
 
 ## 12. Decisões (30/12/2026)
 | Pergunta | Resposta |
