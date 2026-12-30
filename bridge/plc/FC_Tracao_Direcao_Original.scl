@@ -2,6 +2,11 @@ FUNCTION "FC_Tracao_Direcao_Original" : Void
 { S7_Optimized_Access := 'TRUE' }
 VERSION : 0.1
 BEGIN
+   // ---- Alarms Init: copia do NW1 "Alarms Init" do FB - Main do AMR (sem alterar a logica original) ----
+   // Sem isto "Alarms - NEW".Aux.idx fica em 0 e "sys - Alarms" (FC45) escreve Alarms[0], fora de 1..MaxAlarmDebug:
+   // erro de comprimento de area -> CPU em STOP (diagnostico de 30/12/2026 20:04:04).
+   "Alarms - NEW".Aux.idx := 1;
+   "Alarms - NEW".Alarms := "Null".Alarms;
    // ESA (didatico): chama o bloco ORIGINAL "FB - Wheels" (tracao e direcao) com os mesmos argumentos do FB - Main do AMR.
    // A logica original NAO e alterada. Este FC faz o papel do "FC - Hardware Inputs/Outputs" do AMR:
    // copia os bytes do modulo CAN de teste (little-endian, ver Drives_Real.scl) para as estruturas dos drives TL1..TL4
