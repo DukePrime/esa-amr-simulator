@@ -1,6 +1,6 @@
 # ESA Academy · Regras de criação dos insumos
 
-**Versão 0.4 · 30/12/2026 · Status: Em revisão**
+**Versão 0.5 · 30/12/2026 · Status: Em revisão**
 
 ## 1. Fontes de dados, em ordem de confiança
 | Fonte | Onde está | Serve para | Cuidado |
@@ -102,4 +102,12 @@ Um marco só fecha com o critério de aceite cumprido e a confirmação do usuá
 | A4 | Lição piloto com tutorial em HTML | Uma pessoa da equipe faz sozinha |
 | A5 | Correção automática da piloto | Reprova um bloco errado de propósito |
 | A6 | Módulos M3 a M5 | Mesmo critério da piloto |
+
+## 11. Skills de frontend e backend (pedido do usuário, 30/12/2026)
+| Parte | O que é | Skills |
+|---|---|---|
+| Frontend | Tutorial em HTML e telas da Academy no Godot | `frontend-design` (visual e uso), `dataviz` (gráficos), `esa-godot` (simulador) |
+| Backend | Ponte PLCSIM, correção dos exercícios, registro dos resultados | `codebase-design` (divisão em módulos), `tdd` (testes antes do código), `senior-engineering-partner` (revisão e segurança), `esa-teste-plcsim`, `esa-padrao-tia` |
+
+Antes de criar ou mudar uma parte, carregar a skill correspondente. O backend é local, no PC do usuário: skills de nuvem (por exemplo, de backend na Vercel) não se aplicam enquanto não houver essa decisão.
 
