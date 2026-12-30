@@ -36,3 +36,23 @@ Abrir o `.zap20` da pasta `Projetos_TIA\Teste_CM_CAN\Backups` (antes_A3_tracao_d
 ## Roteiro do primeiro teste de movimento (30/12/2026, Em revisão)
 Condições lidas no AMR (só leitura) e o estado no teste: `sys - Wheels - External` zera os comandos manuais se a emergência não estiver restaurada ou o HMI estiver desconectado (no teste: `Restored.Ok`=TRUE, `HMI.Status.Disconnected`=FALSE, `System.Status.Booted`=TRUE, `Pls.Safe`=TRUE, sem falha). O modo Manual (`"Generals".Status.Mode.Manual`) está FALSE no teste (a lógica `Generals` do AMR não foi importada): é preciso forçar TRUE na tabela. `FB - Wheels` só libera a cinemática (`Status.EnableMoveControl`) com os 4 drives `Starter.Started` e sem `Request.Stop`/`StopMC`. `Request.External.vNorm` normalizado: 1,0 = velocidade máxima configurada (não existe "valor pequeno" no comando manual; o limite vem de `Parameters.Siemens.undercarriage`). Hipótese a confirmar no teste: os drives virtuais do Godot (CAN 1) levam `Starter.Started`.
 Tabela `Tracao_Direcao_Teste` (criada vazia no `Teste_CM_CAN`; linhas em `D:\! Selettra IA\ESA Academy\02_Licoes\L01_Tracao_e_direcao\Tracao_Direcao_Teste_linhas.txt`, fora do git).
+
+## Resultado do teste de movimento (30/12/2026, 20:3x, Em revisão)
+
+Teste feito no TIA do usuário (online em AMR_Test, RUN) com a tabela "Watch table_2", Godot CAN 1 conectado à ponte. Valores lidos no TIA e no PLCSIM.
+
+**O que funcionou (provado por leitura):**
+- Caminho de retorno: o PLC lê StatusWord 16#0250 e encoders 32768 vindos do Godot.
+- Com `Generals.Status.Mode.Manual` = TRUE e `Wheels.Input.ManualComands.Forward` = TRUE: `vNorm.x` = 1,0; `MovingRequest`, `EnableMoveControl`, `Wheels.Status.Enabled` TRUE; os 4 `Starter.Started` TRUE; ControlWord 16#000F e StatusWord 16#0637 nos 4 drives. Os Starts só ocorrem com um comando manual ativo (TOF de 2 s do NW17 do FB - Wheels).
+
+**O que NÃO se moveu:**
+- Sem forçar nada além do comando, `vSetpointRamped` ficou 0 e `TargetVelocity` 0.
+- Faltam no Teste: `FB - System` não roda (`System.Status.Runtime` = 0, `SystemMode.bootingComplete` = FALSE, `emergencyStopSS1/STO` = FALSE). Esses valores vêm do FB - System original, que o FB - Main original chama.
+- Forçando como teste `Runtime`=10, `bootingComplete`, `emergencyStopSS1`/`STO`: a rampa passou a 500 e `TargetVelocity` dos drives 1 e 3 foi a -354676 (comando de tração chegou ao Godot). A velocidade real devolvida e os encoders continuaram parados nesse instante (leitura do Godot ainda a confirmar, Em revisão).
+- Esterçamento (Left, RotateLeft): `vNorm` y/a = 1 e `vSetpoint` y=350, a=25, mas `vSetpointRamped.a` e `TargetVelocity` dos drives 2 e 4 ficaram 0; encoders de direção em 32768. Causa não provada.
+
+**Causa raiz provada:** o Teste não executa o `FB - System` original (Runtime, SystemMode). Não foi alterado nada no projeto; correção proposta: importar o `FB - System` do AMR e chamá-lo no glue `FC_Tracao_Direcao_Original`, recompilar e o usuário faz o download. Aguarda aprovação.
+
+**Estado final:** todos os comandos em FALSE, TIA offline, CPU em RUN. O valor `System.Status.Runtime` = 10,0 ficou escrito no DB (nada o sobrescreve; volta a 0 no próximo download/reinício). A "Watch table_2" não foi salva (o TIA estava online).
+
+Atalhos úteis: selecionar o cabeçalho da linha e usar Shift+F5 (Modify selection now), Ctrl+F2 (Modify to 1), Ctrl+F3 (Modify to 0). Uma linha apagada da tabela mantém o último modify ativo: zere antes de apagar.
