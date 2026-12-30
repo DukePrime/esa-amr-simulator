@@ -1,6 +1,6 @@
 # ESA Academy · Regras de criação dos insumos
 
-**Versão 0.2 · 30/12/2026 · Status: Em revisão**
+**Versão 0.3 · 30/12/2026 · Status: Em revisão**
 
 ## 1. Fontes de dados, em ordem de confiança
 | Fonte | Onde está | Serve para | Cuidado |
@@ -39,6 +39,8 @@
 ## 4. Modelo de pasta de uma lição
 ```
 02_Licoes\LNN_Nome
+├── tutorial.html       o que o aluno abre: passos, prints, vídeos e exercícios
+├── midia\              prints e vídeos usados no tutorial
 ├── roteiro.md          objetivo, níveis, passos
 ├── fontes.md           cada dado com fonte e classificação
 ├── especificacao.md    exercício do nível 3
@@ -62,4 +64,16 @@
 | Siemens (TIA Portal, PLCSIM, documentação) | Programar, testar e consultar | Original só leitura; download de CPU F é do usuário |
 | AutoTIA | Ler blocos (decodificador de LAD para SCL) e apoiar o TIA | Ativar quando for preciso; leitor online só em leitura |
 | REA | Análise quando não houver outro caminho | Não usar para contornar proteção de blocos Siemens ou do integrador; conferir a licença antes |
+
+## 7. Tutorial de uso (regra do usuário, 30/12/2026)
+Cada lição e o uso geral da Academy têm um tutorial **em HTML** (no lugar de PDF), didático e com os recursos da página.
+
+- **Um passo por tela ou bloco:** o que fazer, onde clicar, o que deve aparecer e o que fazer se não aparecer.
+- **Prints** com marcação do ponto a clicar, do TIA, do PLCSIM e do simulador.
+- **Vídeos curtos**, um por tarefa, com legenda em português.
+- **Recursos da página:** índice, busca, imagem ampliável, lista de verificação, dicas escondidas e perguntas ao final.
+- **Abre sem internet**, pelo arquivo no PC: `tutorial.html` com a pasta `midia\`.
+- **Testado:** uma pessoa que não participou segue o tutorial sozinha antes de ele ser dado como Validado.
+- Prints e vídeos com TIA, elétrico ou manual ficam no PC: não vão para o GitHub nem são publicados na internet.
+- Não mostrar senhas, licenças, contatos pessoais ou outros projetos abertos nas capturas.
 
