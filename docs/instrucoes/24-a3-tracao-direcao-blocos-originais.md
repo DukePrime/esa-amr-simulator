@@ -56,3 +56,34 @@ Teste feito no TIA do usuário (online em AMR_Test, RUN) com a tabela "Watch tab
 **Estado final:** todos os comandos em FALSE, TIA offline, CPU em RUN. O valor `System.Status.Runtime` = 10,0 ficou escrito no DB (nada o sobrescreve; volta a 0 no próximo download/reinício). A "Watch table_2" não foi salva (o TIA estava online).
 
 Atalhos úteis: selecionar o cabeçalho da linha e usar Shift+F5 (Modify selection now), Ctrl+F2 (Modify to 1), Ctrl+F3 (Modify to 0). Uma linha apagada da tabela mantém o último modify ativo: zere antes de apagar.
+
+## FB - System original no Teste e fins de curso da direção (30/12/2026, Em revisão)
+
+**Backup antes de mexer:** `D:\! Selettra IA\ESA\04_Automacao\Backups_TIA\Teste_CM_CAN_20261230_antes_FB-System`.
+
+### O que foi tentado (decisão do usuário: importar o FB - System inteiro, sem mudar a lógica)
+Exportado do AMR (somente leitura) e importado no Teste, sem alterar lógica (só removidos os textos pt-BR de título/comentário, pois o Teste só tem en-US): `FB - System`, `sys - 00 - Booting`, `sys - 01/02/03`, `sys - Stepper`, `sys - ProfinetDiag`, DBs `Recipe`, `Emergency`, `Hibernation`, UDTs `typeDiagnostics`, `udtEmergency - MNG`, `udtHibernation - MNG`, `udtRecipe`, `udtRecipe - AgvData`, `udtSystem - PRM`. Criado `FB - System_DB` e a chamada no glue (PRM = `"Global".interface.mc.fromMc.basic.omSiemensReserve02`, this = `"System"`, mc = `"Mc"`, como no FB - Main NW35 do AMR).
+
+### Resultado: NÃO compila no Teste (18 erros) — por isso foi revertido
+| Bloco | Erro | Motivo |
+|---|---|---|
+| `sys - 00 - Booting` | `sys - StepActive` inexistente; `"STANDARD <> SFT".System.ToSafety.Id/Booted/ExchangeID.*` não definidos | falta o bloco `sys - StepActive` e o trecho System do DB de segurança `STANDARD <> SFT` do Teste |
+| `sys - Stepper` | `"Aux".Stepper.idx/CurrentStep` não definidos | falta o DB global `Aux` |
+| `sys - 02/03` | `Local~PlcAddress` não definido | constante de hardware do CLP do AMR ausente no Teste |
+| `sys - ProfinetDiag` | `Local~PROFINET_IO-System` não definido | o Teste não tem o sistema PROFINET IO do AMR |
+
+Regra do usuário seguida: nenhum bloco foi alterado para compilar. Revertido: removidos do Teste `FB - System`, `FB - System_DB`, Booting, 01/02/03, Stepper, ProfinetDiag e os DBs Recipe/Emergency/Hibernation; o glue voltou a não chamar o FB - System. Os UDTs importados ficaram (inofensivos). O Teste compila com **0 erros** (2 avisos). Para trazer o FB - System seria preciso importar também `sys - StepActive`, `STANDARD <> SFT` completo, DB `Aux` e criar as constantes de hardware (decisão do usuário). O glue com a chamada está guardado em `bridge/plc/FC_Tracao_Direcao_Original_com_FB-System_NAO_COMPILA.scl.txt`.
+
+### Fins de curso da direção (ExtraStroke) — ligados
+- Original (AMR, só leitura): `FC - Read Inputs` NW17–20: **BG2 = Front.Steer ExtraStroke.Left, BG1 = Front.Right, BG4 = Rear.Left, BG3 = Rear.Right** (Confirmado; os comentários "traseira" de BG1 são engano de texto, vale o código).
+- Teste: `FC_Tracao_Direcao_Original` lê `%I57.0..%I57.3` = BG1..BG4 (contato NF, TRUE = livre). O endereço `%IB57` é **decisão de projeto**.
+- Ponte (`plcsim-ponte-parte3.ps1`, backup `.antes-BG-20261230.bak`): escreve `%IB57`; se a página mandar o campo `ls` (bits 0..3) vale o dela, senão 15 (todos livres). **O Godot ainda não envia `ls`** (pendente: fins de curso virtuais no 3D). Sem a ponte reiniciada, `%IB57` fica 0 (todos no limite) e a direção continua parada.
+- Causa da direção parada (provada antes): `sys - Steer` NW9/NW10 zeram o setpoint quando `ExtraStroke` é FALSE.
+
+### O que muda / não muda
+- Elevação e bateria: **nada muda** (o FB - System não está no Teste; `System.Status.Booted := TRUE` e `Pls.Safe := TRUE` continuam no glue).
+- A rampa de tração continua dependendo de `System.Status.Runtime`/`SystemMode` (FB - System ausente): segue o bloqueio do teste de 30/12, pendente de decisão.
+
+### O que o usuário faz
+1. Reiniciar a ponte: fechar a janela atual e abrir `D:\! Selettra IA\ESA\04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat` (aí `%IB57` passa a 15).
+2. No TIA (projeto `Teste_CM_CAN`): conferir compilação (0 erros) e fazer o download (Online → Download to device). Eu não faço download.

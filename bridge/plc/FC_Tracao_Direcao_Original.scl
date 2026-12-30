@@ -37,6 +37,17 @@ BEGIN
    "Wheels".Front.Steer.Encoder.Input.RawPosition := DWORD_TO_UDINT(SHL(IN := BYTE_TO_DWORD(%IB52), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB51), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB50), N := 8) OR BYTE_TO_DWORD(%IB49));
    "Wheels".Rear.Steer.Encoder.Input.RawPosition := DWORD_TO_UDINT(SHL(IN := BYTE_TO_DWORD(%IB56), N := 24) OR SHL(IN := BYTE_TO_DWORD(%IB55), N := 16) OR SHL(IN := BYTE_TO_DWORD(%IB54), N := 8) OR BYTE_TO_DWORD(%IB53));
 
+   // ---- Fins de curso da direcao (equivale ao FC - Read Inputs NW17..NW20 do AMR; BG NF: TRUE = livre) ----
+   // Associacao CONFIRMADA no AMR: BG2=Front Left, BG1=Front Right, BG4=Rear Left, BG3=Rear Right.
+   // Endereco no Teste = DECISAO DE PROJETO: byte %IB57 bits 0..3 = BG1..BG4, escrito pela ponte a partir do Godot.
+   "Wheels".Front.Steer.Inputs.ExtraStroke.Right := %I57.0;   // BG1
+   "Wheels".Front.Steer.Inputs.ExtraStroke.Left  := %I57.1;   // BG2
+   "Wheels".Rear.Steer.Inputs.ExtraStroke.Right  := %I57.2;   // BG3
+   "Wheels".Rear.Steer.Inputs.ExtraStroke.Left   := %I57.3;   // BG4
+
+   // ---- FB - System ORIGINAL: NAO chamado no Teste (30/12/2026). Importado sem alteracao, mas nao compila no projeto de teste:
+   // faltam constantes de hardware Local~PlcAddress e Local~PROFINET_IO-System, "STANDARD <> SFT".System.ToSafety.* e os DBs Aux. Ver docs/instrucoes/24.
+
    // ---- Contexto SIMULADO (no AMR vem da seguranca/PLS - nao copiados) ----
    "System".Status.Booted := TRUE;
    "Pls".Safe := TRUE;
