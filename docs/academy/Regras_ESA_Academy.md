@@ -1,0 +1,54 @@
+# ESA Academy · Regras de criação dos insumos
+
+**Versão 0.1 · 30/12/2026 · Status: Em revisão**
+
+## 1. Fontes de dados, em ordem de confiança
+| Fonte | Onde está | Serve para | Cuidado |
+|---|---|---|---|
+| Projeto TIA do AMR | Cópia `ESA\04_Automacao\Projetos_TIA\AMR_copia_leitura` | Lógica, blocos, endereços, parâmetros, nós CAN | Só leitura: sem salvar, compilar ou baixar. Parâmetros lidos offline são valores iniciais |
+| Projeto elétrico E250905.AGV.001 R1V3 | Arquivos do projeto | Componentes, cabos, bornes, disjuntores, folhas | Documento do cliente: folhas não vão para o GitHub |
+| Manual de operação | Arquivos do projeto | Modos, operação, posição de itens | Documento do cliente, com contatos pessoais: nunca vai para o GitHub |
+| CAD do AMR (STEP/GLB) | PC do usuário | Posição e forma das peças | Conferir direitos de uso antes de ensinar terceiros |
+| Lista de peças (BOM) | Projeto elétrico | Modelos e quantidades | |
+| Documentos do ESA | `docs/` do repositório | Matrizes, mapa de bytes, tutoriais | São resumos: em caso de dúvida, voltar à fonte |
+| Teste no PLCSIM `AMR_Test` | Registro em `docs/CRONOLOGIA.md` | Comportamento real do bloco | PLCSIM não é a máquina |
+| Fabricante e internet | Endereço citado | Dados de catálogo | É **hipótese** até conferir no AMR |
+
+**Quando duas fontes divergem** (exemplo: redução 44,57 no TIA e 27,48 no site), registrar as duas, mostrar ao usuário e não escolher sozinho. Erro na lógica original: mostrar antes de mudar.
+
+## 2. Classificação de cada informação
+- **C**: confirmado em arquivo do projeto (citar arquivo, folha, página ou bloco).
+- **U**: informado pelo usuário.
+- **H**: hipótese.
+- **D**: decisão de projeto do ESA.
+- **—**: não mapeado. Não se preenche por suposição.
+
+## 3. Como cada insumo é criado
+| Insumo | Feito a partir de | Como | Quem valida |
+|---|---|---|---|
+| Guia do padrão | Blocos originais | Regra descrita com exemplo próprio, sem copiar código | Usuário |
+| Ficha do componente | Matriz de rastreabilidade | Um ID ligando 3D, circuito, E/S, tag, bloco, alarme e exercício | Equipe de automação |
+| Roteiro da lição | Guia e fichas | Três níveis, com objetivo e critério de aprovação | Usuário |
+| Especificação do exercício | Comportamento do bloco original | Entradas, saídas, comportamento, falhas e o que não pode | Usuário |
+| Projeto TIA do aluno | `Teste_CM_CAN` | Cópia com E/S prontas e blocos vazios | Teste no PLCSIM |
+| Cenários de teste | Especificação | Passo, estímulo, resultado esperado; um bloco errado de propósito deve reprovar | Teste registrado |
+| Objetos 3D | CAD | Adaptar, recriar ou modelar no SolidCraft; peça didática marcada como tal | Usuário |
+| Desenhos e diagramas | Fichas | Tracejado para hipótese, com a fonte no rodapé | Usuário |
+| Prints do TIA | Tela do TIA | Para o tutorial; ficam no PC, fora do GitHub | — |
+
+## 4. Modelo de pasta de uma lição
+```
+02_Licoes\LNN_Nome
+├── roteiro.md          objetivo, níveis, passos
+├── fontes.md           cada dado com fonte e classificação
+├── especificacao.md    exercício do nível 3
+├── testes.md           cenários e resultados
+└── evidencias\         prints e registros
+```
+
+## 5. Regras de publicação
+- Blocos Siemens e do integrador, folhas do elétrico, manual, prints do TIA e binários do CAD não vão para o GitHub.
+- Status só vira **Validado** com confirmação do usuário ou teste registrado.
+- Toda etapa nova gera uma linha na cronologia.
+- O código do aluno fica separado e marcado como do aluno.
+- A Academy não certifica PL/SIL nem valida segurança.

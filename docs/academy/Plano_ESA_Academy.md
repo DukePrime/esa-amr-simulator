@@ -1,6 +1,6 @@
 # ESA Academy · Plano para validação
 
-**Versão 0.3 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
+**Versão 0.4 · 30/12/2026 · Status: Em revisão** (nada deste plano foi programado)
 
 ## 1. Objetivo
 O aluno aprende a **ler** o programa padrão de um AMR no TIA Portal, a **modificar** e, quando precisar, a **construir o bloco do zero** dentro do mesmo padrão, vendo o efeito no simulador.
@@ -87,6 +87,8 @@ D:\! Selettra IA\ESA Academy
 - Dado real, simulado e não validado aparecem identificados.
 - A Academy não certifica PL/SIL nem valida função de segurança.
 - Antes de ensinar terceiros: conferir os direitos de uso do programa e do CAD.
+
+As fontes de dados, a forma de criar cada insumo e a validação estão em `Regras_ESA_Academy.md`.
 
 ## 11. Fases e critério de aceite
 | Fase | Entrega | Aceite |
