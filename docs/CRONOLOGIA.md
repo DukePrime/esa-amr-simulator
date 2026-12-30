@@ -213,3 +213,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 | 30/12/2026 | Nova regra do usuário: tutorial de uso em HTML, didático, com prints e vídeos; plano 0.5 e regras 0.3 | Mensagem do usuário; `docs/academy/` | Em revisão |
 | 30/12/2026 | Regras de GitHub, checkpoint e marcos (A1 a A6) do ESA Academy; plano 0.6 e regras 0.4 | Mensagem do usuário; `docs/academy/`, `docs/MARCOS.md` | Em revisão |
 | 30/12/2026 | Pedido do usuário: usar skills de frontend e backend no ESA Academy; regras 0.5 | Mensagem do usuário; `docs/academy/Regras_ESA_Academy.md` | Em revisão |
+| 30/12/2026 | ESA Academy: marco A1 (plano e regras) aprovado pelo usuário; início de A2 e A3 | Mensagem do usuário "Creio que já temos como dar início ao projeto" | Validado |

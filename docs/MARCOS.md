@@ -52,4 +52,4 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 
 **27/12/2026 (elevação nos dois sentidos):** a mesa sobe e desce no PLCSIM `AMR_Test` pelo FB - Lift original, comandada pelo TIA, depois de corrigir a polaridade do home no ESA. Em revisão até o usuário confirmar no Godot.
 
-**30/12/2026 (ESA Academy):** marcos A1 a A6 definidos em `docs/academy/Regras_ESA_Academy.md`, seção 10. Em andamento: A1 (aprovação do plano e das regras). Em revisão.
+**30/12/2026 (ESA Academy):** marcos A1 a A6 definidos em `docs/academy/Regras_ESA_Academy.md`, seção 10. A1 aprovado pelo usuário em 30/12/2026 ("Creio que já temos como dar início ao projeto"). Em andamento: A2 (guia do padrão) e A3 (blocos originais de tração e direção).

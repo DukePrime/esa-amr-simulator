@@ -1,6 +1,6 @@
 # ESA Academy · Regras de criação dos insumos
 
-**Versão 0.5 · 30/12/2026 · Status: Em revisão**
+**Versão 0.5 · 30/12/2026 · Status: aprovado para início em 30/12/2026**
 
 ## 1. Fontes de dados, em ordem de confiança
 | Fonte | Onde está | Serve para | Cuidado |
