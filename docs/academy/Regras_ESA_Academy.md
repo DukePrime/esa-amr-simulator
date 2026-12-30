@@ -1,6 +1,6 @@
 # ESA Academy · Regras de criação dos insumos
 
-**Versão 0.2 · 30/12/2026 · Status: Em revisão**
+**Versão 0.3 · 30/12/2026 · Status: Em revisão**
 
 ## 1. Fontes de dados, em ordem de confiança
 | Fonte | Onde está | Serve para | Cuidado |
@@ -63,3 +63,13 @@
 | AutoTIA | Ler blocos (decodificador de LAD para SCL) e apoiar o TIA | Ativar quando for preciso; leitor online só em leitura |
 | REA | Análise quando não houver outro caminho | Não usar para contornar proteção de blocos Siemens ou do integrador; conferir a licença antes |
 
+
+## 7. Tutorial de uso ideal (regra incluída em 30/12/2026)
+Cada lição e cada ferramenta da Academy tem um **tutorial didático em HTML**, não em PDF, para aproveitar melhor os recursos.
+- **Formato:** uma página HTML autocontida por tutorial (abre no navegador, sem servidor), com passos numerados, índice, blocos de código com botão de copiar, avisos "Confirmado / Hipótese / Decisão de projeto" e etiqueta visual de dado real, simulado ou não validado.
+- **Recursos:** prints das telas, vídeos curtos por passo (um assunto por vídeo), animações, diagramas (SVG) e, quando útil, elementos interativos (caixas de verificação, "o que acontece se...", quiz curto). Todo recurso visual tem legenda e texto alternativo.
+- **Estrutura de cada tutorial:** objetivo, pré-requisitos, passo a passo, resultado esperado, erros comuns e como diagnosticar, exercício, critérios de aceite, fontes.
+- **Ideal de uso:** o aluno segue sozinho, no ritmo dele, do ambiente pronto até o resultado verificado no simulador.
+- **Onde ficam os arquivos:** tutoriais em `ESA Academy\02_Licoes\<lição>\tutorial\`; prints e vídeos em `05_Evidencias` e referenciados pelo HTML. **Prints e vídeos do TIA ou de material Siemens/integrador não vão para o GitHub**; no repositório entra só o HTML com os recursos próprios (SVG, capturas do simulador sem material protegido). O tutorial completo, com mídia, é distribuído fora do git.
+- **Qualidade:** testar o tutorial com uma pessoa da equipe; vídeos sem dados pessoais; arquivos de mídia com tamanho razoável; o HTML funciona offline.
+- **Status:** "Em revisão" até o Nagabe aprovar.
