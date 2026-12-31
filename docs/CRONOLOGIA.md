@@ -246,3 +246,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 
 - 2026-12-31 23:15 (Brasília) — A4: gabarito L01 baixado pelo usuário na AMR_Test. T7 (tração do aluno) passou nos critérios 1 a 4: Forward pelo TIA (CW 000F, SW 0637, Target −354676) e aluno com 100 rpm → AlvoPps 16667, −100 → −16667, sem Enable → CW 0006 e Alvo 0. T8 (direção) passou parcial: AnguloLido −90,00 igual ao encoder do original (raw 61440), RpmSaida ±300 e 0 na posição. Não testados: falha/reset, bloqueio por BG além de 92°, oscilação e variantes erradas (T9). Tudo zerado, TIA offline. Em revisão.
 
+- 2026-12-31 23:18 (Brasília) — A4: clareza do tutorial L01 aprovada pelo usuário ("sim ficou claro"). Versão LAD da tração (Aluno_Tracao_LAD) criada e compilada (0 erros) na cópia do gabarito; não baixada nem testada. Checkpoint 2026-12-31 gravado; próximo: A5 (correção automática). Em revisão.

@@ -67,3 +67,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 
 **31/12/2026 (A4, lição piloto L01):** iniciada. Primeira versão em `D:\! Selettra IA\ESA Academy\02_Licoes\L01_Tracao_e_direcao` (tutorial.html, especificação, fontes, testes, gabarito do instrutor), **Em revisão**. Critério do marco (uma pessoa da equipe faz sozinha) ainda não cumprido. Faltam: projeto do aluno com blocos vazios, compilar e testar a solução de referência, prints do TIA, corretor (A5).
 
+
+**31/12/2026 (A4, L01):** T7 e T8 do gabarito passaram parcialmente no PLCSIM; clareza do tutorial aprovada pelo usuário; versão LAD compilada (não testada). Segue **Em revisão**. Próximo: A5 (correção automática); ver docs/checkpoints/2026-12-31.md.
