@@ -238,3 +238,5 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 
 - 2026-12-31 22:41 (Brasília) — A2: guia do padrão de programação aprovado pelo usuário ("aprovado"). Marco A2 concluído; segue a lição piloto L01.
 
+- 2026-12-31 22:50 (Brasília) — A4 iniciado: primeira versão da lição piloto L01 (tração e direção) com tutorial HTML, especificação, fontes, testes e gabarito do instrutor (arquivos locais, fora do git). Cópia do projeto TIA validado para o projeto do aluno e atalhos da ponte e do Godot criados. Em revisão; solução de referência ainda não compilada nem testada no PLCSIM.
+

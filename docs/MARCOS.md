@@ -64,3 +64,6 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 
 **31/12/2026 (A2, guia do padrão de programação):** guia **aprovado pelo usuário** ("aprovado", 22:40 Brasília). Arquivo local, fora do git: `D:\! Selettra IA\ESA Academy\01_Padrao_de_programacao\Guia_do_padrao_de_programacao.md`. Próximo: lição piloto (L01, tração e direção).
 
+
+**31/12/2026 (A4, lição piloto L01):** iniciada. Primeira versão em `D:\! Selettra IA\ESA Academy\02_Licoes\L01_Tracao_e_direcao` (tutorial.html, especificação, fontes, testes, gabarito do instrutor), **Em revisão**. Critério do marco (uma pessoa da equipe faz sozinha) ainda não cumprido. Faltam: projeto do aluno com blocos vazios, compilar e testar a solução de referência, prints do TIA, corretor (A5).
+
