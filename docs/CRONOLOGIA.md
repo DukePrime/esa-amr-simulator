@@ -260,3 +260,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 00:13 (Brasília) — Checkpoint pedido pelo usuário ("faça checkpoint"): docs/checkpoints/2026-12-31.md. Correção de datas: registros da noite de 30/12 (horário de Brasília) estavam marcados como 31/12.
 - 2026-12-31 00:25 (Brasília) — A5: ensaio das variantes rodado na CPU (usuário baixou L01_variantes_E1_E5): E1 a E5 reprovaram pelo critério esperado (A2/A3, A4, B4, B1b, B3c) e a correta não reprovou. Tudo limpo, TIA offline. Em revisão.
 - 2026-12-31 00:28 (Brasília) — A4: copia do aluno renomeada para L01_aluno_vazio.ap20 (antes Teste_CM_CAN.ap20, igual ao validado, causou 2 downloads errados). Compila 0 erros, sem download; antiga em _antigos. Tutorial, roteiro e LEIAME atualizados. Em revisão.
+- 2026-12-31 00:34 (Brasília) — A4: usuário baixou L01_aluno_vazio; CPU em RUN, Mode.Manual FALSE; corretor v0.2 reprova o estado inicial (B3, B3b, B3c). Em revisão.
