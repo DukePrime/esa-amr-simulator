@@ -103,3 +103,7 @@ Observações: sem o Reset de alarmes as primeiras tentativas não moveram (caus
 - 3 ciclos 40↔160 mm (6 pernas) com Reset antes de cada perna. Prints do Godot mostram: média da mesa 101,3 → 152,9 → 55,4 → 33,1 → 107,2 → 152,9 → 78,5 → 135,9 → 101,9 → 52,5 mm; as placas amarelas da mesa sobem e descem no 3D, o desenho lateral acompanha e os rótulos TL5 a TL8 ficam verdes em movimento. A diferença entre cantos ficou em 0,0 a 0,1 mm.
 - Final: 40,04 mm, comandos em FALSE, TIA offline. Sem download e sem alterar a lógica original.
 - Observação: o 3D mostra o movimento, mas o desenho da mesa é pequeno em relação ao chassi; a leitura mais clara é a altura média em mm e o desenho lateral. A confirmação do usuário (olhar) segue pendente.
+
+## Validação pelo usuário (31/12/2026 13:25)
+
+O usuário confirmou que viu a mesa se mover no 3D com o comando pela `Elevacao_Teste`. O movimento entre 40 e 160 mm passa a **Validado**. Não entram na validação: a relação de 7/24 mm por volta, o sentido e a ordem dos bytes (hipóteses) e o topo de 168 mm (não testado).

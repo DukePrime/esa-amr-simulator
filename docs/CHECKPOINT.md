@@ -3,7 +3,7 @@
 Detalhes em [checkpoints/2026-12-31-0435.md](checkpoints/2026-12-31-0435.md).
 
 - Lição 1 (tração e direção) pronta em revisão; lição 2 (elevação) iniciada.
-- Elevação se moveu no PLCSIM; falta a confirmação visual do usuário no Godot.
+- Elevação **Validada** pelo usuário no 3D em 31/12 13:25. Próximo: provar os exercícios e o gabarito da lição 2.
 
 ---
 

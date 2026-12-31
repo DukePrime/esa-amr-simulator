@@ -78,3 +78,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **31/12/2026 (A5):** L01 construída do zero só pelo tutorial (ensaio) e aprovada pelo corretor v0.3. Em revisão (falta aluno humano).
 **31/12/2026 (A5):** L01 feita de ponta a ponta como aluno (ensaio); 2.1 suspenso; Em revisão.
 **31/12/2026 12:00 (L02):** causa da falha de partida da elevação provada (watchdog do CIA402 x latência do Godot); projetos L02 do aluno/gabarito compilados. Elevação segue Em revisão (falta confirmação visual).
+
+**31/12/2026 13:25 (elevação validada):** o usuário confirmou no 3D a mesa subindo e descendo comandada pelo TIA, com o FB - Lift original no PLCSIM. **Validado** para o movimento entre 40 e 160 mm. Curso por volta (7/24), topo de 168 mm, gabarito e exercícios da lição 2 seguem sem validação.
