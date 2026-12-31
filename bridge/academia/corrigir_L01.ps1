@@ -32,7 +32,9 @@ try {
   Set-B 'Enable' $true; Set-F 'VelocidadeRpm' 100; Wait-Scan; Wait-Scan
   $sw = [int](Get-A 'StatusWordTL1').UInt16
   $cw = [int](Get-A 'ControlWord').UInt16; $alvo = (Get-A 'AlvoPps').Int32; $modo = (Get-A 'Modo').Int8
-  if (($sw -band 0x006F) -ne 0x0027) {
+  if (($sw -band 0x0008) -ne 0) {
+    Add-R 'A2' 'NAO EXECUTADO' ("drive em falha (SW={0:X4}); A2 a A4 e A2a exigem drive sem falha." -f $sw)
+  } elseif (($sw -band 0x006F) -ne 0x0027) {
     if ($cw -eq 0x0006 -and $alvo -eq 0) { Add-R 'A2a' 'PASSOU' ("drive nao habilitado (SW={0:X4}): CW=0006 (inicia a partida), AlvoPps=0" -f $sw) }
     else { Add-R 'A2a' 'FALHOU' ("drive em SW={0:X4}: esperado CW=0006 e AlvoPps=0, veio CW={1:X4} e AlvoPps={2}. Causa provavel: sequencia CIA402 (0x40 -> CW 0006) ausente." -f $sw,$cw,$alvo) }
     Add-R 'A2' 'NAO EXECUTADO' "drive fora de operacao habilitada (precisa SW 0637). No TIA: Watch table_2, Mode.Manual = TRUE e Forward = TRUE (Modify) e rode de novo."
