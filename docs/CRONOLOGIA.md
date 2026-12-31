@@ -288,3 +288,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 13:30 (Brasília) — L02: gabarito do instrutor aberto no TIA e compilado (0 erros), pronto para o usuário baixar; corretor L02 v0.1 escrito (fora do git), não rodado. Exercício 1.1 Validado pelo usuário (3D).
 - 2026-12-31 13:59 (Brasília) — L02: gabarito baixado pelo usuário; corretor L02 7/7 PASSOU no PLCSIM. Aluno vazio compilado, aguardando download para a prova negativa.
 - 2026-12-31 14:08 (Brasília) — L02: prova negativa no PLCSIM com o aluno vazio: corretor 1 PASSOU/6 FALHOU (gabarito 7/7). Critério do exercício 3 provado.
+- 2026-12-31 14:10 (Brasília) — L02: variante 2.1 (falha plantada no home) preparada e compilada em L02_falha_2_1, aguardando download para provar.
