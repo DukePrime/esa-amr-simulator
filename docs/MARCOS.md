@@ -61,3 +61,6 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 
 **31/12/2026 (A3, giro e fins de curso da direção):** RotateLeft/RotateRight comandados pelo TIA e fins de curso virtuais BG1 a BG4 do Godot: **Validado** pelo usuário ("vi gira e acender os fim de curso", 22:21 Brasília). Ressalva: o ângulo de acionamento dos fins de curso (92°) continua **Hipótese**. Pendente: lição piloto.
 
+
+**31/12/2026 (A2, guia do padrão de programação):** guia **aprovado pelo usuário** ("aprovado", 22:40 Brasília). Arquivo local, fora do git: `D:\! Selettra IA\ESA Academy\01_Padrao_de_programacao\Guia_do_padrao_de_programacao.md`. Próximo: lição piloto (L01, tração e direção).
+

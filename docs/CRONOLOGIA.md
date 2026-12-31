@@ -236,3 +236,5 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 22:39 (Brasília) — Decisão do usuário: o ângulo de acionamento dos fins de curso virtuais da direção fica em 92° ("deixe em 92"). É decisão de projeto do simulador, não um valor confirmado no AMR real.
 - 2026-12-31 22:40 (Brasília) — A3: ângulo de acionamento dos fins de curso da direção mantido em 92° por decisão do usuário ("deixe em 92"). Classificação: Decisão de projeto (valor didático); o ângulo real do AMR não foi identificado.
 
+- 2026-12-31 22:41 (Brasília) — A2: guia do padrão de programação aprovado pelo usuário ("aprovado"). Marco A2 concluído; segue a lição piloto L01.
+
