@@ -240,3 +240,5 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 
 - 2026-12-31 22:50 (Brasília) — A4 iniciado: primeira versão da lição piloto L01 (tração e direção) com tutorial HTML, especificação, fontes, testes e gabarito do instrutor (arquivos locais, fora do git). Cópia do projeto TIA validado para o projeto do aluno e atalhos da ponte e do Godot criados. Em revisão; solução de referência ainda não compilada nem testada no PLCSIM.
 
+- 2026-12-31 22:48 (Brasília) — A4: no projeto do aluno (cópia, fora do git) criados blocos vazios do exercício L01 (Aluno_Tracao, Aluno_Direcao, Aluno_AnguloDoEncoder, DB_Aluno_Teste, FC_Teste_Aluno) e uma cópia separada com a solução de referência; as duas compilam com 0 erros. Só compilou: não testado no PLCSIM, sem download. Em revisão.
+
