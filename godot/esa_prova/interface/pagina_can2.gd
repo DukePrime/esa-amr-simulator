@@ -99,6 +99,36 @@ class Vista3D extends SubViewportContainer:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = c
 		return m
+	var _marca: MeshInstance3D
+	func garantir_montado() -> void:
+		if not montado:
+			_montar()
+	# Destaque didatico (pagina Sensores e E/S): esfera amarela sem teste de profundidade em volta do sensor; i < 0 remove.
+	func destacar_sensor(i: int, alto: int) -> void:
+		if _marca != null and is_instance_valid(_marca):
+			if _marca.get_parent() != null:
+				_marca.get_parent().remove_child(_marca)
+		if i < 0 or not montado:
+			return
+		var s := sens[i][alto] as MeshInstance3D
+		if s == null:
+			return
+		if _marca == null or not is_instance_valid(_marca):
+			_marca = MeshInstance3D.new()
+			var sp := SphereMesh.new()
+			sp.radius = 1.0
+			sp.height = 2.0
+			_marca.mesh = sp
+			var mt := StandardMaterial3D.new()
+			mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mt.no_depth_test = true
+			mt.albedo_color = Color(1.0, 0.82, 0.29, 0.45)
+			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_marca.material_override = mt
+		var bb: AABB = s.get_aabb()
+		s.add_child(_marca)
+		_marca.position = bb.get_center()
+		_marca.scale = Vector3.ONE * maxf(maxf(bb.size.x, bb.size.y), bb.size.z) * 1.4
 	func _montar() -> void:
 		montado = true
 		vp = SubViewport.new()

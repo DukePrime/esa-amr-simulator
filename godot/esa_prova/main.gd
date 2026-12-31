@@ -1354,6 +1354,22 @@ func _rotina_captura(dt: float) -> void:
 		cap_passo = 33
 		_salvar_tela("energia_2.png")
 	elif cap_passo == 33 and t_cap > 4.0:
+		cap_passo = 40
+		t_cap = 0.0
+		pagina.call("mostrar_aba", "sensores")
+	elif cap_passo == 40 and t_cap > 4.0:
+		cap_passo = 41
+		t_cap = 0.0
+		_salvar_tela("sensores_1.png")
+		pagina.sensores._selecionar("BG1")
+	elif cap_passo == 41 and t_cap > 2.0:
+		cap_passo = 42
+		t_cap = 0.0
+		_salvar_tela("sensores_2.png")
+		pagina.sensores._selecionar("I1")
+		pagina.sensores.rolar(600)
+	elif cap_passo == 42 and t_cap > 2.0:
+		_salvar_tela("sensores_3.png")
 		cap_passo = 34
 		t_cap = 0.0
 		cap_aba = 0

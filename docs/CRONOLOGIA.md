@@ -292,3 +292,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 14:52 (Brasília) — L02: variante 2.1 baixada; corretor 5 PASSOU/2 FALHOU (E2, E3) como previsto. Falha plantada provada no PLCSIM.
 - 2026-12-31 15:48 (Brasília) — L02: usuário baixou o L02_aluno_vazio na AMR_Test; corretor 1 PASSOU/6 FALHOU, CPU sem a falha 2.1.
 - 2026-12-31 15:53 (Brasília) — M3/L03 iniciado: levantamento só de leitura dos fins de curso de direção; achado: mensagem 02 do sys - Steer lê o sensor Right (não corrigido). Ver instrucoes/23.
+- 2026-12-31 16:55 (Brasília) — M3/L03: prévia v5 aprovada pelo usuário; página "Sensores e E/S" implementada no Godot (dois boxes empilhados, cada um com 3D; clique na linha destaca o ponto; estados do ESA/ponte; selos C/H/N). Testes 72/72; capturas feitas. Em revisão: falta o usuário abrir e olhar. Ver instrucoes/23.
