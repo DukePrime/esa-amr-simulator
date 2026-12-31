@@ -265,3 +265,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 00:52 (Brasília) — A5: ensaio E1 a E5 repetido com corretor v0.3 (sentinela): variante 0 OK e as 5 variantes reprovam pelo critério esperado. Falta regredir o LAD (download do L01_gabarito_instrutor). Em revisão.
 - 2026-12-31 01:05 (Brasília) — A5: regressão do corretor v0.3 no LAD (gabarito baixado): 11/0/3 e, com falha do drive, A5a/A5b passam. Corretor v0.3 aprovado em vazio (reprova), SCL, LAD e E1 a E5. Falta aluno real. Em revisão.
 - 2026-12-31 01:15 (Brasília) — A5: ensaio de aluno (L01_ensaio_aluno, só pelo tutorial): blocos SCL feitos, compilou 0 erros; 6 lacunas do tutorial corrigidas. Aguarda download do usuário e corretor. Em revisão.
+- 2026-12-31 01:32 (Brasília) — A5: corretor v0.3 no ensaio de aluno (L01_ensaio_aluno, só pelo tutorial): 11/0/3, B4/B4b e A5a/A5b passam. Tutorial suficiente após 6 correções. Falta aluno humano. Em revisão.
