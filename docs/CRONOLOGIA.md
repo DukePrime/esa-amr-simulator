@@ -277,3 +277,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 03:05 (Brasília) — Checkpoint pedido pelo usuário: docs/checkpoints/2026-12-31.md consolidado.
 - 2026-12-31 03:05 (Brasília) — Checkpoint final da lição L01: 2.1 trocado (Forward x Backward), tudo registrado; Em revisão.
 - 2026-12-31 06:25 (Brasília) — L02 Elevação iniciada: pasta 02_Licoes/L02_Elevacao (roteiro, especificação, fontes, testes em rascunho; exercícios com estado da prova) e prévia 3D local da elevação (09_Simulacao_3D/Previa_Elevacao/previa_elevacao.html, fora do git). Godot em uso não alterado. Em revisão.
+- 2026-12-31 07:26 (Brasília) — L02: tutorial.html e gabarito SCL do Aluno_Spindle_Limite em rascunho (fora do git, não compilado). Próximo: baixar Teste_CM_CAN para provar o 1.1 e criar o projeto do aluno. Em revisão.
