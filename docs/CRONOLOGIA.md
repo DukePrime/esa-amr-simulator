@@ -274,5 +274,6 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 02:44 (Brasília) — A5: STOP/RUN apagou o valor atual 250 (DB não retentivo): 2.1 não provado. Projeto de ensaio com UC x start = 250 e Aluno_Direcao corrigido, compilado, aguarda download + STOP/RUN. Em revisão.
 - 2026-12-31 02:47 (Brasília) — A5: 2.1 com UC maxVelocity.x=250 baixado+reiniciado NÃO mudou o TargetVelocity (refutado). Substituto vlsLimit.x=250 em FB_Movimento_AMR (ensaio) compilado, aguarda download. Em revisão.
 - 2026-12-31 02:55 (Brasília) — A5: limiteVls.x=250 também não muda a velocidade (refutado). 2.1 trocado por Forward x Backward (medido ±354676). Ensaio restaurado (5000), CPU ainda com 250 até novo download. Em revisão.
+- 2026-12-31 03:05 (Brasília) — Checkpoint pedido pelo usuário: docs/checkpoints/2026-12-31.md consolidado.
 - 2026-12-31 03:05 (Brasília) — Checkpoint final da lição L01: 2.1 trocado (Forward x Backward), tudo registrado; Em revisão.
 - 2026-12-31 06:25 (Brasília) — L02 Elevação iniciada: pasta 02_Licoes/L02_Elevacao (roteiro, especificação, fontes, testes em rascunho; exercícios com estado da prova) e prévia 3D local da elevação (09_Simulacao_3D/Previa_Elevacao/previa_elevacao.html, fora do git). Godot em uso não alterado. Em revisão.
