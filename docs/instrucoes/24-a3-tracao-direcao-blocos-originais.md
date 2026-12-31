@@ -144,3 +144,17 @@ Godot reaberto pelo usuário (versão com os fins de curso BG1 a BG4 em %IB57; a
 Observação: na fase Left a roda traseira ficou em +90° com a tração invertida, que é o mesmo movimento lateral por outro caminho (otimização do bloco original de menor giro). Nenhum fim de curso atuou dentro de ±90°. Tudo FALSE no fim (CW 0000, rampa 0), TIA offline e projeto salvo.
 **Como ver um fim de curso atuar sem criar tags:** no Godot, aba CAN 1, botão "Testar fim de curso" (gira a direção dianteira TL2 além de 90°); com a versão nova, %IB57 do PLC cai para 14 ou 13 (bit do BG da frente) quando o ângulo passa de 92°. Ver em TIA: `Wheels.Front.Steer.ExtraStroke.Left/Right` na Watch table (ficam FALSE), ou no PLCSIM Advanced Tag table o byte de entrada %IB57. Esse ensaio depende do programa v5 do PLC antigo; no projeto de teste atual o bloco original zera o pedido da direção quando o sensor cai. **H**: não executei o ensaio para não provocar falha.
 
+
+## Tutorial: repetir o teste de movimento e ver os fins de curso (31/12/2026)
+Status: giro (RotateLeft/RotateRight) e a **indicação** dos fins de curso no Godot são **Validados** pelo usuário ("vi gira e acender os fim de curso", 22:21 Brasília). O ângulo de acionamento (92°) segue **Hipótese**. A **reação do programa do PLC** ao fim de curso **não foi medida**.
+
+1. **Ponte:** execute `D:\! Selettra IA\ESA\04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat` (escuta `http://127.0.0.1:8402/`). Não feche a janela.
+2. **PLCSIM Advanced:** instância `AMR_Test` em RUN (menu do S7-PLCSIM Advanced, aba da instância; não crie nem remova instâncias).
+3. **Godot:** abra `D:\! Selettra IA\ESA\Godot\esa_prova` com `D:\! Selettra IA\ESA\Ferramentas\Godot\Godot_v4.8-stable_win64.exe --path .` (ou o atalho que você usa). Aba **ESA · Drive virtual MOONS · CAN 1**, painel "Ligação com o PLC", botão **Conectar** (ponte 127.0.0.1:8402).
+4. **TIA Portal:** abra `D:\! Selettra IA\ESA\04_Automacao\Projetos_TIA\Teste_CM_CAN\Teste_CM_CAN\Teste_CM_CAN.ap20`. Árvore do projeto: `-KF002 [CPU 1515SP PC]` > `Software PLC_2` > `Watch and force tables` > `Watch table_2`. Menu **Online > Go online** e o botão dos óculos (Monitor all).
+5. **Comandar:** na `Watch table_2` clique na linha do comando (`"Wheels".Input.ManualComands.Forward/Backward/Left/Right/RotateLeft/RotateRight`), **Ctrl+F2** (valor 1 na coluna Modify), clique de novo na linha e **Shift+F5** (Modify now). Para parar: **Ctrl+F3** e **Shift+F5**. Confirme na coluna Monitor value; se não mudou, repita o Shift+F5.
+6. **Ver no Godot (3D e aba CAN 1):** as rodas giram para ±90° em Left/Right/Rotate e voltam a 0° em Forward/Backward; o drive mostra "habilitado" (CW 000F, SW 0637).
+7. **Ver os fins de curso:** no Godot, aba CAN 1, botão **Testar fim de curso** (gira a direção dianteira TL2 além de 90°). Os indicadores BG acendem quando o ângulo passa de 92° (BG1 direita e BG2 esquerda da frente, BG3 direita e BG4 esquerda de trás); no PLCSIM/TIA o `%IB57` cai de 15 para o valor do bit acionado. A reação do bloco original (zerar o pedido de direção) é **H**, não medida.
+8. **Ao terminar:** todos os comandos FALSE, **Online > Go offline**, **Project > Save project** (Ctrl+S).
+Observações: o painel de operação do simulador antigo não move mais o AMR; o comando vem só do TIA. Prints do TIA para este tutorial ficam em `D:\! Selettra IA\ESA Academy\05_Evidencias` (fora do git).
+
