@@ -233,3 +233,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 
 - 2026-12-31 22:21 (Brasília) — A3: giro (RotateLeft/RotateRight) e fins de curso virtuais da direção marcados Validado (usuário: "vi gira e acender os fim de curso"). Ângulo de acionamento 92° segue Hipótese.
 
+- 2026-12-31 22:39 (Brasília) — Decisão do usuário: o ângulo de acionamento dos fins de curso virtuais da direção fica em 92° ("deixe em 92"). É decisão de projeto do simulador, não um valor confirmado no AMR real.
