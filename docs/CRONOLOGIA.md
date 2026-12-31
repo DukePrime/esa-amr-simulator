@@ -283,3 +283,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 04:35 (Brasília) — Checkpoint pedido pelo usuário ("vamos continuar amanhã"): docs/checkpoints/2026-12-31-0435.md.\n
 - 2026-12-31 12:00 (Brasília) — L02: Watch table Elevacao_Teste repetida; causa da partida que falha provada (watchdog 1,5 s do sys - CIA402 x troca Godot-ponte de ~250 ms). Projetos L02_aluno_vazio e L02_gabarito_instrutor criados e compilados (sem download). Em revisão.
 - 2026-12-31 12:07 (Brasília) — L02: troca Godot-ponte em thread (http_rapido_thread.gd); elevação 160/40/160/40 mm pela Watch table Elevacao_Teste do TIA com sucesso. Em revisão (falta reiniciar o Godot do usuário e confirmação no 3D).
+- 2026-12-31 12:38 (Brasília) — L02: 3 ciclos 40↔160 mm pela Elevacao_Teste com o Godot corrigido; 3D acompanhou (prints). Em revisão até o usuário confirmar a olho.

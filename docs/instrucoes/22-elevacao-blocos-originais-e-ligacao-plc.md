@@ -97,3 +97,9 @@ Observações: sem o Reset de alarmes as primeiras tentativas não moveram (caus
 - Medido com uma instância de teste: ~26 atualizações/s (antes ~4/s); a sequência 0231, 0233, 0637 completa e a mesa vai de 87,5 a 40 mm em ~7 s.
 - Pela Watch table `Elevacao_Teste` (Modify now), com o `L02_aluno_vazio` online: 160, 40, 160 e 40 mm, todas as pernas partiram. Na 3ª perna a posição lida foi 137,6 mm e só foi confirmada ao partir a 4ª; a 4ª chegou a 40,0 mm.
 - Falta o usuário reiniciar o Godot dele para valer, e confirmar no 3D.
+
+## Teste no 3D com o Godot corrigido (31/12/2026 12:32 a 12:38, Em revisão)
+- Godot novo (PID 19800, aberto 12:22, com `http_rapido_thread.gd`), aba CAN 2 ligada ao PLC de teste; TIA com `L02_aluno_vazio` online, tabela `Elevacao_Teste`, Modify now (Shift+F9 duas vezes).
+- 3 ciclos 40↔160 mm (6 pernas) com Reset antes de cada perna. Prints do Godot mostram: média da mesa 101,3 → 152,9 → 55,4 → 33,1 → 107,2 → 152,9 → 78,5 → 135,9 → 101,9 → 52,5 mm; as placas amarelas da mesa sobem e descem no 3D, o desenho lateral acompanha e os rótulos TL5 a TL8 ficam verdes em movimento. A diferença entre cantos ficou em 0,0 a 0,1 mm.
+- Final: 40,04 mm, comandos em FALSE, TIA offline. Sem download e sem alterar a lógica original.
+- Observação: o 3D mostra o movimento, mas o desenho da mesa é pequeno em relação ao chassi; a leitura mais clara é a altura média em mm e o desenho lateral. A confirmação do usuário (olhar) segue pendente.
