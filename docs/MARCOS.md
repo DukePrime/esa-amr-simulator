@@ -69,3 +69,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 
 
 **31/12/2026 (A4, L01):** T7 e T8 do gabarito passaram parcialmente no PLCSIM; clareza do tutorial aprovada pelo usuário; versão LAD compilada (não testada). Segue **Em revisão**. Próximo: A5 (correção automática); ver docs/checkpoints/2026-12-31.md.
+
+**31/12/2026 (A5, correção automática):** iniciado, v0.1 Em revisão. Script em `bridge/academia/` (e na pasta da lição). Rodado no gabarito: 7 passou, 0 falhou, 5 não executados. Falta provar a reprovação com o bloco vazio e as variantes E1 a E5.
