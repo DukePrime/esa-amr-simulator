@@ -287,3 +287,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 13:25 (Brasília) — L02: usuário confirmou no chat do projeto ("deu certo") que viu a mesa se mover no 3D com o comando pela Watch table do TIA. Elevação nos dois sentidos **Validada** (40↔160 mm, PLCSIM). Continuam hipóteses: 7/24 mm por volta, sentido e ordem dos bytes; topo de 168 mm não testado.
 - 2026-12-31 13:30 (Brasília) — L02: gabarito do instrutor aberto no TIA e compilado (0 erros), pronto para o usuário baixar; corretor L02 v0.1 escrito (fora do git), não rodado. Exercício 1.1 Validado pelo usuário (3D).
 - 2026-12-31 13:59 (Brasília) — L02: gabarito baixado pelo usuário; corretor L02 7/7 PASSOU no PLCSIM. Aluno vazio compilado, aguardando download para a prova negativa.
+- 2026-12-31 14:08 (Brasília) — L02: prova negativa no PLCSIM com o aluno vazio: corretor 1 PASSOU/6 FALHOU (gabarito 7/7). Critério do exercício 3 provado.
