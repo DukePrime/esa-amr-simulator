@@ -258,3 +258,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 00:12 (Brasília) — Checkpoint consolidado de A4/A5 em docs/checkpoints/2026-12-31.md e MARCOS atualizado.
 - 2026-12-31 00:17 (Brasília) — A5: preparado o ensaio das variantes erradas: projeto L01_variantes_E1_E5 (blocos E1 a E5 + DB_Ensaio com seletor), compila 0 erros, salvo, sem download. Corretor v0.2 (B1b e B3c) e ensaio_variantes.ps1. Aguarda download do usuário. Em revisão.
 - 2026-12-31 00:13 (Brasília) — Checkpoint pedido pelo usuário ("faça checkpoint"): docs/checkpoints/2026-12-31.md. Correção de datas: registros da noite de 30/12 (horário de Brasília) estavam marcados como 31/12.
+- 2026-12-31 00:25 (Brasília) — A5: ensaio das variantes rodado na CPU (usuário baixou L01_variantes_E1_E5): E1 a E5 reprovaram pelo critério esperado (A2/A3, A4, B4, B1b, B3c) e a correta não reprovou. Tudo limpo, TIA offline. Em revisão.

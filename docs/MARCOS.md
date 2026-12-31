@@ -73,3 +73,4 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **30/12/2026 (A5, correção automática):** iniciado, v0.1 Em revisão. Script em `bridge/academia/` (e na pasta da lição). Rodado no gabarito: 7 passou, 0 falhou, 5 não executados. Falta provar a reprovação com o bloco vazio e as variantes E1 a E5.
 
 **31/12/2026 00:12 (checkpoint A4/A5):** corretor aprova gabarito SCL e LAD (A1 a A5, B1 a B5) e reprova o bloco vazio; falta E1 a E5 e aluno real. Ver docs/checkpoints/2026-12-31.md. Segue Em revisão.
+**31/12/2026 (A5):** corretor v0.2 prova a reprovação do vazio e das variantes E1 a E5 e aprova o gabarito SCL e LAD. Segue Em revisão (falta aluno real).
