@@ -291,3 +291,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 14:10 (Brasília) — L02: variante 2.1 (falha plantada no home) preparada e compilada em L02_falha_2_1, aguardando download para provar.
 - 2026-12-31 14:52 (Brasília) — L02: variante 2.1 baixada; corretor 5 PASSOU/2 FALHOU (E2, E3) como previsto. Falha plantada provada no PLCSIM.
 - 2026-12-31 15:48 (Brasília) — L02: usuário baixou o L02_aluno_vazio na AMR_Test; corretor 1 PASSOU/6 FALHOU, CPU sem a falha 2.1.
+- 2026-12-31 15:53 (Brasília) — M3/L03 iniciado: levantamento só de leitura dos fins de curso de direção; achado: mensagem 02 do sys - Steer lê o sensor Right (não corrigido). Ver instrucoes/23.
