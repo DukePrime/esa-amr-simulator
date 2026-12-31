@@ -105,3 +105,19 @@ Hardware só do Teste: a interface do CLP `-KF002/Software PLC_2` foi renomeada 
 Glue `FC_Tracao_Direcao_Original`: `"FB - System_DB"(PRM := "System_PRM_ESA".PRM, this := "System", mc := "Mc")`. `"System".Status.Booted := TRUE` segue forçado depois da chamada (o `Booting` original leva ~10 s e depende de receita e handshake de segurança que não existem no Teste). Decisão aberta para o usuário.
 
 O que o usuário faz: (1) reiniciar a ponte `D:\! Selettra IA\ESA\04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat`; (2) no TIA, abrir `D:\! Selettra IA\ESA\04_Automacao\Projetos_TIA\Teste_CM_CAN`, CPU `AMR_Test` → Online → Download to device; (3) repetir o teste de movimento.
+
+## Teste de movimento pelo TIA com FB - System original (31/12/2026 21:30-21:36, Em revisão)
+
+Ambiente: PLC AMR_Test em RUN, ponte `EXECUTAR-parte3.bat`, Godot aba CAN 1 conectado (%IB57 = 15). Comandos dados pelo TIA (Watch table_2, Modify now: clicar na linha, Ctrl+F2 e Shift+F5; para zerar Ctrl+F3 e Shift+F5).
+
+**Achado (causa provada).** Com Forward ativo a rampa (`LSimoveC_UC_MoveCtrl_Ramp`) ficava travada em ~2 mm/s (setpoint 500) e o TargetVelocity voltava a 0. O bloco só acelera quando `accelerationReleased` = TRUE (leitura do SCL exportado) e foi medido FALSE com `statAllPivotsInTolerance` = FALSE. Não era `emergencyStopSS1/STO` nem `bootingComplete` (continuam TRUE/FALSE e a rampa subiu mesmo assim).
+**Causa na nossa ponta (Decisão de projeto corrigida).** O Godot enviava o encoder de direção com zero em raw 32768. O `sys - EncoderTZBOT` do TIA (Parameters: CenterMode TRUE, 12 bits x 16 voltas, 65536 contagens = 1440 graus) lê 32768 como -720 graus. Zero correto = raw 0; negativo = 65536 - |raw|. Corrigido em `nucleo/amr_map.gd` do Godot (fora do git deste repositório; testes 71/71). Sem download no PLC.
+
+**Medições depois da correção:**
+| Comando | CW / SW | TargetVelocity | Rampa | Encoders direção |
+|---|---|---|---|---|
+| Forward | 000F / 0637 | -354676 (VelActual -354667) | x = 500 | raw 0 (0 grau) |
+| Left | 000F / 0637 | -248273 | y = 350 | 61440 = -90 graus (frente e traseira), depois estável |
+Tudo FALSE no fim; CW 0000, rampa 0. `Mode.Manual` continua TRUE escrito pelo programa.
+**Pendente:** confirmação visual do usuário no Godot 3D; Backward, Right, RotateLeft/Right; fins de curso da direção. "Ligação bloqueada" aparece quando o PLC manda CW 0 (sem comando), não é falha.
+Hipóteses mantidas: `Wheels.FromSafety.Enabled` = TRUE (stub), `System.Status.Booted` forçado no glue, `System_PRM_ESA` simulado.
