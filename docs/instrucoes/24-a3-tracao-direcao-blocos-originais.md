@@ -121,3 +121,15 @@ Ambiente: PLC AMR_Test em RUN, ponte `EXECUTAR-parte3.bat`, Godot aba CAN 1 cone
 Tudo FALSE no fim; CW 0000, rampa 0. `Mode.Manual` continua TRUE escrito pelo programa.
 **Pendente:** confirmação visual do usuário no Godot 3D; Backward, Right, RotateLeft/Right; fins de curso da direção. "Ligação bloqueada" aparece quando o PLC manda CW 0 (sem comando), não é falha.
 Hipóteses mantidas: `Wheels.FromSafety.Enabled` = TRUE (stub), `System.Status.Booted` forçado no glue, `System_PRM_ESA` simulado.
+
+### Direção e Backward pelo TIA (31/12/2026 21:37-21:40 Brasília, Em revisão)
+Left 21:37:04 a ~21:37:25; Right 21:37:52 a ~21:38:10 (sobreposto com Backward até 21:39:20 por falha do Modify now, ver nota); Backward puro 21:39:36 a 21:40:00.
+| Comando | Rodas (encoder F/R) | TL1/TL3 TargetVelocity | Rampa |
+|---|---|---|---|
+| Left | raw 61440 = -90° | -248273 | y = +350 |
+| Right | permaneceu em -90° | +248273 | y = -350 |
+| Backward + Right (acidental) | raw ~63943 = ~-35° | +354676 | x = -410, y = -287 |
+| Backward | raw 0 = 0° | +354676 (oposto ao Forward) | x = -500 |
+Fins de curso %IB57 = 15 durante todo o teste; sem falha; tudo FALSE no fim (CW 0000, rampa 0). Tração para frente: o usuário disse "sim eu vi" às 21:35 segundo a coordenação (status Em revisão até a citação do usuário constar). Direção: aguardando confirmação visual do usuário no 3D.
+Nota de procedimento: Shift+F5 (Modify now) só vale com o monitor ligado (ícone de óculos) e às vezes precisa ser repetido; conferir o valor monitorado após cada comando.
+Pendente: fins de curso da direção (bits ls do Godot), RotateLeft/Right.
