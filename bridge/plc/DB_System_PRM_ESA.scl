@@ -1,0 +1,12 @@
+// ESA - DB de teste que substitui o campo "Global".interface.mc.fromMc.basic.omSiemensReserve02
+// No AMR esse campo carrega a receita (udtSystem - PRM) enviada pelo Master Control.
+// No Teste a biblioteca LSimoveC tem esse campo como Bool, entao o PRM vem deste DB simulado.
+// Decisao de projeto (simulado, nao e o dado original do AMR).
+DATA_BLOCK "System_PRM_ESA"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR 
+      PRM : "udtSystem - PRM";
+   END_VAR
+BEGIN
+END_DATA_BLOCK

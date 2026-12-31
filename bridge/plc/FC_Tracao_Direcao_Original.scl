@@ -45,8 +45,10 @@ BEGIN
    "Wheels".Rear.Steer.Inputs.ExtraStroke.Right  := %I57.2;   // BG3
    "Wheels".Rear.Steer.Inputs.ExtraStroke.Left   := %I57.3;   // BG4
 
-   // ---- FB - System ORIGINAL: NAO chamado no Teste (30/12/2026). Importado sem alteracao, mas nao compila no projeto de teste:
-   // faltam constantes de hardware Local~PlcAddress e Local~PROFINET_IO-System, "STANDARD <> SFT".System.ToSafety.* e os DBs Aux. Ver docs/instrucoes/24.
+   // ---- FB - System ORIGINAL, sem alteracao (FB - Main NW35 do AMR: PRM vem de Global.interface.mc.fromMc.basic.omSiemensReserve02) ----
+   "FB - System_DB"(PRM := "System_PRM_ESA".PRM,
+                    this := "System",
+                    mc := "Mc");
 
    // ---- Contexto SIMULADO (no AMR vem da seguranca/PLS - nao copiados) ----
    "System".Status.Booted := TRUE;

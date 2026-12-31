@@ -87,3 +87,21 @@ Regra do usuário seguida: nenhum bloco foi alterado para compilar. Revertido: r
 ### O que o usuário faz
 1. Reiniciar a ponte: fechar a janela atual e abrir `D:\! Selettra IA\ESA\04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat` (aí `%IB57` passa a 15).
 2. No TIA (projeto `Teste_CM_CAN`): conferir compilação (0 erros) e fazer o download (Online → Download to device). Eu não faço download.
+
+## FB - System com dependências compilando no Teste (30/12/2026 21:0x, Em revisão)
+
+Autorizado pelo usuário ("Sim, trazer as dependências"). Só no projeto `Teste_CM_CAN` (CPU `-KF002`), com backup `04_Automacao\Backups_TIA\Teste_CM_CAN_20261230_antes_dependencias`. O AMR original não foi alterado. Resultado: **compila com 0 erros** (2 avisos: conversão de sinal no glue e ProDiag do `FB - Lift_DB`, sem efeito). Projeto salvo. **Sem download** (o usuário faz).
+
+| Item | Origem | Classificação |
+|---|---|---|
+| `sys - StepActive` (FC19) e DB `Aux` (DB42) | exportados do AMR (somente leitura), sem textos pt-BR | Confirmado (cópia) |
+| `FB - System`, `sys - 00 - Booting`, `01/02/03`, `ProfinetDiag`, `Stepper`, `Emergency`, `Hibernation`, `Recipe` e UDTs | cópia do AMR | Confirmado (cópia) |
+| `FB - System_DB` (DB6) | instância criada no Teste | Decisão de projeto |
+| `STANDARD <> SFT` (DB24) | **não foi possível copiar**: o nome tem `<>` e o TIA recusa exportar para arquivo. O stub ESA ganhou `System.ToSafety` (Id, Booted, ExchangeID.SendOffset/ReceiveOffset) | Decisão de projeto (simulado, não é a segurança original) |
+| `System_PRM_ESA` (`bridge/plc/DB_System_PRM_ESA.scl`) | no AMR o PRM vem de `Global.interface.mc.fromMc.basic.omSiemensReserve02` (receita do Master Control); no Teste esse campo da biblioteca LSimoveC é Bool, então o PRM vem deste DB | Decisão de projeto (simulado) |
+
+Hardware só do Teste: a interface do CLP `-KF002/Software PLC_2` foi renomeada de "PROFINET onboard_1" para **PlcAddress**, ligada à sub-rede **PN/IE_1**, com um **sistema IO PROFINET** criado. Isso cria as constantes `Local~PlcAddress` e `Local~PROFINET_IO-System` usadas por `sys - 02/03` e `sys - ProfinetDiag`. Endereços de I/O (`%IB1..64`, `%IB57`, `%IB3000..`, `%IB3999..`), CM CAN, elevação e bateria não foram tocados.
+
+Glue `FC_Tracao_Direcao_Original`: `"FB - System_DB"(PRM := "System_PRM_ESA".PRM, this := "System", mc := "Mc")`. `"System".Status.Booted := TRUE` segue forçado depois da chamada (o `Booting` original leva ~10 s e depende de receita e handshake de segurança que não existem no Teste). Decisão aberta para o usuário.
+
+O que o usuário faz: (1) reiniciar a ponte `D:\! Selettra IA\ESA\04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat`; (2) no TIA, abrir `D:\! Selettra IA\ESA\04_Automacao\Projetos_TIA\Teste_CM_CAN`, CPU `AMR_Test` → Online → Download to device; (3) repetir o teste de movimento.
