@@ -1,4 +1,4 @@
-<#
+﻿<#
  ESA Academy - Corretor automatico da L01 (tracao e direcao). Em revisao, v0.3, 31/12/2026 (sentinela nas saidas dos DBs de instancia).
  Le e escreve SOMENTE o DB_Aluno_Teste (interface de teste do ESA) na instancia PLCSIM Advanced AMR_Test.
  Nao baixa nada, nao cria/para instancias, nao escreve nos comandos do AMR (%Q, Wheels, Generals). Unica escrita fora do DB_Aluno_Teste: sentinela nas SAIDAS dos DBs de instancia do aluno (ver Poison).
@@ -86,15 +86,16 @@ try {
   Set-B 'EnableDirecao' $true
   Set-F 'AnguloPedido' $esp; Wait-Scan
   if ((Get-A 'NaPosicao').Bool -and [math]::Abs((Get-A 'RpmSaida').Float) -lt 0.01) { Add-R 'B2' 'PASSOU' 'pedido = lido: NaPosicao=TRUE, RpmSaida=0' } else { Add-R 'B2' 'FALHOU' ("pedido = lido: NaPosicao={0}, RpmSaida={1:N1}. Causa provavel: banda morta de 1 grau ausente." -f (Get-A 'NaPosicao').Bool,(Get-A 'RpmSaida').Float) }
+  $zeroHint = { param($r) if ([math]::Abs($r) -lt 0.01) { ' Se RpmSaida ficou em 0 com os fins de curso livres, confira o bloqueio por fim de curso: bit 1 = livre, entao a condicao de bloqueio usa NOT BgDirLivre / NOT BgEsqLivre (sentido invertido?).' } else { '' } }
   $bgE = (Get-A 'BgEsqLivre').Bool; $bgD = (Get-A 'BgDirLivre').Bool
   if ($bgE -and $bgD) {
     Set-F 'AnguloPedido' ($esp - 30); Wait-Scan; $r = (Get-A 'RpmSaida').Float
     $e = -[math]::Min($kp * 30, $rmax)
-    if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3' 'PASSOU' ("pedido {0:N1} graus: RpmSaida={1:N1} (esperado {2:N1})" -f ($esp-30),$r,$e) } else { Add-R 'B3' 'FALHOU' ("pedido {0:N1}: RpmSaida={1:N1}, esperado {2:N1}. Causa provavel: ganho Kp, limite RpmMax ou sinal do erro (pedido - lido)." -f ($esp-30),$r,$e) }
+    if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3' 'PASSOU' ("pedido {0:N1} graus: RpmSaida={1:N1} (esperado {2:N1})" -f ($esp-30),$r,$e) } else { Add-R 'B3' 'FALHOU' (("pedido {0:N1}: RpmSaida={1:N1}, esperado {2:N1}. Causa provavel: ganho Kp, limite RpmMax ou sinal do erro (pedido - lido)." -f ($esp-30),$r,$e)+(& $zeroHint $r)) }
     Set-F 'AnguloPedido' ($esp + 30); Wait-Scan; $r = (Get-A 'RpmSaida').Float; $e = [math]::Min($kp * 30, $rmax)
-    if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3b' 'PASSOU' ("pedido {0:N1}: RpmSaida={1:N1}" -f ($esp+30),$r) } else { Add-R 'B3b' 'FALHOU' ("pedido {0:N1}: RpmSaida={1:N1}, esperado {2:N1}." -f ($esp+30),$r,$e) }
+    if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3b' 'PASSOU' ("pedido {0:N1}: RpmSaida={1:N1}" -f ($esp+30),$r) } else { Add-R 'B3b' 'FALHOU' (("pedido {0:N1}: RpmSaida={1:N1}, esperado {2:N1}."+(& $zeroHint $r)) -f ($esp+30),$r,$e) }
     Set-F 'AnguloPedido' ($esp + 5); Wait-Scan; $r = (Get-A 'RpmSaida').Float; $e = [math]::Min($kp * 5, $rmax)
-    if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3c' 'PASSOU' ("pedido {0:N1} (erro 5 graus): RpmSaida={1:N1} (esperado {2:N1})" -f ($esp+5),$r,$e) } else { Add-R 'B3c' 'FALHOU' ("erro de 5 graus: RpmSaida={0:N1}, esperado Kp x 5 = {1:N1}. Causa provavel: Kp fixo/diferente do DB (valor de Kp no bloco) ou ganho errado." -f $r,$e) }
+    if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3c' 'PASSOU' ("pedido {0:N1} (erro 5 graus): RpmSaida={1:N1} (esperado {2:N1})" -f ($esp+5),$r,$e) } else { Add-R 'B3c' 'FALHOU' (("erro de 5 graus: RpmSaida={0:N1}, esperado Kp x 5 = {1:N1}. Causa provavel: Kp fixo/diferente do DB (valor de Kp no bloco) ou ganho errado." -f $r,$e)+(& $zeroHint $r)) }
     Add-R 'B4' 'NAO EXECUTADO' 'bloqueio por fim de curso: exige BG acionado. No Godot: Testar fim de curso (ou direcao alem de 92 graus) e rode de novo.'
   } else {
     $sent = if (-not $bgE) { 'Left' } else { 'Right' }
