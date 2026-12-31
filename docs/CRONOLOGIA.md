@@ -275,3 +275,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 02:47 (Brasília) — A5: 2.1 com UC maxVelocity.x=250 baixado+reiniciado NÃO mudou o TargetVelocity (refutado). Substituto vlsLimit.x=250 em FB_Movimento_AMR (ensaio) compilado, aguarda download. Em revisão.
 - 2026-12-31 02:55 (Brasília) — A5: limiteVls.x=250 também não muda a velocidade (refutado). 2.1 trocado por Forward x Backward (medido ±354676). Ensaio restaurado (5000), CPU ainda com 250 até novo download. Em revisão.
 - 2026-12-31 03:05 (Brasília) — Checkpoint pedido pelo usuário: docs/checkpoints/2026-12-31.md consolidado.
+- 2026-12-31 03:05 (Brasília) — Checkpoint final da lição L01: 2.1 trocado (Forward x Backward), tudo registrado; Em revisão.
