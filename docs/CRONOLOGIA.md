@@ -290,3 +290,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 14:08 (Brasília) — L02: prova negativa no PLCSIM com o aluno vazio: corretor 1 PASSOU/6 FALHOU (gabarito 7/7). Critério do exercício 3 provado.
 - 2026-12-31 14:10 (Brasília) — L02: variante 2.1 (falha plantada no home) preparada e compilada em L02_falha_2_1, aguardando download para provar.
 - 2026-12-31 14:52 (Brasília) — L02: variante 2.1 baixada; corretor 5 PASSOU/2 FALHOU (E2, E3) como previsto. Falha plantada provada no PLCSIM.
+- 2026-12-31 15:48 (Brasília) — L02: usuário baixou o L02_aluno_vazio na AMR_Test; corretor 1 PASSOU/6 FALHOU, CPU sem a falha 2.1.
