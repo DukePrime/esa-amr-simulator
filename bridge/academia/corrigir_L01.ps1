@@ -1,7 +1,7 @@
 <#
- ESA Academy - Corretor automatico da L01 (tracao e direcao). Em revisao, v0.2, 31/12/2026.
+ ESA Academy - Corretor automatico da L01 (tracao e direcao). Em revisao, v0.3, 31/12/2026 (sentinela nas saidas dos DBs de instancia).
  Le e escreve SOMENTE o DB_Aluno_Teste (interface de teste do ESA) na instancia PLCSIM Advanced AMR_Test.
- Nao baixa nada, nao cria/para instancias, nao escreve nos comandos do AMR (%Q, Wheels, Generals).
+ Nao baixa nada, nao cria/para instancias, nao escreve nos comandos do AMR (%Q, Wheels, Generals). Unica escrita fora do DB_Aluno_Teste: sentinela nas SAIDAS dos DBs de instancia do aluno (ver Poison).
  Saida: PASSOU / FALHOU (com causa provavel) / NAO EXECUTADO (pre-condicao ausente, com o que fazer).
 #>
 param([string]$Instancia = 'AMR_Test', [string]$Saida = '')
@@ -14,7 +14,16 @@ $P = 'DB_Aluno_Teste.'
 function Get-A([string]$n) { $sim.Read($P + $n) }
 function Set-F([string]$n, [double]$v) { $sim.WriteFloat($P + $n, [single]$v) }
 function Set-B([string]$n, [bool]$v) { $sim.WriteBool($P + $n, $v) }
-function Wait-Scan { Start-Sleep -Milliseconds 700 }
+# Sentinela: os blocos do aluno guardam as saidas nos DBs de instancia entre execucoes e entre downloads. Um bloco vazio ou incompleto
+# herdaria o valor antigo (ex.: CW=0006 de um programa anterior) e pareceria acertar. Antes de cada espera, marca as saidas dos DBs de instancia
+# do aluno com valores impossiveis: um bloco que escreve a saida a cada ciclo sobrescreve em ate 1 ciclo; um que nao escreve fica com o sentinela e reprova.
+$instTr = @('Aluno_Tracao_DB','Aluno_Tracao_LAD_DB','Aluno_Tracao_E1_DB','Aluno_Tracao_E2_DB') | ? { $n = $_; [bool]($sim.TagInfos | ? Name -eq ($n + '.ControlWord')) }
+$instDi = @('Aluno_Direcao_DB','Aluno_Direcao_E3_DB','Aluno_Direcao_E5_DB') | ? { $n = $_; [bool]($sim.TagInfos | ? Name -eq ($n + '.RpmSaida')) }
+function Poison {
+  foreach ($d in $instTr) { $sim.WriteUInt16($d + '.ControlWord', [uint16]0xFFFF); $sim.WriteInt32($d + '.AlvoPps', [int]77777); $sim.WriteInt8($d + '.Modo', [sbyte]99); $sim.WriteBool($d + '.Falha', $false); $sim.WriteBool($d + '.Habilitado', $false) }
+  foreach ($d in $instDi) { $sim.WriteFloat($d + '.RpmSaida', [single]999.0); $sim.WriteBool($d + '.NaPosicao', $false); $sim.WriteBool($d + '.Bloqueado', $false) }
+}
+function Wait-Scan { Poison; Start-Sleep -Milliseconds 700 }
 $temEnsaio = [bool]($sim.TagInfos | ? Name -eq 'DB_Ensaio.UsaEncSimulado')
 $res = New-Object System.Collections.Generic.List[object]
 function Add-R([string]$id, [string]$est, [string]$txt) { $res.Add([pscustomobject]@{Id=$id; Estado=$est; Detalhe=$txt}); $c = @{PASSOU='Green';FALHOU='Red'}[$est]; if (-not $c) { $c = 'Yellow' }; Write-Host ("[{0}] {1}: {2}" -f $est, $id, $txt) -ForegroundColor $c }
@@ -105,6 +114,6 @@ $p = ($res | ? Estado -eq 'PASSOU').Count; $f = ($res | ? Estado -eq 'FALHOU').C
 Write-Host ""; Write-Host ("RESULTADO: {0} passou, {1} falhou, {2} nao executado." -f $p,$f,$n) -ForegroundColor Cyan
 if (-not $Saida) { $Saida = Join-Path $PSScriptRoot ("..\evidencias\corretor_{0}.txt" -f (Get-Date -Format 'yyyyMMdd_HHmmss')) }
 $dir = Split-Path $Saida; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
-(@("Corretor L01 v0.2 (Em revisao) - " + (Get-Date -Format 'dd/MM/yyyy HH:mm:ss') + " - instancia $Instancia") + ($res | % { "[{0}] {1}: {2}" -f $_.Estado,$_.Id,$_.Detalhe }) + "RESULTADO: $p passou, $f falhou, $n nao executado.") | Set-Content -Encoding UTF8 $Saida
+(@("Corretor L01 v0.3 (Em revisao) - " + (Get-Date -Format 'dd/MM/yyyy HH:mm:ss') + " - instancia $Instancia") + ($res | % { "[{0}] {1}: {2}" -f $_.Estado,$_.Id,$_.Detalhe }) + "RESULTADO: $p passou, $f falhou, $n nao executado.") | Set-Content -Encoding UTF8 $Saida
 Write-Host "Relatorio: $Saida"
 if ($f -gt 0) { exit 1 } else { exit 0 }
