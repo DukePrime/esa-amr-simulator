@@ -227,3 +227,5 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 21:41 (Brasília) — A3: tração para frente marcada Validado (usuário: "sim eu vi", 21:35); direção e ré Em revisão. TIA offline, projeto Teste_CM_CAN salvo, todos os comandos FALSE.
 - 2026-12-31 22:10 (Brasília) — A3: direção (Left/Right) e ré (Backward) marcadas Validado (usuário: "sim eu vi"). Pendentes: fins de curso da direção, RotateLeft/Right.
 
+- 2026-12-31 22:30 (Brasília) — A3: Godot passa a enviar os fins de curso virtuais da direção (BG1 a BG4, %IB57 bits 0..3, NF, acionam além de 92° por hipótese; 72/72 testes do Godot). A2: guia do padrão de programação escrito (Em revisão, aguarda aprovação do usuário; arquivo local fora do git).
+
