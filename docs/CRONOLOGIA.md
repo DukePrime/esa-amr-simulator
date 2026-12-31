@@ -242,3 +242,5 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 
 - 2026-12-31 22:48 (Brasília) — A4: no projeto do aluno (cópia, fora do git) criados blocos vazios do exercício L01 (Aluno_Tracao, Aluno_Direcao, Aluno_AnguloDoEncoder, DB_Aluno_Teste, FC_Teste_Aluno) e uma cópia separada com a solução de referência; as duas compilam com 0 erros. Só compilou: não testado no PLCSIM, sem download. Em revisão.
 
+- 2026-12-31 23:08 (Brasília) — A4: usuário baixou a versão VAZIA do aluno na AMR_Test; T7/T8 com estímulo em DB_Aluno_Teste falharam como previsto (CW 0000, AlvoPps 0, RpmSaida 0), provando que o teste reprova bloco vazio. Gabarito ainda precisa de download do usuário para T7/T8 positivos. Em revisão.
+
