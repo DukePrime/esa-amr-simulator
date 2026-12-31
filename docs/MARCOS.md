@@ -54,22 +54,22 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 
 **30/12/2026 (ESA Academy):** marcos A1 a A6 definidos em `docs/academy/Regras_ESA_Academy.md`, seção 10. A1 aprovado pelo usuário em 30/12/2026 ("Creio que já temos como dar início ao projeto"). Em andamento: A2 (guia do padrão) e A3 (blocos originais de tração e direção).
 
-**31/12/2026 (A3, tração e direção):** tração para frente comandada pelo TIA com o FB - System original: **Validado** (o usuário viu as rodas e o AMR andarem no Godot, "sim eu vi", 21:35, repassado pela coordenação). Direção (Left/Right a -90°) e ré (Backward): medidos no PLCSIM, **Em revisão** até confirmação visual do usuário. Causa da rampa travada: encoder de direção do Godot com zero errado, corrigido (raw 0).
+**30/12/2026 (A3, tração e direção):** tração para frente comandada pelo TIA com o FB - System original: **Validado** (o usuário viu as rodas e o AMR andarem no Godot, "sim eu vi", 21:35, repassado pela coordenação). Direção (Left/Right a -90°) e ré (Backward): medidos no PLCSIM, **Em revisão** até confirmação visual do usuário. Causa da rampa travada: encoder de direção do Godot com zero errado, corrigido (raw 0).
 
-**31/12/2026 (A3, direção e ré):** Left/Right (rodas a -90°) e Backward comandados pelo TIA com os blocos originais: **Validado** pelo usuário ("sim eu vi", 22:10 Brasília, ao ver os três no 3D do Godot). Pendentes: fins de curso da direção, RotateLeft/RotateRight.
-
-
-**31/12/2026 (A3, giro e fins de curso da direção):** RotateLeft/RotateRight comandados pelo TIA e fins de curso virtuais BG1 a BG4 do Godot: **Validado** pelo usuário ("vi gira e acender os fim de curso", 22:21 Brasília). Ressalva: o ângulo de acionamento dos fins de curso (92°) continua **Hipótese**. Pendente: lição piloto.
+**30/12/2026 (A3, direção e ré):** Left/Right (rodas a -90°) e Backward comandados pelo TIA com os blocos originais: **Validado** pelo usuário ("sim eu vi", 22:10 Brasília, ao ver os três no 3D do Godot). Pendentes: fins de curso da direção, RotateLeft/RotateRight.
 
 
-**31/12/2026 (A2, guia do padrão de programação):** guia **aprovado pelo usuário** ("aprovado", 22:40 Brasília). Arquivo local, fora do git: `D:\! Selettra IA\ESA Academy\01_Padrao_de_programacao\Guia_do_padrao_de_programacao.md`. Próximo: lição piloto (L01, tração e direção).
+**30/12/2026 (A3, giro e fins de curso da direção):** RotateLeft/RotateRight comandados pelo TIA e fins de curso virtuais BG1 a BG4 do Godot: **Validado** pelo usuário ("vi gira e acender os fim de curso", 22:21 Brasília). Ressalva: o ângulo de acionamento dos fins de curso (92°) continua **Hipótese**. Pendente: lição piloto.
 
 
-**31/12/2026 (A4, lição piloto L01):** iniciada. Primeira versão em `D:\! Selettra IA\ESA Academy\02_Licoes\L01_Tracao_e_direcao` (tutorial.html, especificação, fontes, testes, gabarito do instrutor), **Em revisão**. Critério do marco (uma pessoa da equipe faz sozinha) ainda não cumprido. Faltam: projeto do aluno com blocos vazios, compilar e testar a solução de referência, prints do TIA, corretor (A5).
+**30/12/2026 (A2, guia do padrão de programação):** guia **aprovado pelo usuário** ("aprovado", 22:40 Brasília). Arquivo local, fora do git: `D:\! Selettra IA\ESA Academy\01_Padrao_de_programacao\Guia_do_padrao_de_programacao.md`. Próximo: lição piloto (L01, tração e direção).
 
 
-**31/12/2026 (A4, L01):** T7 e T8 do gabarito passaram parcialmente no PLCSIM; clareza do tutorial aprovada pelo usuário; versão LAD compilada (não testada). Segue **Em revisão**. Próximo: A5 (correção automática); ver docs/checkpoints/2026-12-31.md.
+**30/12/2026 (A4, lição piloto L01):** iniciada. Primeira versão em `D:\! Selettra IA\ESA Academy\02_Licoes\L01_Tracao_e_direcao` (tutorial.html, especificação, fontes, testes, gabarito do instrutor), **Em revisão**. Critério do marco (uma pessoa da equipe faz sozinha) ainda não cumprido. Faltam: projeto do aluno com blocos vazios, compilar e testar a solução de referência, prints do TIA, corretor (A5).
 
-**31/12/2026 (A5, correção automática):** iniciado, v0.1 Em revisão. Script em `bridge/academia/` (e na pasta da lição). Rodado no gabarito: 7 passou, 0 falhou, 5 não executados. Falta provar a reprovação com o bloco vazio e as variantes E1 a E5.
+
+**30/12/2026 (A4, L01):** T7 e T8 do gabarito passaram parcialmente no PLCSIM; clareza do tutorial aprovada pelo usuário; versão LAD compilada (não testada). Segue **Em revisão**. Próximo: A5 (correção automática); ver docs/checkpoints/2026-12-31.md.
+
+**30/12/2026 (A5, correção automática):** iniciado, v0.1 Em revisão. Script em `bridge/academia/` (e na pasta da lição). Rodado no gabarito: 7 passou, 0 falhou, 5 não executados. Falta provar a reprovação com o bloco vazio e as variantes E1 a E5.
 
 **31/12/2026 00:12 (checkpoint A4/A5):** corretor aprova gabarito SCL e LAD (A1 a A5, B1 a B5) e reprova o bloco vazio; falta E1 a E5 e aluno real. Ver docs/checkpoints/2026-12-31.md. Segue Em revisão.

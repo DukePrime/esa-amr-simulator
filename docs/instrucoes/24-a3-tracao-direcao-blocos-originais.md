@@ -106,7 +106,7 @@ Glue `FC_Tracao_Direcao_Original`: `"FB - System_DB"(PRM := "System_PRM_ESA".PRM
 
 O que o usuário faz: (1) reiniciar a ponte `D:\! Selettra IA\ESA\04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat`; (2) no TIA, abrir `D:\! Selettra IA\ESA\04_Automacao\Projetos_TIA\Teste_CM_CAN`, CPU `AMR_Test` → Online → Download to device; (3) repetir o teste de movimento.
 
-## Teste de movimento pelo TIA com FB - System original (31/12/2026 21:30-21:36, Em revisão)
+## Teste de movimento pelo TIA com FB - System original (30/12/2026 21:30-21:36, Em revisão)
 
 Ambiente: PLC AMR_Test em RUN, ponte `EXECUTAR-parte3.bat`, Godot aba CAN 1 conectado (%IB57 = 15). Comandos dados pelo TIA (Watch table_2, Modify now: clicar na linha, Ctrl+F2 e Shift+F5; para zerar Ctrl+F3 e Shift+F5).
 
@@ -122,7 +122,7 @@ Tudo FALSE no fim; CW 0000, rampa 0. `Mode.Manual` continua TRUE escrito pelo pr
 **Pendente:** confirmação visual do usuário no Godot 3D; Backward, Right, RotateLeft/Right; fins de curso da direção. "Ligação bloqueada" aparece quando o PLC manda CW 0 (sem comando), não é falha.
 Hipóteses mantidas: `Wheels.FromSafety.Enabled` = TRUE (stub), `System.Status.Booted` forçado no glue, `System_PRM_ESA` simulado.
 
-### Direção e Backward pelo TIA (31/12/2026 21:37-21:40 Brasília, Em revisão)
+### Direção e Backward pelo TIA (30/12/2026 21:37-21:40 Brasília, Em revisão)
 Left 21:37:04 a ~21:37:25; Right 21:37:52 a ~21:38:10 (sobreposto com Backward até 21:39:20 por falha do Modify now, ver nota); Backward puro 21:39:36 a 21:40:00.
 | Comando | Rodas (encoder F/R) | TL1/TL3 TargetVelocity | Rampa |
 |---|---|---|---|
@@ -134,7 +134,7 @@ Fins de curso %IB57 = 15 durante todo o teste; sem falha; tudo FALSE no fim (CW 
 Nota de procedimento: Shift+F5 (Modify now) só vale com o monitor ligado (ícone de óculos) e às vezes precisa ser repetido; conferir o valor monitorado após cada comando.
 Pendente: fins de curso da direção (bits ls do Godot), RotateLeft/Right.
 
-### Giro (RotateLeft/RotateRight) e fins de curso virtuais (31/12/2026 22:17-22:19 Brasília, Em revisão)
+### Giro (RotateLeft/RotateRight) e fins de curso virtuais (30/12/2026 22:17-22:19 Brasília, Em revisão)
 Godot reaberto pelo usuário (versão com os fins de curso BG1 a BG4 em %IB57; acionam além de 92°, hipótese).
 | Comando | Rodas F / T | TargetVelocity TL1 / TL3 | Rampa | %IB57 |
 |---|---|---|---|---|
@@ -145,7 +145,7 @@ Observação: na fase Left a roda traseira ficou em +90° com a tração inverti
 **Como ver um fim de curso atuar sem criar tags:** no Godot, aba CAN 1, botão "Testar fim de curso" (gira a direção dianteira TL2 além de 90°); com a versão nova, %IB57 do PLC cai para 14 ou 13 (bit do BG da frente) quando o ângulo passa de 92°. Ver em TIA: `Wheels.Front.Steer.ExtraStroke.Left/Right` na Watch table (ficam FALSE), ou no PLCSIM Advanced Tag table o byte de entrada %IB57. Esse ensaio depende do programa v5 do PLC antigo; no projeto de teste atual o bloco original zera o pedido da direção quando o sensor cai. **H**: não executei o ensaio para não provocar falha.
 
 
-## Tutorial: repetir o teste de movimento e ver os fins de curso (31/12/2026)
+## Tutorial: repetir o teste de movimento e ver os fins de curso (30/12/2026)
 Status: giro (RotateLeft/RotateRight) e a **indicação** dos fins de curso no Godot são **Validados** pelo usuário ("vi gira e acender os fim de curso", 22:21 Brasília). O ângulo de acionamento (92°) segue **Hipótese**. A **reação do programa do PLC** ao fim de curso **não foi medida**.
 
 1. **Ponte:** execute `D:\! Selettra IA\ESA\04_Automacao\Ponte_PLC_real\EXECUTAR-parte3.bat` (escuta `http://127.0.0.1:8402/`). Não feche a janela.
