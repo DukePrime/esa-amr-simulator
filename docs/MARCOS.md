@@ -55,3 +55,6 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **30/12/2026 (ESA Academy):** marcos A1 a A6 definidos em `docs/academy/Regras_ESA_Academy.md`, seção 10. A1 aprovado pelo usuário em 30/12/2026 ("Creio que já temos como dar início ao projeto"). Em andamento: A2 (guia do padrão) e A3 (blocos originais de tração e direção).
 
 **31/12/2026 (A3, tração e direção):** tração para frente comandada pelo TIA com o FB - System original: **Validado** (o usuário viu as rodas e o AMR andarem no Godot, "sim eu vi", 21:35, repassado pela coordenação). Direção (Left/Right a -90°) e ré (Backward): medidos no PLCSIM, **Em revisão** até confirmação visual do usuário. Causa da rampa travada: encoder de direção do Godot com zero errado, corrigido (raw 0).
+
+**31/12/2026 (A3, direção e ré):** Left/Right (rodas a -90°) e Backward comandados pelo TIA com os blocos originais: **Validado** pelo usuário ("sim eu vi", 22:10 Brasília, ao ver os três no 3D do Godot). Pendentes: fins de curso da direção, RotateLeft/RotateRight.
+

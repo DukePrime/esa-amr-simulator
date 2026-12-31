@@ -225,3 +225,5 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 21:36 (Brasília) — A3: teste de movimento pelo TIA com FB - System original. Causa da rampa travada provada (accelerationReleased FALSE por encoder de direção com zero errado no Godot, 32768 -> 0). Forward e Left movem (CW 000F, SW 0637). Em revisão; ver docs/instrucoes/24.
 - 2026-12-31 21:40 (Brasília) — A3: Left, Right e Backward pelo TIA movem tração e direção (rodas a -90° em Left/Right, 0° em Backward; TargetVelocity invertido entre Forward e Backward). Em revisão, aguardando confirmação visual do usuário na direção; ver docs/instrucoes/24.
 - 2026-12-31 21:41 (Brasília) — A3: tração para frente marcada Validado (usuário: "sim eu vi", 21:35); direção e ré Em revisão. TIA offline, projeto Teste_CM_CAN salvo, todos os comandos FALSE.
+- 2026-12-31 22:10 (Brasília) — A3: direção (Left/Right) e ré (Backward) marcadas Validado (usuário: "sim eu vi"). Pendentes: fins de curso da direção, RotateLeft/Right.
+
