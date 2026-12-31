@@ -231,3 +231,5 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 
 - 2026-12-31 22:20 (Brasília) — A3: RotateLeft e RotateRight pelo TIA (rodas dianteira -90° e traseira +90°, giro de ±25 na rampa, TargetVelocity ±227492 nos drives de tração) e Left depois do giro; fins de curso virtuais da direção em 15 (nenhum atuou a ±90°). Em revisão, aguardando confirmação visual do usuário.
 
+- 2026-12-31 22:21 (Brasília) — A3: giro (RotateLeft/RotateRight) e fins de curso virtuais da direção marcados Validado (usuário: "vi gira e acender os fim de curso"). Ângulo de acionamento 92° segue Hipótese.
+

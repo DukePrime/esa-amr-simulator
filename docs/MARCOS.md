@@ -58,3 +58,6 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 
 **31/12/2026 (A3, direção e ré):** Left/Right (rodas a -90°) e Backward comandados pelo TIA com os blocos originais: **Validado** pelo usuário ("sim eu vi", 22:10 Brasília, ao ver os três no 3D do Godot). Pendentes: fins de curso da direção, RotateLeft/RotateRight.
 
+
+**31/12/2026 (A3, giro e fins de curso da direção):** RotateLeft/RotateRight comandados pelo TIA e fins de curso virtuais BG1 a BG4 do Godot: **Validado** pelo usuário ("vi gira e acender os fim de curso", 22:21 Brasília). Ressalva: o ângulo de acionamento dos fins de curso (92°) continua **Hipótese**. Pendente: lição piloto.
+
