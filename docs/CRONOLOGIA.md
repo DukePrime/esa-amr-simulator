@@ -281,3 +281,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 04:31 (Brasília) — L02/1.1: com o Teste_CM_CAN baixado e o Godot CAN 2 ligado ao PLC, GoTo 40 e 160 mm moveram a mesa (87,5→40,1→159,8 mm; SW 0637); 1 falha de partida na volta a 40 (1ª tentativa). Em revisão (falta Watch table do TIA e confirmação visual).
 - 2026-12-31 04:35 (Brasília) — Checkpoint de encerramento do dia a pedido do usuário (L01 em revisão, L02 iniciada); retomada amanhã.
 - 2026-12-31 04:35 (Brasília) — Checkpoint pedido pelo usuário ("vamos continuar amanhã"): docs/checkpoints/2026-12-31-0435.md.\n
+- 2026-12-31 12:00 (Brasília) — L02: Watch table Elevacao_Teste repetida; causa da partida que falha provada (watchdog 1,5 s do sys - CIA402 x troca Godot-ponte de ~250 ms). Projetos L02_aluno_vazio e L02_gabarito_instrutor criados e compilados (sem download). Em revisão.

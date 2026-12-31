@@ -85,3 +85,9 @@ Sequência:
 5. Ao terminar, desmarque as 3 linhas para não reaplicar o Modify.
 
 Observações: sem o Reset de alarmes as primeiras tentativas não moveram (causa não lida: membros do DB `Lift` são opacos); `Request.GoTo."!On"` e `Request.Data.Setpoint` da tabela não funcionam como comando (o FB reescreve o Setpoint a partir do MC). O comando original do MC é `Global.interface.mc.fromMc.basic.targetElevation` (modo AutoStart).
+
+## Por que o GoTo às vezes não parte (provado em 31/12/2026 12:00, Em revisão)
+- O `sys - CIA402` original tem um watchdog da sequência inteira de habilitação (`Parameters_Lift`: `ResponseTime` 1,5 s, `DebounceTime` 150 ms por passo, `ResetPulseTime` 250 ms). O drive precisa responder 0231, 0233 e 0637.
+- Com o Godot CAN 2, a troca com a ponte é de ~250 ms e cada resposta do drive chega 0,5 a 0,7 s depois do ControlWord. O watchdog estoura (STEP_RETRY) e, esgotadas as tentativas, trava `StartFailed` (`statAlarm2.Message[2]`) nos 4 fusos até novo Reset.
+- Contra-prova: emulador de drive (`bridge/teste/emul_drives_ponte.ps1`, Godot desligado). Troca a 20 ms completa em ~0,5 s (SW 0637); troca a ~400 ms nunca completa e repete 0231, 0233, 0250 a cada ~1,7 s; a ~250 ms fica no limite.
+- A lógica original não foi alterada. Correção possível no lado ESA (Godot): troca mais rápida com a ponte. Pendente.
