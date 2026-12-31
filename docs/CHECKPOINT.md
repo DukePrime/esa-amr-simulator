@@ -1,9 +1,8 @@
-# Checkpoint atual: 31/12/2026 04:35 (Brasília)
+# Checkpoint atual: 31/12/2026 17:05 (Brasília)
 
-Detalhes em [checkpoints/2026-12-31-0435.md](checkpoints/2026-12-31-0435.md).
+Detalhes em [checkpoints/2026-12-31-1705.md](checkpoints/2026-12-31-1705.md).
 
-- Lição 1 (tração e direção) pronta em revisão; lição 2 (elevação) iniciada.
-- Elevação **Validada** pelo usuário no 3D em 31/12 13:25. Próximo: provar os exercícios e o gabarito da lição 2.
+- Lição 2: elevação validada e critérios provados; módulo 3: página de sensores aprovada, exercícios a criar.
 
 ---
 

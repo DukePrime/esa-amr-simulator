@@ -13,3 +13,5 @@ Leitura só de consulta da cópia `Teste_CM_CAN`; o AMR original não foi tocado
 - Estado: direção a partir do ângulo simulado e do `bg_forcado`; elevação a partir do `ElevacaoSim`. Origem "PLC de teste" quando a ponte está ligada, senão "simulado". BG10 não é simulado. Nada novo foi inventado: polaridade dos BG15 a BG18 e BG10 = N, posição física = H.
 - Limite conhecido: o tamanho do 3D depende do viewport original (a imagem recorta/ajusta); a seleção de BG3/BG4 só destaca se o módulo traseiro estiver visível.
 - Testes: 72/72. Backup dos arquivos anteriores: `D:\! Selettra IA\ESA\Godot\backup_antes_sensores_20261231\`.
+
+**31/12/2026 17:02:** o usuário confirmou que a página atende. Vale para o layout; polaridades e posições H/N seguem sem validação.
