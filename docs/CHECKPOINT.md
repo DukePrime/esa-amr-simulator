@@ -1,9 +1,9 @@
-# Checkpoint atual: 31/12/2026 03:05 (Brasília)
+# Checkpoint atual: 31/12/2026 04:35 (Brasília)
 
-Detalhes em [checkpoints/2026-12-31.md](checkpoints/2026-12-31.md).
+Detalhes em [checkpoints/2026-12-31-0435.md](checkpoints/2026-12-31-0435.md).
 
-- Tração e direção originais do AMR, comandadas pelo TIA, movem o simulador (Validado).
-- ESA Academy: guia do padrão aprovado; lição piloto L01 e corretor automático em revisão (corretor provado; falta um aluno humano).
+- Lição 1 (tração e direção) pronta em revisão; lição 2 (elevação) iniciada.
+- Elevação se moveu no PLCSIM; falta a confirmação visual do usuário no Godot.
 
 ---
 
