@@ -7,7 +7,8 @@ extends RefCounted
 #   Entrada +0 StatusWord U16 | +2 VelocityActualValue I32 (pulsos/s) | +6 ErrorCode U16 | +8 Current I16 | +10 Temperature U16
 # Corrente e temperatura nao sao simuladas (vao como 0).
 # Encoders de direcao simulados (decisao de projeto do simulador): %IB49..52 (TL2) e %IB53..56 (TL4), 6004 U32;
-#   centro 0 grau = 32768; raw = 32768 + graus x 65536 / 1440 (escala -720..+720). NAO e o mapa real dos drives.
+#   Confirmado no TIA (sys - EncoderTZBOT, CenterMode=TRUE, 12 bits x 16 voltas = 65536 contagens = 1440 graus): 0 grau = raw 0,
+#   positivo = raw 1.., negativo = 65536 - |raw| (raw >= 32768 e lido como negativo). raw = graus x 65536 / 1440. NAO e o mapa real dos drives (endereco e node sao hipotese).
 
 const DRIVES := 4
 const OUT_BYTES := 16
@@ -17,7 +18,7 @@ const Q_TOTAL := 64
 const I_TOTAL := 48
 const ENC_BYTES := 8
 const I_EXT_TOTAL := 56
-const ENC_CENTER := 32768
+const ENC_CENTER := 0
 const ENC_RANGE_DEG := 1440
 
 static func q_offset(i: int) -> int:
@@ -68,11 +69,28 @@ static func apply_outputs(drive: VirtualDrive, p: Dictionary) -> bool:
 	return drive.set_control({"controlWord": p["controlWord"], "modeOfOperation": p["mode"], "targetVelocity": rpm})
 
 static func encoder_raw(angle_deg: float) -> int:
-	var v := roundi(ENC_CENTER + angle_deg * 65536.0 / ENC_RANGE_DEG)
-	return clampi(v, 0, 65535)
+	var a := clampf(angle_deg, -ENC_RANGE_DEG / 2.0, ENC_RANGE_DEG / 2.0)
+	var v := roundi(a * 65536.0 / ENC_RANGE_DEG)
+	if v < 0: v += 65536
+	return v & 0xffff
 
 static func encoder_angle(raw: int) -> float:
-	return float(raw - ENC_CENTER) * ENC_RANGE_DEG / 65536.0
+	var r := raw & 0xffff
+	var sgn := r - 65536 if r >= 32768 else r
+	return float(sgn) * ENC_RANGE_DEG / 65536.0
+
+# Fins de curso da direcao BG1..BG4 em %IB57 bits 0..3 (NF: bit 1 = livre, 0 = acionado).
+# Ligacao confirmada no FC - Read Inputs do TIA original: BG1 = dianteira direita, BG2 = dianteira esquerda, BG3 = traseira direita, BG4 = traseira esquerda.
+# Sinal do angulo confirmado no teste (Left = negativo). DECISAO DE PROJETO (usuario, 31/12/2026: "deixe em 92"): o angulo real de acionamento nao foi identificado no AMR; 92 graus = logo depois dos 90 do curso normal, valor didatico.
+const LS_TRIP_DEG := 92.0
+
+static func limit_switches(front_deg: float, rear_deg: float) -> int:
+	var v := 15
+	if front_deg >= LS_TRIP_DEG: v &= ~1
+	if front_deg <= -LS_TRIP_DEG: v &= ~2
+	if rear_deg >= LS_TRIP_DEG: v &= ~4
+	if rear_deg <= -LS_TRIP_DEG: v &= ~8
+	return v
 
 static func pack_encoders(front_deg: float, rear_deg: float) -> Array:
 	var b := BytesUtil.zeros(ENC_BYTES)

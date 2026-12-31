@@ -417,10 +417,19 @@ func t_map_aplicar() -> void:
 	eq(d.status_word() & 0x6f, 0x27); eq(d.target_velocity, 300)
 
 func t_map_encoder() -> void:
-	eq(AmrMap.encoder_raw(0), 32768); eq(AmrMap.encoder_raw(90), 32768 + 4096); eq(AmrMap.encoder_raw(-90), 32768 - 4096)
+	eq(AmrMap.encoder_raw(0), 0); eq(AmrMap.encoder_raw(90), 4096); eq(AmrMap.encoder_raw(-90), 65536 - 4096)
 	ok(absf(AmrMap.encoder_angle(AmrMap.encoder_raw(37.5)) - 37.5) < 0.03, "ida e volta")
-	eq(AmrMap.encoder_raw(5000), 65535); eq(AmrMap.encoder_raw(-5000), 0)
-	eq(AmrMap.pack_encoders(90, -90), [0x00, 0x90, 0, 0, 0x00, 0x70, 0, 0])
+	eq(AmrMap.encoder_raw(5000), 32768); eq(AmrMap.encoder_raw(-5000), 32768)
+	eq(AmrMap.pack_encoders(90, -90), [0x00, 0x10, 0, 0, 0x00, 0xF0, 0, 0])
+
+func t_map_fins_de_curso() -> void:
+	eq(AmrMap.limit_switches(0, 0), 15)
+	eq(AmrMap.limit_switches(-90, 90), 15)
+	eq(AmrMap.limit_switches(92.5, 0), 14)
+	eq(AmrMap.limit_switches(-92.5, 0), 13)
+	eq(AmrMap.limit_switches(0, 92.5), 11)
+	eq(AmrMap.limit_switches(0, -92.5), 7)
+	eq(AmrMap.limit_switches(-95, -95), 5)
 
 # ---------- aba Energia (simulada) ----------
 func t_energia_json_valido() -> void:

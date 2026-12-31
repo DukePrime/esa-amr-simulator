@@ -712,6 +712,16 @@ func _card_falhas() -> Control:
 	w["fNoResp"] = b2
 	w["fNoEn"] = b3
 	v.add_child(_botao("Remover condições de rede/habilitação", func() -> void: m.drive.clear_conditions(), "ghost", "Remove \"sem resposta\" e \"não habilita\". A falha do drive só sai com o reset 0080."))
+	# Falha de sensor: fim de curso da direcao dianteira forcado a 0 (acionado; BG e NF), mesmo com o PLC no comando.
+	for par in [["BG1 (dianteira direita)", 1], ["BG2 (dianteira esquerda)", 2]]:
+		var bit: int = par[1]
+		var nome: String = par[0]
+		var bb := _botao("Fim de curso %s: acionar" % nome, func() -> void: pass, "danger", "Injeta falha de sensor: o fim de curso %s vai a 0 em %%IB57 (acionado), mesmo com a roda longe do limite. Um novo clique libera. Não muda a lógica do PLC." % nome)
+		bb.pressed.connect(func() -> void:
+			m.bg_forcado = m.bg_forcado ^ bit
+			bb.text = "Fim de curso %s: %s" % [nome, "ACIONADO (clique para liberar)" if (m.bg_forcado & bit) != 0 else "acionar"])
+		bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		v.add_child(bb)
 	v.add_child(_dica("As falhas valem para o drive selecionado em \"Drive\" (no alto). A falha do drive só sai com o reset: envie 0080 (borda de subida do bit 7)."))
 	return _cardroot(v)
 

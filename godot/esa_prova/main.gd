@@ -35,6 +35,8 @@ var ligado := false                   # ponte alcancada (GET /painel)
 var assumido := false                 # esta tela conectada ao PLC (/io4)
 var soltando := false
 var take_pend := false
+# Injecao de falha de sensor (aula): bits de %IB57 (BG1..BG4 = bits 0..3) forcados a 0 (fim de curso acionado, NF).
+var bg_forcado := 0
 var outra := false                    # outra pagina esta usando a ponte
 var pid := ""
 var pedindo := false
@@ -353,7 +355,7 @@ func _trocar_io() -> void:
 		ib.append_array(AmrMap.pack_inputs(amr.drives["TL%d" % (n + 1)]))
 	ib.append_array(AmrMap.pack_encoders(amr.steer_angle_deg(0), amr.steer_angle_deg(1)))
 	ult_ib = ib
-	var mm := {"i": ib, "id": pid}
+	var mm := {"i": ib, "id": pid, "ls": AmrMap.limit_switches(amr.steer_angle_deg(0), amr.steer_angle_deg(1)) & ~bg_forcado & 15}
 	if take_pend:
 		mm["take"] = true
 	io_busy = true
