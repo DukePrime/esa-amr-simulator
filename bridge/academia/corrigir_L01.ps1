@@ -1,5 +1,5 @@
 <#
- ESA Academy - Corretor automatico da L01 (tracao e direcao). Em revisao, v0.1, 31/12/2026.
+ ESA Academy - Corretor automatico da L01 (tracao e direcao). Em revisao, v0.2, 31/12/2026.
  Le e escreve SOMENTE o DB_Aluno_Teste (interface de teste do ESA) na instancia PLCSIM Advanced AMR_Test.
  Nao baixa nada, nao cria/para instancias, nao escreve nos comandos do AMR (%Q, Wheels, Generals).
  Saida: PASSOU / FALHOU (com causa provavel) / NAO EXECUTADO (pre-condicao ausente, com o que fazer).
@@ -15,6 +15,7 @@ function Get-A([string]$n) { $sim.Read($P + $n) }
 function Set-F([string]$n, [double]$v) { $sim.WriteFloat($P + $n, [single]$v) }
 function Set-B([string]$n, [bool]$v) { $sim.WriteBool($P + $n, $v) }
 function Wait-Scan { Start-Sleep -Milliseconds 700 }
+$temEnsaio = [bool]($sim.TagInfos | ? Name -eq 'DB_Ensaio.UsaEncSimulado')
 $res = New-Object System.Collections.Generic.List[object]
 function Add-R([string]$id, [string]$est, [string]$txt) { $res.Add([pscustomobject]@{Id=$id; Estado=$est; Detalhe=$txt}); $c = @{PASSOU='Green';FALHOU='Red'}[$est]; if (-not $c) { $c = 'Yellow' }; Write-Host ("[{0}] {1}: {2}" -f $est, $id, $txt) -ForegroundColor $c }
 
@@ -66,6 +67,13 @@ try {
   $esp = $v * 1440.0 / 65536.0; $lido = (Get-A 'AnguloLido').Float
   if ([math]::Abs($lido - $esp) -lt 0.05) { Add-R 'B1' 'PASSOU' ("encoder bruto {0} -> {1:N2} graus (esperado {2:N2})" -f $raw,$lido,$esp) }
   else { Add-R 'B1' 'FALHOU' ("encoder bruto {0}: AnguloLido={1:N2}, esperado {2:N2}. Causa provavel: valor >= 32768 nao tratado como negativo, ou fator 1440/65536 errado." -f $raw,$lido,$esp) }
+  if ($temEnsaio) {
+    $sim.WriteUInt32('DB_Ensaio.EncSimulado',[uint32]61440); $sim.WriteBool('DB_Ensaio.UsaEncSimulado',$true); Wait-Scan
+    $l2 = (Get-A 'AnguloLido').Float
+    if ([math]::Abs($l2 + 90.0) -lt 0.05) { Add-R 'B1b' 'PASSOU' ("encoder bruto 61440 -> {0:N2} graus (esperado -90,00)" -f $l2) }
+    else { Add-R 'B1b' 'FALHOU' ("encoder bruto 61440: AnguloLido={0:N2}, esperado -90,00. Causa provavel: valor >= 32768 nao tratado como negativo (falta subtrair 65536)." -f $l2) }
+    $sim.WriteBool('DB_Ensaio.UsaEncSimulado',$false); Wait-Scan
+  } else { Add-R 'B1b' 'NAO EXECUTADO' 'encoder 61440 so no projeto de ensaio (DB_Ensaio).' }
   Set-B 'EnableDirecao' $true
   Set-F 'AnguloPedido' $esp; Wait-Scan
   if ((Get-A 'NaPosicao').Bool -and [math]::Abs((Get-A 'RpmSaida').Float) -lt 0.01) { Add-R 'B2' 'PASSOU' 'pedido = lido: NaPosicao=TRUE, RpmSaida=0' } else { Add-R 'B2' 'FALHOU' ("pedido = lido: NaPosicao={0}, RpmSaida={1:N1}. Causa provavel: banda morta de 1 grau ausente." -f (Get-A 'NaPosicao').Bool,(Get-A 'RpmSaida').Float) }
@@ -76,6 +84,8 @@ try {
     if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3' 'PASSOU' ("pedido {0:N1} graus: RpmSaida={1:N1} (esperado {2:N1})" -f ($esp-30),$r,$e) } else { Add-R 'B3' 'FALHOU' ("pedido {0:N1}: RpmSaida={1:N1}, esperado {2:N1}. Causa provavel: ganho Kp, limite RpmMax ou sinal do erro (pedido - lido)." -f ($esp-30),$r,$e) }
     Set-F 'AnguloPedido' ($esp + 30); Wait-Scan; $r = (Get-A 'RpmSaida').Float; $e = [math]::Min($kp * 30, $rmax)
     if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3b' 'PASSOU' ("pedido {0:N1}: RpmSaida={1:N1}" -f ($esp+30),$r) } else { Add-R 'B3b' 'FALHOU' ("pedido {0:N1}: RpmSaida={1:N1}, esperado {2:N1}." -f ($esp+30),$r,$e) }
+    Set-F 'AnguloPedido' ($esp + 5); Wait-Scan; $r = (Get-A 'RpmSaida').Float; $e = [math]::Min($kp * 5, $rmax)
+    if ([math]::Abs($r - $e) -lt 0.5) { Add-R 'B3c' 'PASSOU' ("pedido {0:N1} (erro 5 graus): RpmSaida={1:N1} (esperado {2:N1})" -f ($esp+5),$r,$e) } else { Add-R 'B3c' 'FALHOU' ("erro de 5 graus: RpmSaida={0:N1}, esperado Kp x 5 = {1:N1}. Causa provavel: Kp fixo/diferente do DB (valor de Kp no bloco) ou ganho errado." -f $r,$e) }
     Add-R 'B4' 'NAO EXECUTADO' 'bloqueio por fim de curso: exige BG acionado. No Godot: Testar fim de curso (ou direcao alem de 92 graus) e rode de novo.'
   } else {
     $sent = if (-not $bgE) { 'Left' } else { 'Right' }
@@ -95,6 +105,6 @@ $p = ($res | ? Estado -eq 'PASSOU').Count; $f = ($res | ? Estado -eq 'FALHOU').C
 Write-Host ""; Write-Host ("RESULTADO: {0} passou, {1} falhou, {2} nao executado." -f $p,$f,$n) -ForegroundColor Cyan
 if (-not $Saida) { $Saida = Join-Path $PSScriptRoot ("..\evidencias\corretor_{0}.txt" -f (Get-Date -Format 'yyyyMMdd_HHmmss')) }
 $dir = Split-Path $Saida; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
-(@("Corretor L01 v0.1 (Em revisao) - " + (Get-Date -Format 'dd/MM/yyyy HH:mm:ss') + " - instancia $Instancia") + ($res | % { "[{0}] {1}: {2}" -f $_.Estado,$_.Id,$_.Detalhe }) + "RESULTADO: $p passou, $f falhou, $n nao executado.") | Set-Content -Encoding UTF8 $Saida
+(@("Corretor L01 v0.2 (Em revisao) - " + (Get-Date -Format 'dd/MM/yyyy HH:mm:ss') + " - instancia $Instancia") + ($res | % { "[{0}] {1}: {2}" -f $_.Estado,$_.Id,$_.Detalhe }) + "RESULTADO: $p passou, $f falhou, $n nao executado.") | Set-Content -Encoding UTF8 $Saida
 Write-Host "Relatorio: $Saida"
 if ($f -gt 0) { exit 1 } else { exit 0 }
