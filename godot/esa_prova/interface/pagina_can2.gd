@@ -311,7 +311,8 @@ var _pulso := 0.0
 const PONTE_HOST := "127.0.0.1"
 const PONTE_PORTA := 8402
 const PONTE_PERIODO := 0.05
-var rapido := HttpRapido.new()
+const HttpRapidoThread := preload("res://nucleo/http_rapido_thread.gd")   # sem class_name: nao depende do cache de classes
+var rapido = HttpRapidoThread.new()   # troca com a ponte em thread propria (independe do FPS)
 var ponte_ligada := false
 var t_envio := 0.0
 var lbl_ponte: Label
@@ -558,23 +559,21 @@ func _ligar_ponte(ligar: bool) -> void:
 	sim.plc_recebido = false
 	t_envio = PONTE_PERIODO
 	if ligar:
+		rapido.iniciar(PONTE_HOST, PONTE_PORTA, "/elevacao")
 		sim.reset()
 		sim.altura = [ElevacaoSim.CURSO_MM * 0.5, ElevacaoSim.CURSO_MM * 0.5, ElevacaoSim.CURSO_MM * 0.5, ElevacaoSim.CURSO_MM * 0.5]
+	else:
+		rapido.parar()
 	if lbl_ponte != null:
 		lbl_ponte.text = "PLC de teste: conectando à ponte…" if ligar else "PLC de teste: desligado (a ponte zera %IB3000..3067 em 3 s). Aba só simulada."
 
 func _enviar_ponte(dt: float) -> void:
 	if not ponte_ligada:
 		return
-	var r: Variant = rapido.poll()
+	var r: Variant = rapido.ultima()
 	if r != null:
 		_resposta_ponte(r)
-	t_envio += dt
-	if not rapido.ocupado() and t_envio >= PONTE_PERIODO:
-		t_envio = 0.0
-		var corpo := JSON.stringify({"i": Array(sim.montar_entradas_plc())})
-		if not rapido.enviar(PONTE_HOST, PONTE_PORTA, "/elevacao", corpo):
-			lbl_ponte.text = "PLC de teste: não consegui abrir a conexão com a ponte."
+	rapido.definir_corpo(JSON.stringify({"i": Array(sim.montar_entradas_plc())}))
 
 func _resposta_ponte(r: Dictionary) -> void:
 	var txt := (r["corpo"] as PackedByteArray).get_string_from_utf8()
@@ -630,3 +629,6 @@ func _process(dt: float) -> void:
 		(_w["sto%d" % i] as Label).text = "ok" if sim.sto_ok[i] else "ACIONADO (drive sem torque)"
 		(_w["bgi%d" % i] as Label).text = ("acionado" if sim.sensor_inicial(i) else "livre") + " (polaridade não identificada)"
 		(_w["bgb%d" % i] as Label).text = ("acionado" if sim.sensor_baixo(i) else "livre") + " (polaridade não identificada)"
+
+func _exit_tree() -> void:
+	rapido.parar()

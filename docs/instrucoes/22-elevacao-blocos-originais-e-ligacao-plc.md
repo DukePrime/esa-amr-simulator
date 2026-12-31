@@ -91,3 +91,9 @@ Observações: sem o Reset de alarmes as primeiras tentativas não moveram (caus
 - Com o Godot CAN 2, a troca com a ponte é de ~250 ms e cada resposta do drive chega 0,5 a 0,7 s depois do ControlWord. O watchdog estoura (STEP_RETRY) e, esgotadas as tentativas, trava `StartFailed` (`statAlarm2.Message[2]`) nos 4 fusos até novo Reset.
 - Contra-prova: emulador de drive (`bridge/teste/emul_drives_ponte.ps1`, Godot desligado). Troca a 20 ms completa em ~0,5 s (SW 0637); troca a ~400 ms nunca completa e repete 0231, 0233, 0250 a cada ~1,7 s; a ~250 ms fica no limite.
 - A lógica original não foi alterada. Correção possível no lado ESA (Godot): troca mais rápida com a ponte. Pendente.
+
+## Correção aplicada no Godot (31/12/2026 12:07, Em revisão)
+- `godot/esa_prova/nucleo/http_rapido_thread.gd` (novo) e `interface/pagina_can2.gd`: a troca com a ponte (`/elevacao`) passa a rodar numa thread, sem depender dos quadros. Lógica original do TIA intocada. 72/72 testes do Godot passaram.
+- Medido com uma instância de teste: ~26 atualizações/s (antes ~4/s); a sequência 0231, 0233, 0637 completa e a mesa vai de 87,5 a 40 mm em ~7 s.
+- Pela Watch table `Elevacao_Teste` (Modify now), com o `L02_aluno_vazio` online: 160, 40, 160 e 40 mm, todas as pernas partiram. Na 3ª perna a posição lida foi 137,6 mm e só foi confirmada ao partir a 4ª; a 4ª chegou a 40,0 mm.
+- Falta o usuário reiniciar o Godot dele para valer, e confirmar no 3D.
