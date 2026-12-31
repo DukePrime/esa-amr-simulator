@@ -133,3 +133,14 @@ Left 21:37:04 a ~21:37:25; Right 21:37:52 a ~21:38:10 (sobreposto com Backward a
 Fins de curso %IB57 = 15 durante todo o teste; sem falha; tudo FALSE no fim (CW 0000, rampa 0). Tração para frente: o usuário disse "sim eu vi" às 21:35 segundo a coordenação (status Em revisão até a citação do usuário constar). Direção: aguardando confirmação visual do usuário no 3D.
 Nota de procedimento: Shift+F5 (Modify now) só vale com o monitor ligado (ícone de óculos) e às vezes precisa ser repetido; conferir o valor monitorado após cada comando.
 Pendente: fins de curso da direção (bits ls do Godot), RotateLeft/Right.
+
+### Giro (RotateLeft/RotateRight) e fins de curso virtuais (31/12/2026 22:17-22:19 Brasília, Em revisão)
+Godot reaberto pelo usuário (versão com os fins de curso BG1 a BG4 em %IB57; acionam além de 92°, hipótese).
+| Comando | Rodas F / T | TargetVelocity TL1 / TL3 | Rampa | %IB57 |
+|---|---|---|---|---|
+| RotateLeft (22:17:47 a 22:18:30) | -90° / +90° | -227492 / -227492 | a = +25 | 15 |
+| RotateRight (22:18:30 a 22:18:50) | -90° / +90° | +227492 / +227492 | a = -25 | 15 |
+| Left depois do giro (22:18:55 a 22:19:15) | -90° / +90° | -248273 / +248273 | y = +350 | 15 |
+Observação: na fase Left a roda traseira ficou em +90° com a tração invertida, que é o mesmo movimento lateral por outro caminho (otimização do bloco original de menor giro). Nenhum fim de curso atuou dentro de ±90°. Tudo FALSE no fim (CW 0000, rampa 0), TIA offline e projeto salvo.
+**Como ver um fim de curso atuar sem criar tags:** no Godot, aba CAN 1, botão "Testar fim de curso" (gira a direção dianteira TL2 além de 90°); com a versão nova, %IB57 do PLC cai para 14 ou 13 (bit do BG da frente) quando o ângulo passa de 92°. Ver em TIA: `Wheels.Front.Steer.ExtraStroke.Left/Right` na Watch table (ficam FALSE), ou no PLCSIM Advanced Tag table o byte de entrada %IB57. Esse ensaio depende do programa v5 do PLC antigo; no projeto de teste atual o bloco original zera o pedido da direção quando o sensor cai. **H**: não executei o ensaio para não provocar falha.
+

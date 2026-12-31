@@ -229,3 +229,5 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 
 - 2026-12-31 22:30 (Brasília) — A3: Godot passa a enviar os fins de curso virtuais da direção (BG1 a BG4, %IB57 bits 0..3, NF, acionam além de 92° por hipótese; 72/72 testes do Godot). A2: guia do padrão de programação escrito (Em revisão, aguarda aprovação do usuário; arquivo local fora do git).
 
+- 2026-12-31 22:20 (Brasília) — A3: RotateLeft e RotateRight pelo TIA (rodas dianteira -90° e traseira +90°, giro de ±25 na rampa, TargetVelocity ±227492 nos drives de tração) e Left depois do giro; fins de curso virtuais da direção em 15 (nenhum atuou a ±90°). Em revisão, aguardando confirmação visual do usuário.
+
