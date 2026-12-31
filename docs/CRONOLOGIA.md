@@ -280,3 +280,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 07:26 (Brasília) — L02: tutorial.html e gabarito SCL do Aluno_Spindle_Limite em rascunho (fora do git, não compilado). Próximo: baixar Teste_CM_CAN para provar o 1.1 e criar o projeto do aluno. Em revisão.
 - 2026-12-31 04:31 (Brasília) — L02/1.1: com o Teste_CM_CAN baixado e o Godot CAN 2 ligado ao PLC, GoTo 40 e 160 mm moveram a mesa (87,5→40,1→159,8 mm; SW 0637); 1 falha de partida na volta a 40 (1ª tentativa). Em revisão (falta Watch table do TIA e confirmação visual).
 - 2026-12-31 04:35 (Brasília) — Checkpoint de encerramento do dia a pedido do usuário (L01 em revisão, L02 iniciada); retomada amanhã.
+- 2026-12-31 04:35 (Brasília) — Checkpoint pedido pelo usuário ("vamos continuar amanhã"): docs/checkpoints/2026-12-31-0435.md.\n
