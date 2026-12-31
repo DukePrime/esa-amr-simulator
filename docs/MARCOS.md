@@ -76,3 +76,4 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **31/12/2026 (A5):** corretor v0.2 prova a reprovação do vazio e das variantes E1 a E5 e aprova o gabarito SCL e LAD. Segue Em revisão (falta aluno real).
 **31/12/2026 (A5):** corretor v0.3 provado em vazio, SCL, LAD e variantes E1 a E5. Segue Em revisão (falta aluno real).
 **31/12/2026 (A5):** L01 construída do zero só pelo tutorial (ensaio) e aprovada pelo corretor v0.3. Em revisão (falta aluno humano).
+**31/12/2026 (A5):** L01 feita de ponta a ponta como aluno (ensaio); 2.1 suspenso; Em revisão.
