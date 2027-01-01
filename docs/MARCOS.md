@@ -83,4 +83,4 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 
 **31/12/2026 17:05:** página "Sensores e E/S" do Godot aceita pelo usuário (layout). Lição 3: levantamento da direção feito, exercícios a criar.
 
-**01/01/2027 — L03 (fins de curso da direção):** gabarito 7/7, aluno vazio 1/7 e falha 2.1 (4/7) provados no PLCSIM pelo corretor (**Validado por teste registrado**); aluno real, LAD e prints do TIA pendentes (**Em revisão**).
+**01/01/2027 — L03 (fins de curso da direção):** gabarito 7/7, aluno vazio 1/7 e falha 2.1 (4/7) em SCL, e gabarito LAD 7/7 e aluno vazio LAD 1/7, provados no PLCSIM pelo corretor (**Validado por teste registrado**); prints do TIA do `sys - Steer` feitos (fora do git); aluno real, prints de download e tabela de teste pendentes (**Em revisão**).

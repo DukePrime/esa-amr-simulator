@@ -302,3 +302,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2027-01-01 20:46 (Brasília) — L03: prints do TIA (sys - Steer, redes 9, 10, 21) no tutorial.html, fora do git. Faltam prints de download e tabela de teste, LAD e aluno real.
 - 2027-01-01 20:44 (Brasília) — L03: versão LAD do gabarito e do aluno vazio criadas e compiladas (0 erros), sem download; a provar no PLCSIM (previsto 7/7 e 1/7). Projetos fechados na sessão do Claude.
 - 2027-01-01 20:48 (Brasília) — L03: gabarito LAD baixado pelo usuário; corretor 7 PASSOU/0 FALHOU no PLCSIM. Falta o aluno vazio LAD.
+- 2027-01-01 20:54 (Brasília) — L03: aluno vazio LAD provado no PLCSIM (1 PASSOU/6 FALHARAM, como previsto). Versão LAD completa. Falta aluno real e prints de download/tabela.
