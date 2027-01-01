@@ -82,3 +82,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **31/12/2026 13:25 (elevação validada):** o usuário confirmou no 3D a mesa subindo e descendo comandada pelo TIA, com o FB - Lift original no PLCSIM. **Validado** para o movimento entre 40 e 160 mm. Curso por volta (7/24), topo de 168 mm, gabarito e exercícios da lição 2 seguem sem validação.
 
 **31/12/2026 17:05:** página "Sensores e E/S" do Godot aceita pelo usuário (layout). Lição 3: levantamento da direção feito, exercícios a criar.
+
+**01/01/2027 — L03 (fins de curso da direção):** gabarito 7/7, aluno vazio 1/7 e falha 2.1 (4/7) provados no PLCSIM pelo corretor (**Validado por teste registrado**); aluno real, LAD e prints do TIA pendentes (**Em revisão**).
