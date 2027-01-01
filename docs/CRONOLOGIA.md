@@ -297,3 +297,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2026-12-31 17:05 (Brasília) — Usuário confirmou que a página "Sensores e E/S" atende ("sim atende") e pediu checkpoint: docs/checkpoints/2026-12-31-1705.md. Página Validada quanto ao layout; polaridades e posições marcadas como H/N seguem sem validação.
 - 2027-01-01 20:22 (Brasília) — L03 (fins de curso da direção): roteiro, especificação, fontes SCL, corretor v0.1 e 3 projetos (aluno vazio, gabarito, falha 2.1) criados e compilados com 0 erros, sem download. Nada provado no PLCSIM; exercícios Em revisão. Fora do git (Academy).
 - 2027-01-01 20:28 (Brasília) — L03: gabarito baixado pelo usuário; corretor 7 PASSOU/0 FALHOU no PLCSIM. Aluno vazio e falha 2.1 ainda a provar.
+- 2027-01-01 20:38 (Brasília) — L03: aluno vazio baixado pelo usuário; corretor 1 PASSOU/6 FALHOU no PLCSIM (E1 passa, E2 a E7 falham), como previsto. Falta a falha 2.1.
