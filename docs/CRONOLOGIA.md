@@ -303,3 +303,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2027-01-01 20:44 (Brasília) — L03: versão LAD do gabarito e do aluno vazio criadas e compiladas (0 erros), sem download; a provar no PLCSIM (previsto 7/7 e 1/7). Projetos fechados na sessão do Claude.
 - 2027-01-01 20:48 (Brasília) — L03: gabarito LAD baixado pelo usuário; corretor 7 PASSOU/0 FALHOU no PLCSIM. Falta o aluno vazio LAD.
 - 2027-01-01 20:54 (Brasília) — L03: aluno vazio LAD provado no PLCSIM (1 PASSOU/6 FALHARAM, como previsto). Versão LAD completa. Falta aluno real e prints de download/tabela.
+- 2027-01-01 21:05 (Brasília) — L03: levantamento por leitura dos sensores de elevação (BG11 a BG14 confirmados no FC - Read Inputs e sys - Spindle; BG10 sem leitura; BG15 a BG18 inexistentes no export). Detalhes no levantamento.md (fora do git). Exercícios de elevação ainda não criados.
