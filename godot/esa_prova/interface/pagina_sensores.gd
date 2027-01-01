@@ -189,8 +189,8 @@ func _box_elevacao() -> Control:
 		_linha(g, "I%d" % i, c["bg_i"], "posição inicial (topo) · " + c["canto"], end_i, "NF · C", "C", "simulado")
 	for i in 4:
 		var c: Dictionary = ElevacaoSim.CANTOS[i]
-		_linha(g, "B%d" % i, c["bg_b"], "fim de curso baixo · " + c["canto"], "%I7." + str(i), "polaridade N", "N", "simulado")
-	_linha(g, "BG10", "BG10", "presença de carga (externa)", "%I4.7", "polaridade N", "N", "—")
+		_linha(g, "B%d" % i, c["bg_b"], "sem leitura no TIA (não confirmado) · " + c["canto"], "%I7." + str(i), "não confirmado", "N", "simulado")
+	_linha(g, "BG10", "BG10", "sem leitura no TIA (não confirmado)", "%I4.7", "não confirmado", "N", "—")
 	d.add_child(g)
 	d.add_child(_lbl("Efeito (C no original): a subida corta se o sensor de posição inicial perde o sinal (contato NF no HomeSensor do sys - Spindle); a descida corta abaixo do limite mínimo de posição.", Tema.TXT, 12))
 	var h := HBoxContainer.new()

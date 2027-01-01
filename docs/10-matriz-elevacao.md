@@ -10,8 +10,8 @@
 | Freios QA12 a QA15 | relé de freio | retorno %I5.4 a %I5.7 | tags | confirmado o retorno; comando do PLC não identificado |
 | Feedback STO TL5 a TL8 | retorno do STO | %I6.0 a %I6.3 | tags | confirmado; polaridade a confirmar |
 | Posição inicial BG11 a BG14 | por motor | %I6.4 a %I6.7 | tags | confirmado; polaridade não identificada |
-| Fim de curso baixo BG15 a BG18 | por motor | %I7.0 a %I7.3 | tags | confirmado; polaridade não identificada |
-| Presença de carga externa BG10 | fim de curso | %I4.7 | tags | confirmado (fora do diagrama) |
+| Fim de curso baixo BG15 a BG18 | por motor | %I7.0 a %I7.3 | tags | **sem leitura no TIA (não confirmado)**: não constam na tabela de tags do export `AGV_IO` nem na cópia (consulta 01/01/2027); polaridade não identificada |
+| Presença de carga externa BG10 | fim de curso | %I4.7 | tags | endereço confirmado; **sem leitura no TIA (nenhum bloco do export o lê; não confirmado)** |
 | Célula de carga | entrada analógica | %IW9 | tags | confirmado; quantidade, posição e escala não identificadas |
 | Lógica de elevação | `FB - Lift` (destino vindo do MC, habilitar, reset), `sys - Spindle` (habilita, referencia, parte em velocidade, limite de posição, alarmes de erro de seguimento) | n/a | DescribeBlockLogic da cópia | confirmado (resumo; código não copiado) |
 
