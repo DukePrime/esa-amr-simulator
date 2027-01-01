@@ -301,3 +301,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2027-01-01 20:41 (Brasília) — L03: falha plantada 2.1 baixada pelo usuário; corretor 4 PASSOU/3 FALHOU (E2, E3, E6) como previsto. Gabarito 7/7, vazio 1/7, falha 4/7 provados no PLCSIM. tutorial.html da L03 criado (Em revisão, sem prints do TIA).
 - 2027-01-01 20:46 (Brasília) — L03: prints do TIA (sys - Steer, redes 9, 10, 21) no tutorial.html, fora do git. Faltam prints de download e tabela de teste, LAD e aluno real.
 - 2027-01-01 20:44 (Brasília) — L03: versão LAD do gabarito e do aluno vazio criadas e compiladas (0 erros), sem download; a provar no PLCSIM (previsto 7/7 e 1/7). Projetos fechados na sessão do Claude.
+- 2027-01-01 20:48 (Brasília) — L03: gabarito LAD baixado pelo usuário; corretor 7 PASSOU/0 FALHOU no PLCSIM. Falta o aluno vazio LAD.
