@@ -1,9 +1,8 @@
-# Checkpoint atual: 02/01/2027 03:05 (Brasília)
+# Checkpoint atual: 02/01/2027 04:07 (Brasília)
 
-Detalhes em [checkpoints/2027-01-02-0305.md](checkpoints/2027-01-02-0305.md).
+Detalhes em [checkpoints/2027-01-02-0407.md](checkpoints/2027-01-02-0407.md). Anterior: [checkpoints/2027-01-02-0305.md](checkpoints/2027-01-02-0305.md).
 
-- Módulo 4 completo e provado no PLCSIM (em revisão até a aprovação do usuário).
-
+- Ensaio da L01 como aluno: Parte A passa no corretor; material da L01 corrigido; corretores e material do instrutor separados da pasta do aluno em L01 a L04E (tudo em revisão).
 ---
 
 # Checkpoints anteriores
