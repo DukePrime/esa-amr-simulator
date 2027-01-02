@@ -1,8 +1,9 @@
-# Checkpoint atual: 01/01/2027 22:05 (Brasília)
+# Checkpoint atual: 02/01/2027 02:15 (Brasília)
 
-Detalhes em [checkpoints/2027-01-01-2205.md](checkpoints/2027-01-01-2205.md).
+Detalhes em [checkpoints/2027-01-02-0215.md](checkpoints/2027-01-02-0215.md).
 
 - Lições 1, 2 e módulo 3 provados no PLCSIM; falta um aluno real.
+- Módulo 4: L04A (8/8, vazio 2/8) e L04B (12/12, vazio 5/12, falha 10/12) provadas no PLCSIM; L04C (Ler) escrita. Em revisão; L04D e L04E aguardam aprovação.
 
 ---
 
