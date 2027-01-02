@@ -311,3 +311,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2027-01-01 21:48 (Brasília) — L03 elevação: aluno vazio SCL provado (0 PASSOU/7 FALHARAM). SCL completo (7/7, 4/7, 0/7). Faltam LAD (a provar), aluno real e prints de download/tabela.
 - 2027-01-01 21:54 (Brasília) — L03 elevação: gabarito LAD baixado pelo usuário; corretor 7 PASSOU/0 FALHOU (o corretor não distingue SCL de LAD; vale a resposta do usuário). Falta o aluno vazio LAD.
 - 2027-01-01 22:03 (Brasília) — L03 elevação: aluno vazio LAD provado (0/7). Módulo 3 (direção e elevação) com SCL e LAD provados; faltam aluno real, prints de download/tabela, LAD da falha e confirmações físicas.
+- 2027-01-01 22:05 (Brasília) — Checkpoint pedido pelo usuário ("faça"): docs/checkpoints/2027-01-01-2205.md.
