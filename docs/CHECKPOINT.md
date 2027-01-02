@@ -1,6 +1,6 @@
 # Checkpoint atual: 02/01/2027 04:07 (Brasília)
 
-Detalhes em [checkpoints/2027-01-02-0407.md](checkpoints/2027-01-02-0407.md). Anterior: [checkpoints/2027-01-02-0305.md](checkpoints/2027-01-02-0305.md).
+Detalhes em [checkpoints/2027-01-02-0407.md](checkpoints/2027-01-02-0407.md). Checkpoint paralelo da coordenação: [checkpoints/2027-01-02-0410.md](checkpoints/2027-01-02-0410.md). Anterior: [checkpoints/2027-01-02-0305.md](checkpoints/2027-01-02-0305.md).
 
 - Ensaio da L01 como aluno: Parte A passa no corretor; material da L01 corrigido; corretores e material do instrutor separados da pasta do aluno em L01 a L04E (tudo em revisão).
 ---
