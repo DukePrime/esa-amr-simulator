@@ -25,7 +25,7 @@ $linhas = @(); $tmp = Join-Path $env:TEMP 'ensaio_corretor.txt'
 try {
   foreach ($p in $plano) {
     $sim.WriteInt16('DB_Ensaio.Variante', [int16]$p.V); Start-Sleep -Milliseconds 900
-    $out = & (Join-Path $PSScriptRoot 'corrigir_L01.ps1') -Instancia $Instancia -Saida $tmp *>&1 | Out-String
+    $out = & (Join-Path $PSScriptRoot '..\..\04_Simulador\corretor_L01\corrigir_L01.ps1') -Instancia $Instancia -Saida $tmp *>&1 | Out-String
     $falhou = @([regex]::Matches($out, '\[FALHOU\] (\w+):') | % { $_.Groups[1].Value })
     $nexec = @([regex]::Matches($out, '\[NAO EXECUTADO\] (\w+):') | % { $_.Groups[1].Value })
     if ($p.V -eq 0) { $ok = ($falhou.Count -eq 0); $v = if ($ok) { 'OK: a correta nao reprovou' } else { 'PROBLEMA: a correta reprovou em ' + ($falhou -join ',') } }
@@ -40,7 +40,7 @@ try {
   }
 }
 finally { try { $sim.WriteInt16('DB_Ensaio.Variante', [int16]0); $sim.WriteBool('DB_Ensaio.UsaEncSimulado', $false) } catch {} }
-$dest = Join-Path $PSScriptRoot ("..\evidencias\ensaio_variantes_{0}_{1}.txt" -f $Fase,(Get-Date -Format 'yyyyMMdd_HHmmss'))
+$dest = Join-Path $PSScriptRoot ("evidencias\ensaio_variantes_{0}_{1}.txt" -f $Fase,(Get-Date -Format 'yyyyMMdd_HHmmss'))
 $d = Split-Path $dest; if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force $d | Out-Null }
 (@("Ensaio das variantes L01 v0.1 (Em revisao) - fase $Fase - " + (Get-Date -Format 'dd/MM/yyyy HH:mm:ss')) + $linhas) | Set-Content -Encoding UTF8 $dest
 Write-Host "Relatorio: $dest"

@@ -1,5 +1,5 @@
 ﻿<#
- ESA Academy - Corretor automatico da L01 (tracao e direcao). Em revisao, v0.3, 31/12/2026 (sentinela nas saidas dos DBs de instancia).
+ ESA Academy - Corretor automatico da L01 (tracao e direcao). Em revisao, v0.4, 02/01/2027 (resumo por parte A/B; relatorio em 02_Licoes\L01_Tracao_e_direcao\evidencias). v0.3: sentinela nas saidas dos DBs de instancia.
  Le e escreve SOMENTE o DB_Aluno_Teste (interface de teste do ESA) na instancia PLCSIM Advanced AMR_Test.
  Nao baixa nada, nao cria/para instancias, nao escreve nos comandos do AMR (%Q, Wheels, Generals). Unica escrita fora do DB_Aluno_Teste: sentinela nas SAIDAS dos DBs de instancia do aluno (ver Poison).
  Saida: PASSOU / FALHOU (com causa provavel) / NAO EXECUTADO (pre-condicao ausente, com o que fazer).
@@ -112,9 +112,17 @@ finally {
   try { Set-B 'Enable' $false; Set-B 'Reset' $false; Set-B 'EnableDirecao' $false; Set-F 'VelocidadeRpm' 0; Set-F 'AnguloPedido' 0 } catch {}
 }
 $p = ($res | ? Estado -eq 'PASSOU').Count; $f = ($res | ? Estado -eq 'FALHOU').Count; $n = ($res | ? Estado -eq 'NAO EXECUTADO').Count
-Write-Host ""; Write-Host ("RESULTADO: {0} passou, {1} falhou, {2} nao executado." -f $p,$f,$n) -ForegroundColor Cyan
-if (-not $Saida) { $Saida = Join-Path $PSScriptRoot ("..\evidencias\corretor_{0}.txt" -f (Get-Date -Format 'yyyyMMdd_HHmmss')) }
+Write-Host ""
+function Get-Resumo([string]$letra, [string]$titulo) {
+  $rp = @($res | ? { $_.Id.StartsWith($letra) })
+  return ("{0}: {1} passou, {2} falhou, {3} nao executado." -f $titulo, @($rp | ? Estado -eq 'PASSOU').Count, @($rp | ? Estado -eq 'FALHOU').Count, @($rp | ? Estado -eq 'NAO EXECUTADO').Count)
+}
+$resA = Get-Resumo 'A' 'Parte A (tracao)'; $resB = Get-Resumo 'B' 'Parte B (direcao e encoder)'
+Write-Host $resA -ForegroundColor Cyan; Write-Host $resB -ForegroundColor Cyan
+Write-Host "Se voce so fez uma das partes, olhe so o resumo dela: os criterios da outra parte falham enquanto o bloco estiver vazio." -ForegroundColor DarkGray
+Write-Host ("RESULTADO: {0} passou, {1} falhou, {2} nao executado." -f $p,$f,$n) -ForegroundColor Cyan
+if (-not $Saida) { $Saida = Join-Path $PSScriptRoot ("..\..\02_Licoes\L01_Tracao_e_direcao\evidencias\corretor_{0}.txt" -f (Get-Date -Format 'yyyyMMdd_HHmmss')) }
 $dir = Split-Path $Saida; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
-(@("Corretor L01 v0.3 (Em revisao) - " + (Get-Date -Format 'dd/MM/yyyy HH:mm:ss') + " - instancia $Instancia") + ($res | % { "[{0}] {1}: {2}" -f $_.Estado,$_.Id,$_.Detalhe }) + "RESULTADO: $p passou, $f falhou, $n nao executado.") | Set-Content -Encoding UTF8 $Saida
+(@("Corretor L01 v0.4 (Em revisao) - " + (Get-Date -Format 'dd/MM/yyyy HH:mm:ss') + " - instancia $Instancia") + ($res | % { "[{0}] {1}: {2}" -f $_.Estado,$_.Id,$_.Detalhe }) + $resA + $resB + "RESULTADO: $p passou, $f falhou, $n nao executado.") | Set-Content -Encoding UTF8 $Saida
 Write-Host "Relatorio: $Saida"
 if ($f -gt 0) { exit 1 } else { exit 0 }
