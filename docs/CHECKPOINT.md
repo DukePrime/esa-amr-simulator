@@ -1,8 +1,8 @@
-# Checkpoint atual: 31/12/2026 17:05 (Brasília)
+# Checkpoint atual: 01/01/2027 22:05 (Brasília)
 
-Detalhes em [checkpoints/2026-12-31-1705.md](checkpoints/2026-12-31-1705.md).
+Detalhes em [checkpoints/2027-01-01-2205.md](checkpoints/2027-01-01-2205.md).
 
-- Lição 2: elevação validada e critérios provados; módulo 3: página de sensores aprovada, exercícios a criar.
+- Lições 1, 2 e módulo 3 provados no PLCSIM; falta um aluno real.
 
 ---
 
