@@ -332,3 +332,4 @@ Fase 1 (Descoberta) em andamento. Entregue em revisão: inventário, análise de
 - 2027-01-02 02:54 (Brasília) — M4, L04E: gabarito baixado pelo usuário (Software (all)); corretor 8 PASSOU/0 FALHOU no PLCSIM (K1 a K8, estados 0,1,2,3,4,9,3,4). Falta aluno vazio (previsto 1/8). Em revisão.
 - 2027-01-02 02:59 (Brasília) — M4, L04E provada no PLCSIM: gabarito 8/8 e aluno vazio 1/8 (só K1 passa), como previsto. Falta a L04D no PLCSIM (L04D_falha_ppv_fixo, previsto 7/8). Em revisão.
 - 2027-01-02 03:05 (Brasília) — M4, L04D provada no PLCSIM: projeto L04D_falha_ppv_fixo com o corretor da L04A dá 7 PASSOU/1 FALHOU; só C7 falha (esperado 145 276 pps, lido 354 677), como previsto. M4 fica com L04A, L04B, L04D e L04E provadas e L04C escrita; tudo Em revisão até aprovação do usuário.
+- 2027-01-02 03:05 (Brasília) — Checkpoint pedido pelo usuário ("sim"): docs/checkpoints/2027-01-02-0305.md.
