@@ -91,3 +91,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **02/01/2027 — M4, L04B (seis movimentos):** lição escrita e provada no PLCSIM com os três projetos (gabarito 12/12, aluno vazio 5/12, falha do sinal de ré 10/12). **Em revisão** até o usuário aprovar. Restam L04A, L04C, L04D e L04E (aguardam aprovação da lista) e a confirmação de esquerda = +y e anti-horário = +a.
 
 **02/01/2027 — M4, L04A (velocidade da roda):** lição escrita e provada no PLCSIM (gabarito 8/8, aluno vazio 2/8). **Em revisão** até o usuário aprovar. M4 já tem L04A e L04B provadas; restam L04C, L04D e L04E e a confirmação de esquerda = +y e anti-horário = +a.
+
+**02/01/2027 — M4, L04C (roda completa, Ler):** tutorial com as duas imagens, 10 perguntas e gabarito do instrutor escritos (sem PLC). **Em revisão** até o usuário aprovar. M4 tem L04A, L04B (provadas no PLCSIM) e L04C (material); restam L04D e L04E (aguardam aprovação) e a confirmação de esquerda = +y e anti-horário = +a.
