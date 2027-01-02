@@ -1,8 +1,8 @@
-# Checkpoint atual: 02/01/2027 03:05 (Brasília)
+# Checkpoint atual: 02/01/2027 04:10 (Brasília)
 
-Detalhes em [checkpoints/2027-01-02-0305.md](checkpoints/2027-01-02-0305.md).
+Detalhes em [checkpoints/2027-01-02-0410.md](checkpoints/2027-01-02-0410.md).
 
-- Módulo 4 completo e provado no PLCSIM (em revisão até a aprovação do usuário).
+- Ensaio da lição 1 feito (Parte A passa no corretor) e material do aluno arrumado nas lições 1 a 4. Em revisão: falta um aluno real.
 
 ---
 
