@@ -1,8 +1,8 @@
-# Checkpoint atual: 01/01/2027 22:05 (Brasília)
+# Checkpoint atual: 02/01/2027 02:15 (Brasília)
 
-Detalhes em [checkpoints/2027-01-01-2205.md](checkpoints/2027-01-01-2205.md).
+Detalhes em [checkpoints/2027-01-02-0215.md](checkpoints/2027-01-02-0215.md).
 
-- Lições 1, 2 e módulo 3 provados no PLCSIM; falta um aluno real.
+- Módulo 4: seis movimentos e velocidade provados no PLCSIM; roda completa escrita (em revisão).
 
 ---
 
