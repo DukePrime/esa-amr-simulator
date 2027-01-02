@@ -35,6 +35,7 @@ var rolagem: ScrollContainer
 var energia: PaginaEnergia
 var can2: PaginaCan2
 var sensores: PaginaSensores
+var diagrama: PaginaDiagrama
 var paginas := {}                # id da aba -> Control (abas de sistema)
 const SISTEMAS := [["seguranca", "Segurança"], ["elevacao", "Elevação"], ["navegacao", "Navegação"], ["ihm", "IHM"], ["automacao", "Automação e comunicação"]]
 var _bt_abas := {}
@@ -81,6 +82,11 @@ func _ready() -> void:
 	sensores.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sensores.visible = false
 	raiz.add_child(sensores)
+	diagrama = PaginaDiagrama.new()
+	diagrama.m = self
+	diagrama.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	diagrama.visible = false
+	raiz.add_child(diagrama)
 	for s in SISTEMAS:
 		var arq := "res://dados/%s.json" % s[0]
 		if FileAccess.file_exists(arq):
@@ -128,7 +134,7 @@ func _abas() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	pc.add_child(h)
-	var abas: Array = [["drive", "Drive virtual · CAN 1"], ["can2", "Drive virtual · CAN 2"], ["energia", "Energia"], ["sensores", "Sensores e E/S"]]
+	var abas: Array = [["drive", "Drive virtual · CAN 1"], ["can2", "Drive virtual · CAN 2"], ["energia", "Energia"], ["sensores", "Sensores e E/S"], ["diagrama", "Diagrama de blocos"]]
 	for s in SISTEMAS:
 		if FileAccess.file_exists("res://dados/%s.json" % s[0]):
 			abas.append(s)
@@ -150,9 +156,11 @@ func mostrar_aba(id: String) -> void:
 		can2.visible = id == "can2"
 	if sensores != null:
 		sensores.visible = id == "sensores"
+	if diagrama != null:
+		diagrama.visible = id == "diagrama"
 	for k in paginas:
 		(paginas[k] as Control).visible = id == k
-	var nomes := {"drive": "Drive virtual MOONS · CAN 1 · -KF001.70 · Tração e direção", "can2": "Drive virtual MOONS · CAN 2 · -KF001.71 · Elevação", "energia": "Energia", "sensores": "Sensores e E/S", "seguranca": "Segurança", "elevacao": "Elevação", "navegacao": "Navegação", "ihm": "IHM", "automacao": "Automação e comunicação"}
+	var nomes := {"drive": "Drive virtual MOONS · CAN 1 · -KF001.70 · Tração e direção", "can2": "Drive virtual MOONS · CAN 2 · -KF001.71 · Elevação", "energia": "Energia", "sensores": "Sensores e E/S", "diagrama": "Diagrama de blocos · tração e direção", "seguranca": "Segurança", "elevacao": "Elevação", "navegacao": "Navegação", "ihm": "IHM", "automacao": "Automação e comunicação"}
 	if w.has("cab_titulo"):
 		(w["cab_titulo"] as Label).text = "ESA · " + String(nomes.get(id, id))
 		(w["cab_sub"] as Control).visible = id == "drive"
