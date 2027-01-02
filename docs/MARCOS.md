@@ -89,3 +89,5 @@ Ordem de construção do AMR completo: tração e direção, energia, segurança
 **01/01/2027 — M4 (roda completa e cinemática):** levantamento só leitura feito e proposta de lições L04A a L04E escrita (aguarda aprovação do usuário). Aba "Diagrama de blocos" do Godot criada como referência visual (Em revisão). Nenhum projeto TIA criado.
 
 **02/01/2027 — M4, L04B (seis movimentos):** lição escrita e provada no PLCSIM com os três projetos (gabarito 12/12, aluno vazio 5/12, falha do sinal de ré 10/12). **Em revisão** até o usuário aprovar. Restam L04A, L04C, L04D e L04E (aguardam aprovação da lista) e a confirmação de esquerda = +y e anti-horário = +a.
+
+**02/01/2027 — M4, L04A (velocidade da roda):** lição escrita e provada no PLCSIM (gabarito 8/8, aluno vazio 2/8). **Em revisão** até o usuário aprovar. M4 já tem L04A e L04B provadas; restam L04C, L04D e L04E e a confirmação de esquerda = +y e anti-horário = +a.
