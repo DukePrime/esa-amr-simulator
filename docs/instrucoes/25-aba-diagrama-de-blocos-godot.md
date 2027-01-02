@@ -26,3 +26,6 @@ Export: `D:\! Selettra IA\AGV_IO\tia_export\-100KE1.1\blocks`.
 
 ## Falta
 Ver a aba na janela do usuário (reabrir o Godot para carregar a aba nova), conferir com a ponte ligada ao `AMR_Test`, e aprovar o layout.
+
+## Ajuste de tamanho (01/01/2027, 23:05)
+Pedido do usuário: blocos menores e sem rolagem. A aba deixou de usar barra de rolagem: o diagrama é desenhado na escala que cabe na área livre (menor entre largura e altura) e fica centralizado; textos de apoio ficaram mais curtos. Na tela 1920x1080 os blocos ficaram cerca de 22% menores que antes (a altura limita); redução maior só deixaria espaço vazio. Não consegui emular janelas menores no teste; a escala é calculada do tamanho real da área. Print: `ESA Academy\02_Licoes\M4_Roda_completa\godot_aba_diagrama_sem_scroll.png` (fora do git).

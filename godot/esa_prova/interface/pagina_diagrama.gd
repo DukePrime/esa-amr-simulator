@@ -16,7 +16,7 @@ var _plc := false
 
 # nivel: 0 parado/inativo, 1 ativo, 2 atencao/falha, 3 sem sinal no ESA
 const W := 2420.0
-const H := 1360.0
+const H := 1230.0
 # id: [x, y, w, h, titulo, cor, linhas, tracejado, selo, fonte]
 const BLOCOS := {
 	"simove": [60, 60, 380, 165, "SIMOVE (LSimoveC)", "#9aa7b4", ["movimento do veículo", "velocidade e ângulo pedidos"], true, "H", "Comando do veículo: só se vê Habilitar e vNorm X/Y/A da DB de comando quando a ponte está ligada. A ligação dele com os blocos das rodas ainda não foi conferida no programa."],
@@ -58,7 +58,7 @@ class Tela extends Control:
 			pg._desenhar(self)
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and pg != null:
-			pg._clicar(ev.position, size.x / PaginaDiagrama.W)
+			pg._clicar(ev.position)
 	func _process(_dt: float) -> void:
 		if is_visible_in_tree():
 			queue_redraw()
@@ -77,35 +77,32 @@ func _ready() -> void:
 	fundo.color = Tema.BG
 	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fundo)
-	var rol := ScrollContainer.new()
-	rol.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(rol)
 	var mg := MarginContainer.new()
-	mg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for lado in ["left", "right"]:
 		mg.add_theme_constant_override("margin_" + lado, 22)
-	mg.add_theme_constant_override("margin_top", 16)
-	mg.add_theme_constant_override("margin_bottom", 16)
-	rol.add_child(mg)
+	mg.add_theme_constant_override("margin_top", 8)
+	mg.add_theme_constant_override("margin_bottom", 8)
+	add_child(mg)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 4)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mg.add_child(v)
-	v.add_child(_lbl("Diagrama de blocos · tração e direção (TIA)", Tema.TXT, 20))
-	v.add_child(_lbl("Os blocos e as ligações acendem conforme o acionamento. Comande pela aba CAN 1 ou pelo TIA (com a ponte ligada): esta aba só mostra o estado. Em revisão; o ESA é didático e não valida segurança. Clique num bloco para ver selo, fonte e valor. Tracejado = ligação ainda não conferida no programa.", Tema.MUT, 12))
+	v.add_child(_lbl("Diagrama de blocos · tração e direção (TIA)", Tema.TXT, 17))
+	v.add_child(_lbl("Acende conforme o acionamento; comande pela aba CAN 1 ou pelo TIA (esta aba só mostra). Clique num bloco para ver selo, fonte e valor. Tracejado = ligação não conferida. Em revisão; didático, não valida segurança.", Tema.MUT, 11))
 	_origem = _lbl("", Tema.AZUL, 13)
 	v.add_child(_origem)
 	_tela = Tela.new()
 	_tela.pg = self
 	_tela.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tela.custom_minimum_size = Vector2(900, 520)
+	_tela.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tela.custom_minimum_size = Vector2(600, 300)
+	_tela.clip_contents = true
 	_tela.mouse_filter = Control.MOUSE_FILTER_STOP
 	v.add_child(_tela)
-	_info = _lbl("Clique num bloco para ver os detalhes.", Tema.TXT, 13)
+	_info = _lbl("Clique num bloco para ver os detalhes.", Tema.TXT, 12)
 	v.add_child(_info)
-	v.add_child(_lbl("Sinais que chegam ao ESA: controlword, velocidade alvo, modo e rampas por drive (%Q); statusword, velocidade real e erro (%I); encoders de direção e BG1 a BG4; Habilitar e vNorm X/Y/A do comando (com a ponte). Sem leitura: estado interno de sys - Wheel, NP_SteeringControl e sys - canOpenSlaves (ficam apagados, selo N).", Tema.MUT, 11))
-	v.add_child(_lbl("Fins de curso: no programa original (FC - Read Inputs), BG1 = dianteiro direito, BG2 = dianteiro esquerdo, BG3 = traseiro direito, BG4 = traseiro esquerdo. Sentido físico de direito e esquerdo: H hipótese.", Tema.MUT, 11))
+	v.add_child(_lbl("Sinais que chegam: %Q e %I por drive, encoders, BG1 a BG4 e, com a ponte, Habilitar e vNorm X/Y/A. Sem leitura (N): NP_SteeringControl, canOpenSlaves, sys - Wheel. BG (programa original): 1 = dianteiro direito, 2 = dianteiro esquerdo, 3 = traseiro direito, 4 = traseiro esquerdo; sentido físico: H.", Tema.MUT, 11))
 	visibility_changed.connect(func() -> void:
 		if is_visible_in_tree():
 			_atualizar())
@@ -197,9 +194,8 @@ func _cor_nivel(n: int, base: Color) -> Color:
 	return base
 
 func _desenhar(c: Control) -> void:
-	var s: float = c.size.x / W
-	c.custom_minimum_size.y = H * s
-	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
+	var s: float = minf(c.size.x / W, c.size.y / H)
+	c.draw_set_transform(Vector2((c.size.x - W * s) / 2.0, 0.0), 0.0, Vector2(s, s))
 	var f: Font = ThemeDB.fallback_font
 	var fase := fmod(Time.get_ticks_msec() / 1000.0 * 1.6, 1.0)
 	# fios (atras dos blocos)
@@ -235,19 +231,19 @@ func _desenhar(c: Control) -> void:
 		if id == _sel:
 			c.draw_rect(r.grow(8), Tema.AMBAR, false, 3.0)
 		var txtc := Tema.TXT if n != 3 else Tema.MUT
-		c.draw_string(f, Vector2(r.position.x, r.position.y + 40), String(b[4]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, _cor_nivel(n, cor) if n != 3 else Tema.MUT)
+		c.draw_string(f, Vector2(r.position.x, r.position.y + 40), String(b[4]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 32, _cor_nivel(n, cor) if n != 3 else Tema.MUT)
 		var ls: Array = b[6]
 		for i in ls.size():
-			c.draw_string(f, Vector2(r.position.x, r.position.y + 76 + i * 28), String(ls[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, txtc)
+			c.draw_string(f, Vector2(r.position.x, r.position.y + 76 + i * 28), String(ls[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, txtc)
 		var e: Dictionary = _est.get(id, {})
 		var v := String(e.get("v", ""))
 		var vc := Tema.VERDE if n == 1 else (Tema.VERMELHO if n == 2 else (Tema.AMBAR if n == 0 else Tema.MUT))
 		if v != "":
-			c.draw_string(f, Vector2(r.position.x, r.end.y - 14), v, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, vc)
+			c.draw_string(f, Vector2(r.position.x, r.end.y - 14), v, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 25, vc)
 		# selo
 		c.draw_string(f, Vector2(r.end.x - 26, r.position.y - 8), String(b[8]), HORIZONTAL_ALIGNMENT_LEFT, 30, 22, Tema.VERDE if b[8] == "C" else (Tema.AMBAR if b[8] == "H" else Tema.VERMELHO))
-	c.draw_string(f, Vector2(60, 1300), "Sequência: comando → roda → MoonsBLDV / CIA402 → %Q → CM CAN → drive; o retorno volta por %I e o ângulo vem do encoder, não do drive.", HORIZONTAL_ALIGNMENT_LEFT, 2300, 22, Tema.MUT)
-	c.draw_string(f, Vector2(60, 1334), "Legenda: verde = ativo · vermelho = atenção/falha · âmbar = parado · cinza tracejado = sem leitura no ESA · selo: C confirmado, H hipótese, N sem leitura.", HORIZONTAL_ALIGNMENT_LEFT, 2300, 22, Tema.MUT)
+	c.draw_string(f, Vector2(60, 1190), "Sequência: comando → roda → MoonsBLDV / CIA402 → %Q → CM CAN → drive; o retorno volta por %I e o ângulo vem do encoder, não do drive.", HORIZONTAL_ALIGNMENT_LEFT, 2300, 26, Tema.MUT)
+	c.draw_string(f, Vector2(60, 1222), "Legenda: verde = ativo · vermelho = atenção/falha · âmbar = parado · cinza tracejado = sem leitura no ESA · selo: C confirmado, H hipótese, N sem leitura.", HORIZONTAL_ALIGNMENT_LEFT, 2300, 26, Tema.MUT)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _tracejar(c: Control, pts: PackedVector2Array, cor: Color, larg: float, fase: float) -> void:
@@ -278,8 +274,9 @@ func _tracejar_rect(c: Control, r: Rect2, cor: Color, larg: float) -> void:
 	var p := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
 	_tracejar(c, p, cor, larg, 0.0)
 
-func _clicar(pos: Vector2, s: float) -> void:
-	var p := pos / s
+func _clicar(pos: Vector2) -> void:
+	var s: float = minf(_tela.size.x / W, _tela.size.y / H)
+	var p := (pos - Vector2((_tela.size.x - W * s) / 2.0, 0.0)) / s
 	for id in BLOCOS:
 		var b: Array = BLOCOS[id]
 		if Rect2(b[0], b[1], b[2], b[3]).has_point(p):
